@@ -71,7 +71,7 @@ curl -X GET 'http://localhost:8080/api/v1/projects' \
 
 Import the ready-to-use collection and local environment from `postman/`:
 
-- `postman/SubOS-Lottery.postman_collection.json` — all 69 REST endpoints grouped into 14 folders with request bodies, query params, auth headers, example flows, and scripts that capture created IDs into collection variables.
+- `postman/SubOS-Lottery.postman_collection.json` — all 70 REST endpoints grouped into 15 folders with request bodies, query params, auth headers, example flows, and scripts that capture created IDs into collection variables.
 - `postman/SubOS-Lottery.local.postman_environment.json` — local variables (`baseUrl`, `apiKey`, IDs, sample customer/codes).
 
 Suggested order: List Projects -> Create Billable Metric -> Create Plan -> Create Customer -> Credit Wallet -> Purchase Plan -> Usage/Betting/Webhooks. Swagger UI remains available at `http://localhost:8080/swagger-ui.html` with API key authorization via `X-API-Key`.
@@ -165,7 +165,7 @@ flowchart LR
 | `membership` | Membership activation/renewal/cancellation/expiry, usage/meta snapshots, quota computation, bulk cancellation, lifecycle job |
 | `customer`, `referral` | Customer lifecycle, unique referral codes, referral validation/rewards, maximum referral limits |
 | `wallet` | Per-project/customer units wallet (`available_units`, `held_units`), idempotent ledger mutations, holds, settlement, release |
-| `usage` | Usage events, quota checks, resets, FIXED quota + grace enforcement, volume charge recalculation, threshold webhook queueing |
+| `usage` | Usage events (consume/add credits/reset), quota checks, FIXED quota + grace enforcement, volume charge recalculation, threshold webhook queueing |
 | `betting` | Betting events/markets/selections, odds updates, bet placement, stake holds, settlement, cancellation/void, scheduled event closing |
 | `transaction`, `invoice` | Transaction history and invoice generation/retrieval |
 | `webhook` | Endpoint management, event queue, asynchronous delivery, retry/redelivery, delivery status tracking |
@@ -234,7 +234,7 @@ All endpoints require `X-API-Key`.
 | Checkout/Purchase | `POST /api/v1/plans/{planIdOrCode}/buy/{externalCustomerId}`, `GET /api/v1/checkout/quote`, `GET /api/v1/checkout/info/{planCode}/{externalCustomerId}` |
 | Subscriptions | `GET /api/v1/subscriptions/{externalId}`, `GET .../metrics`, `DELETE .../{externalId}`, `POST /api/v1/subscriptions/bulk-cancellation` |
 | Coupons | CRUD under `/api/v1/coupons`, `PUT .../{code}/status`, `GET .../{code}/apply/{externalId}/plan/{planCode}` |
-| Usage | `POST /api/v1/events`, `POST /api/v1/events/reset`, `GET /api/v1/usage/check` |
+| Usage | `POST /api/v1/events` (consume), `POST /api/v1/events/add` (restore credits), `POST /api/v1/events/reset`, `GET /api/v1/usage/check` |
 | Taxes | `POST/GET /api/v1/taxes`, `PUT/DELETE /api/v1/taxes/{taxRateId}` |
 | Transactions/Invoices | `GET /api/v1/transactions/{externalId}/history`, `GET /api/v1/transactions/by-id/{transactionId}`, `GET /api/v1/invoices/{invoiceId}`, `GET /api/v1/invoices/by-transaction/{transactionId}`, `GET /api/v1/invoices/customers/{externalId}` |
 | Betting | `POST/GET/PUT /api/v1/betting/events...`, `PUT .../selections/{selectionId}/odds`, `POST .../settle`, `POST .../cancel`, `POST/GET /api/v1/betting/bets...` |
@@ -243,6 +243,7 @@ All endpoints require `X-API-Key`.
 ### Charge model properties
 
 - `FIXED`: `{"units": 100}` or a numeric value; usage is checked against quota plus grace and remaining units are returned.
+- Usage events support `CONSUME` (adds to used units), `ADD` (restores consumed credits without exceeding current used units), and `RESET` (sets used units directly). `VOLUME_BASED` recalculates the membership charge after every event.
 - `BINARY`: `{"available": true}`; no numeric quota, usage events are rejected.
 - `VOLUME_BASED`: graduated contiguous tiers, e.g.
   `[{"firstUnit":1,"lastUnit":10,"perUnit":2},{"firstUnit":11,"lastUnit":null,"perUnit":1.5}]`

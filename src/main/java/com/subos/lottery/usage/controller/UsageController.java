@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.security.ApiPrincipal;
+import com.subos.lottery.usage.dto.UsageDtos.AddUsageEventRequest;
 import com.subos.lottery.usage.dto.UsageDtos.CreateUsageEventRequest;
 import com.subos.lottery.usage.dto.UsageDtos.ResetUsageEventRequest;
 import com.subos.lottery.usage.dto.UsageDtos.UsageCheckResponse;
@@ -38,6 +39,15 @@ public class UsageController {
             @Valid @RequestBody CreateUsageEventRequest request
     ) {
         UsageEventResponse response = usageService.recordUsage(principal.projectId(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/events/add")
+    public ResponseEntity<UsageEventResponse> addEvent(
+            @AuthenticationPrincipal ApiPrincipal principal,
+            @Valid @RequestBody AddUsageEventRequest request
+    ) {
+        UsageEventResponse response = usageService.addUsage(principal.projectId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

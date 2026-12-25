@@ -18,6 +18,26 @@ public final class MoneyUtils {
         return value.setScale(SCALE, ROUNDING);
     }
 
+    public static BigDecimal scaledOrNull(BigDecimal value) {
+        return value == null ? null : scale(value);
+    }
+
+    public static boolean isPositive(BigDecimal value) {
+        return value != null && value.signum() > 0;
+    }
+
+    public static boolean isNegative(BigDecimal value) {
+        return value != null && value.signum() < 0;
+    }
+
+    public static boolean isNonNegative(BigDecimal value) {
+        return value != null && value.signum() >= 0;
+    }
+
+    public static boolean exceeds(BigDecimal left, BigDecimal right) {
+        return left.compareTo(right) > 0;
+    }
+
     public static BigDecimal zero() {
         return BigDecimal.ZERO.setScale(SCALE, ROUNDING);
     }
@@ -35,5 +55,9 @@ public final class MoneyUtils {
 
     public static String format(BigDecimal value) {
         return scale(value).toPlainString();
+    }
+
+    public static String formatUnits(BigDecimal units) {
+        return units.stripTrailingZeros().toPlainString();
     }
 }

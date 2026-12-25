@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "07b162e3-924c-5467-a8ee-863fc4250f3d",
     "name": "SubOS Lottery Backend API",
-    "description": "Complete Postman collection for the SubOS Lottery Backend (all `/api/v1` REST endpoints).\n\n## Authentication\nEvery request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.\n\n## Optional project header\n`X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.\n\n## Quick flow\n1. Run `Projects & Auth -> List Projects` to capture the active project ID.\n2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).\n3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.\n4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).\n5. Run `Customers -> Create Customer` (captures `externalId`).\n6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.\n7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.\n\n## Swagger\nInteractive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.",
+    "description": "Complete Postman collection for the SubOS Lottery Backend (all `/api/v1` REST endpoints).\n\n## Authentication\nEvery request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.\n\n## Optional project header\n`X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.\n\n## Quick flow\n1. Run `Projects -> List Projects` to capture the active project ID.\n2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).\n3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.\n4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).\n5. Run `Customers -> Create Customer` (captures `externalId`).\n6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.\n7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.\n\n## Usage events\n`POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability.\n\n## Swagger\nInteractive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Projects & Auth",
-      "description": "Project management and API token rotation. Most requests are scoped to the API key's project.",
+      "name": "Projects",
+      "description": "Project management. Most requests are scoped to the API key's project.",
       "item": [
         {
           "name": "List Projects",
@@ -207,7 +207,13 @@
             }
           },
           "response": []
-        },
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "API token rotation for the current project.",
+      "item": [
         {
           "name": "Update Auth Token",
           "event": [
@@ -2261,7 +2267,7 @@
     },
     {
       "name": "Usage",
-      "description": "Usage event consumption, reset, and quota checks against active membership.",
+      "description": "Usage credits: consume, add/restore credits, reset, and quota checks against active membership.",
       "item": [
         {
           "name": "Create Usage Event",
@@ -2307,6 +2313,63 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"units\": 1,\n  \"metadata\": {\n    \"source\": \"sample-request\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Usage Credits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 2xx\", function () {",
+                  "    pm.response.to.be.success;",
+                  "});",
+                  "pm.test(\"Returns ADD operation\", function () {",
+                  "    pm.expect(pm.response.json().operation).to.eql(\"ADD\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "add"
+              ]
+            },
+            "description": "Adds credits by restoring previously consumed units for a metric. Cannot exceed currently used units; VOLUME_BASED recalculates charge.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"units\": 1,\n  \"metadata\": {\n    \"reason\": \"manual-credit\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

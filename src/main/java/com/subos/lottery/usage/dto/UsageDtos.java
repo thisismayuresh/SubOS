@@ -28,6 +28,15 @@ public final class UsageDtos {
     ) {
     }
 
+    public record AddUsageEventRequest(
+            @NotBlank @JsonAlias("customerId") @Size(max = 120) String externalId,
+            @NotBlank @Size(max = 80) String billableMetricCode,
+            @NotNull Instant timestamp,
+            @NotNull @DecimalMin(value = "0.0", inclusive = false) BigDecimal units,
+            JsonNode metadata
+    ) {
+    }
+
     public record ResetUsageEventRequest(
             @NotBlank @JsonAlias("customerId") @Size(max = 120) String externalId,
             @NotBlank @Size(max = 80) String billableMetricCode,
