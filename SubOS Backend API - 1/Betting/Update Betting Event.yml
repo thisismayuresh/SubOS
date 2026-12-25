@@ -1,0 +1,39 @@
+info:
+  name: Update Betting Event
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/betting/events/{{eventId}}"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Sample Match Updated",
+        "description": "Updated description",
+        "status": "OPEN"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Updates event name, description, start time, or status.

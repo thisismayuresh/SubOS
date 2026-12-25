@@ -1,0 +1,46 @@
+info:
+  name: Add Usage Credits
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/events/add"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "externalId": "{{externalId}}",
+        "billableMetricCode": "{{metricCode}}",
+        "timestamp": "2026-01-01T12:00:00Z",
+        "units": 1,
+        "metadata": {
+          "reason": "manual-credit"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+        test("Returns ADD operation", function () {
+            expect(res.getBody().operation).to.eql("ADD");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Adds credits by restoring previously consumed units for a metric. Cannot exceed currently used units; VOLUME_BASED recalculates charge.

@@ -1,0 +1,11 @@
+info:
+  name: Users
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: User lifecycle, search, and referral-code retrieval.
+  type: text/markdown
