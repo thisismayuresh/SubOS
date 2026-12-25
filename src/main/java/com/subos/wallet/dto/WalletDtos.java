@@ -32,7 +32,7 @@ public final class WalletDtos {
 
     public record WalletBalanceResponse(
             UUID accountId,
-            UUID customerId,
+            UUID userId,
             BigDecimal availableUnits,
             BigDecimal heldUnits,
             BigDecimal totalUnits,
@@ -44,7 +44,7 @@ public final class WalletDtos {
             BigDecimal held = account.getHeldUnits();
             return new WalletBalanceResponse(
                     account.getId(),
-                    account.getCustomerId(),
+                    account.getUserId(),
                     available,
                     held,
                     available.add(held),

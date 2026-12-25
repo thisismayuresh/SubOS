@@ -16,7 +16,7 @@ public final class InvoiceDtos {
 
     public record InvoiceResponse(
             UUID id,
-            UUID customerId,
+            UUID userId,
             UUID membershipId,
             UUID transactionId,
             String invoiceNumber,
@@ -36,7 +36,7 @@ public final class InvoiceDtos {
         public static InvoiceResponse from(Invoice invoice) {
             return new InvoiceResponse(
                     invoice.getId(),
-                    invoice.getCustomerId(),
+                    invoice.getUserId(),
                     invoice.getMembershipId(),
                     invoice.getTransactionId(),
                     invoice.getInvoiceNumber(),

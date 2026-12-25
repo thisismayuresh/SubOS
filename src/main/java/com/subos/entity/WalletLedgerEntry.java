@@ -30,7 +30,7 @@ import com.subos.wallet.enums.WalletTransactionType;
                 columnNames = {"project_id", "idempotency_key"}
         ),
         indexes = {
-                @Index(name = "idx_wallet_ledger_customer_created", columnList = "project_id, customer_id, created_at")
+                @Index(name = "idx_wallet_ledger_user_created", columnList = "project_id, user_id, created_at")
         }
 )
 public class WalletLedgerEntry extends AuditableEntity {
@@ -42,8 +42,8 @@ public class WalletLedgerEntry extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "wallet_account_id", nullable = false, updatable = false)
     private UUID walletAccountId;
@@ -95,12 +95,12 @@ public class WalletLedgerEntry extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public UUID getWalletAccountId() {

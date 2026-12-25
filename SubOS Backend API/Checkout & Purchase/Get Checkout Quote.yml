@@ -38,4 +38,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Returns pricing breakdown for a plan/customer/coupon.
+docs: Returns pricing breakdown for a plan/user/coupon.

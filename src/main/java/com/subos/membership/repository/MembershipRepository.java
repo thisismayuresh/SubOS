@@ -17,25 +17,25 @@ import com.subos.entity.Membership;
 
 public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
-    Optional<Membership> findFirstByProjectIdAndCustomerIdAndActiveTrueOrderBySortOrderDesc(
+    Optional<Membership> findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(
             UUID projectId,
-            UUID customerId
+            UUID userId
     );
 
-    Optional<Membership> findFirstByProjectIdAndCustomerIdOrderBySortOrderDesc(UUID projectId, UUID customerId);
+    Optional<Membership> findFirstByProjectIdAndUserIdOrderBySortOrderDesc(UUID projectId, UUID userId);
 
-    List<Membership> findAllByProjectIdAndCustomerIdOrderBySortOrderDesc(UUID projectId, UUID customerId);
+    List<Membership> findAllByProjectIdAndUserIdOrderBySortOrderDesc(UUID projectId, UUID userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select m
               from Membership m
              where m.projectId = :projectId
-               and m.customerId = :customerId
+               and m.userId = :userId
                and m.active = true
              order by m.sortOrder desc
             """)
-    List<Membership> findActiveForUpdate(@Param("projectId") UUID projectId, @Param("customerId") UUID customerId);
+    List<Membership> findActiveForUpdate(@Param("projectId") UUID projectId, @Param("userId") UUID userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Membership m where m.id = :id")
@@ -45,7 +45,7 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     boolean existsByPlanId(UUID planId);
 
-    boolean existsByProjectIdAndCustomerIdAndActiveTrue(UUID projectId, UUID customerId);
+    boolean existsByProjectIdAndUserIdAndActiveTrue(UUID projectId, UUID userId);
 
     List<Membership> findAllByProjectIdAndActiveTrueOrderByExpiryDateAsc(UUID projectId);
 

@@ -29,7 +29,7 @@ Docker is optional for unit tests; integration/runtime verification requires Pos
 ## Code conventions
 
 - Follow package-by-feature with layer subpackages: `<domain>/{controller,dto,enums,repository,service,job}`. All JPA `@Entity` classes live in the shared top-level `entity/` package. Do not mix DTOs, entities, controllers, and repositories in the same folder. Shared infrastructure belongs in `common/<concern>` or `config`.
-- `/api/v1` is configured via `server.servlet.context-path` in `application.yml`; controllers map relative paths (for example `@RequestMapping("/customers")`) and build `Location` headers from the current context path.
+- `/api/v1` is configured via `server.servlet.context-path` in `application.yml`; controllers map relative paths (for example `@RequestMapping("/users")`) and build `Location` headers from the current context path.
 - Follow existing layer flow: `Controller -> Service -> Repository/Entity`, with DTO records (`<Domain>Dtos.java` in `dto`). Use constructor injection, no field injection, no Lombok, and keep methods small and readable.
 - Do not add comments unless they explain non-obvious constraints; prefer self-documenting code.
 - Use `BigDecimal` with `MoneyUtils` for money/units. Never use floating point for currency, odds, stakes, or balances.

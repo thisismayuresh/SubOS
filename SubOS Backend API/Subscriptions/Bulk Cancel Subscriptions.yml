@@ -36,4 +36,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Immediately cancels multiple customers' subscriptions; returns per-customer results.
+docs: Immediately cancels multiple users' subscriptions; returns per-user results.

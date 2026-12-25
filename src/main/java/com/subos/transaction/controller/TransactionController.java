@@ -33,7 +33,7 @@ public class TransactionController {
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        return transactionService.getCustomerHistory(principal.projectId(), externalId, offset, limit);
+        return transactionService.getUserHistory(principal.projectId(), externalId, offset, limit);
     }
 
     @GetMapping("/by-id/{transactionId}")

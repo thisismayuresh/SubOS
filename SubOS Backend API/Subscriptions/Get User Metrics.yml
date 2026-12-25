@@ -1,11 +1,11 @@
 info:
-  name: Get Customer
+  name: Get User Metrics
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}"
+  url: "{{baseUrl}}/api/v1/subscriptions/{{externalId}}/metrics"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
@@ -26,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Fetches a customer by external customer ID including wallet balances.
+docs: Returns current membership metric state and remaining units.

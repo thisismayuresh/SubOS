@@ -13,8 +13,8 @@ import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.util.MoneyUtils;
 import com.subos.coupon.service.CouponService;
 import com.subos.coupon.service.CouponService.AppliedCoupon;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.entity.Plan;
 import com.subos.plans.repository.PlanRepository;
 import com.subos.tax.dto.TaxDtos.TaxCalculation;
@@ -24,18 +24,18 @@ import com.subos.tax.service.TaxService;
 public class PricingService {
 
     private final PlanRepository planRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final CouponService couponService;
     private final TaxService taxService;
 
     public PricingService(
             PlanRepository planRepository,
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             CouponService couponService,
             TaxService taxService
     ) {
         this.planRepository = planRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.couponService = couponService;
         this.taxService = taxService;
     }
@@ -59,23 +59,23 @@ public class PricingService {
     @Transactional(readOnly = true)
     public PricingQuote quote(
             UUID projectId,
-            String externalCustomerId,
+            String externalUserId,
             String planIdOrCode,
             String couponCode
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalCustomerId);
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalUserId);
         Plan plan = resolvePlan(projectId, planIdOrCode);
-        return buildQuote(projectId, customer.getId(), plan, couponCode, false);
+        return buildQuote(projectId, user.getId(), plan, couponCode, false);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public PricingQuote quoteForPurchase(UUID projectId, UUID customerId, Plan plan, String couponCode) {
-        return buildQuote(projectId, customerId, plan, couponCode, true);
+    public PricingQuote quoteForPurchase(UUID projectId, UUID userId, Plan plan, String couponCode) {
+        return buildQuote(projectId, userId, plan, couponCode, true);
     }
 
     private PricingQuote buildQuote(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             Plan plan,
             String couponCode,
             boolean lockForPurchase
@@ -85,7 +85,7 @@ public class PricingService {
         if (StringUtils.hasText(couponCode)) {
             appliedCoupon = couponService.validateForPricing(
                     projectId,
-                    customerId,
+                    userId,
                     couponCode,
                     plan.getCurrency(),
                     subtotal,

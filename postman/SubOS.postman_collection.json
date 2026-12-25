@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "07b162e3-924c-5467-a8ee-863fc4250f3d",
     "name": "SubOS Backend API",
-    "description": "Complete Postman collection for the SubOS Backend (all `/api/v1` REST endpoints).\n\n## Authentication\nEvery request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.\n\n## Optional project header\n`X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.\n\n## Quick flow\n1. Run `Projects -> List Projects` to capture the active project ID.\n2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).\n3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.\n4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).\n5. Run `Customers -> Create Customer` (captures `externalId`).\n6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.\n7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.\n\n## Usage events\n`POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability.\n\n## Swagger\nInteractive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.",
+    "description": "Complete Postman collection for the SubOS Backend (all `/api/v1` REST endpoints).\n\n## Authentication\nEvery request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.\n\n## Optional project header\n`X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.\n\n## Quick flow\n1. Run `Projects -> List Projects` to capture the active project ID.\n2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).\n3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.\n4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).\n5. Run `Users -> Create User` (captures `externalId`).\n6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.\n7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.\n\n## Usage events\n`POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability.\n\n## Swagger\nInteractive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -270,11 +270,11 @@
       ]
     },
     {
-      "name": "Customers",
-      "description": "Customer lifecycle, search, and referral-code retrieval.",
+      "name": "Users",
+      "description": "User lifecycle, search, and referral-code retrieval.",
       "item": [
         {
-          "name": "Create Customer",
+          "name": "Create User",
           "event": [
             {
               "listen": "test",
@@ -284,12 +284,12 @@
                   "pm.test(\"Status code is 2xx\", function () {",
                   "    pm.response.to.be.success;",
                   "});",
-                  "const customer = pm.response.json();",
-                  "if (customer.externalId) {",
-                  "    pm.collectionVariables.set(\"externalId\", customer.externalId);",
+                  "const user = pm.response.json();",
+                  "if (user.externalId) {",
+                  "    pm.collectionVariables.set(\"externalId\", user.externalId);",
                   "}",
-                  "if (customer.referralCode) {",
-                  "    pm.collectionVariables.set(\"referralCode\", customer.referralCode);",
+                  "if (user.referralCode) {",
+                  "    pm.collectionVariables.set(\"referralCode\", user.referralCode);",
                   "}"
                 ]
               }
@@ -310,20 +310,20 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers",
+              "raw": "{{baseUrl}}/api/v1/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers"
+                "users"
               ]
             },
-            "description": "Creates a customer, wallet, and unique referral code. Optional `planCode` (zero-cost plan) and `referralCode` fields are documented in the DTO.",
+            "description": "Creates a user, wallet, and unique referral code. Optional `planCode` (zero-cost plan) and `referralCode` fields are documented in the DTO.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"name\": \"Test Customer\",\n  \"email\": \"test.customer@example.com\",\n  \"address\": \"123 Main Street\"\n}",
+              "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"name\": \"Test User\",\n  \"email\": \"test.user@example.com\",\n  \"address\": \"123 Main Street\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -334,7 +334,7 @@
           "response": []
         },
         {
-          "name": "List Customers",
+          "name": "List Users",
           "event": [
             {
               "listen": "test",
@@ -358,14 +358,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers?offset=0&limit=20",
+              "raw": "{{baseUrl}}/api/v1/users?offset=0&limit=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers"
+                "users"
               ],
               "query": [
                 {
@@ -384,12 +384,12 @@
                 }
               ]
             },
-            "description": "Paginated customer list. Optional `search` matches name, email, or externalId."
+            "description": "Paginated user list. Optional `search` matches name, email, or externalId."
           },
           "response": []
         },
         {
-          "name": "Get Customer",
+          "name": "Get User",
           "event": [
             {
               "listen": "test",
@@ -413,23 +413,23 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}"
               ]
             },
-            "description": "Fetches a customer by external customer ID including wallet balances."
+            "description": "Fetches a user by external user ID including wallet balances."
           },
           "response": []
         },
         {
-          "name": "Update Customer",
+          "name": "Update User",
           "event": [
             {
               "listen": "test",
@@ -458,21 +458,21 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}"
               ]
             },
-            "description": "Updates customer name, email, and/or address.",
+            "description": "Updates user name, email, and/or address.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Test Customer Updated\",\n  \"email\": \"test.customer@example.com\",\n  \"address\": \"456 Updated Avenue\"\n}",
+              "raw": "{\n  \"name\": \"Test User Updated\",\n  \"email\": \"test.user@example.com\",\n  \"address\": \"456 Updated Avenue\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -483,7 +483,7 @@
           "response": []
         },
         {
-          "name": "Delete Customer",
+          "name": "Delete User",
           "event": [
             {
               "listen": "test",
@@ -507,18 +507,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}"
               ]
             },
-            "description": "Deletes a customer. Fails while an active membership or non-zero wallet balance exists."
+            "description": "Deletes a user. Fails while an active membership or non-zero wallet balance exists."
           },
           "response": []
         }
@@ -553,19 +553,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}/wallet",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}",
                 "wallet"
               ]
             },
-            "description": "Returns available, held, and total units for the customer wallet."
+            "description": "Returns available, held, and total units for the user wallet."
           },
           "response": []
         },
@@ -604,14 +604,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet/credit",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}/wallet/credit",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}",
                 "wallet",
                 "credit"
@@ -665,14 +665,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet/debit",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}/wallet/debit",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}",
                 "wallet",
                 "debit"
@@ -716,14 +716,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet/transactions?offset=0&limit=20",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}/wallet/transactions?offset=0&limit=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}",
                 "wallet",
                 "transactions"
@@ -739,7 +739,7 @@
                 }
               ]
             },
-            "description": "Paginated wallet ledger entries for the customer."
+            "description": "Paginated wallet ledger entries for the user."
           },
           "response": []
         }
@@ -747,7 +747,7 @@
     },
     {
       "name": "Referrals",
-      "description": "Apply a referral code or list a customer's referrals.",
+      "description": "Apply a referral code or list a user's referrals.",
       "item": [
         {
           "name": "Apply Referral",
@@ -790,7 +790,7 @@
                 "apply"
               ]
             },
-            "description": "Applies another customer's referral code to `externalId`. Use a different customer's referral code, not the customer's own code.",
+            "description": "Applies another user's referral code to `externalId`. Use a different user's referral code, not the user's own code.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"referralCode\": \"{{referralCode}}\"\n}",
@@ -804,7 +804,7 @@
           "response": []
         },
         {
-          "name": "List Customer Referrals",
+          "name": "List User Referrals",
           "event": [
             {
               "listen": "test",
@@ -828,14 +828,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/customers/{{externalId}}/referrals?offset=0&limit=10",
+              "raw": "{{baseUrl}}/api/v1/users/{{externalId}}/referrals?offset=0&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "customers",
+                "users",
                 "{{externalId}}",
                 "referrals"
               ],
@@ -850,7 +850,7 @@
                 }
               ]
             },
-            "description": "Paginated list of referrals where the customer is the referee."
+            "description": "Paginated list of referrals where the user is the referee."
           },
           "response": []
         }
@@ -1398,7 +1398,7 @@
                 "{{externalId}}"
               ]
             },
-            "description": "Buys a plan for the customer using wallet units. Optional `couponCode` query or body field; optional Idempotency-Key header. Captures created transaction/membership/invoice IDs.",
+            "description": "Buys a plan for the user using wallet units. Optional `couponCode` query or body field; optional Idempotency-Key header. Captures created transaction/membership/invoice IDs.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"couponCode\": \"{{couponCode}}\"\n}",
@@ -1463,7 +1463,7 @@
                 }
               ]
             },
-            "description": "Returns pricing breakdown for a plan/customer/coupon."
+            "description": "Returns pricing breakdown for a plan/user/coupon."
           },
           "response": []
         },
@@ -1513,7 +1513,7 @@
                 }
               ]
             },
-            "description": "Returns checkout pricing info by path plan code/customer ID."
+            "description": "Returns checkout pricing info by path plan code/user ID."
           },
           "response": []
         }
@@ -1559,12 +1559,12 @@
                 "{{externalId}}"
               ]
             },
-            "description": "Gets the customer's active membership."
+            "description": "Gets the user's active membership."
           },
           "response": []
         },
         {
-          "name": "Get Customer Metrics",
+          "name": "Get User Metrics",
           "event": [
             {
               "listen": "test",
@@ -1691,7 +1691,7 @@
                 "bulk-cancellation"
               ]
             },
-            "description": "Immediately cancels multiple customers' subscriptions; returns per-customer results.",
+            "description": "Immediately cancels multiple users' subscriptions; returns per-user results.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalIds\": [\n    \"{{externalId}}\"\n  ]\n}",
@@ -2063,7 +2063,7 @@
                 "{{planIdOrCode}}"
               ]
             },
-            "description": "Validates a coupon for a customer/plan and returns discount and final amount."
+            "description": "Validates a coupon for a user/plan and returns discount and final amount."
           },
           "response": []
         }
@@ -2309,7 +2309,7 @@
                 "events"
               ]
             },
-            "description": "Consumes `units` for a billable metric from the customer's active membership. FIXED validates quota + grace; VOLUME_BASED recalculates charge.",
+            "description": "Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace; VOLUME_BASED recalculates charge.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"units\": 1,\n  \"metadata\": {\n    \"source\": \"sample-request\"\n  }\n}",
@@ -2485,7 +2485,7 @@
                 }
               ]
             },
-            "description": "Checks whether the customer can consume optional `units` for a metric."
+            "description": "Checks whether the user can consume optional `units` for a metric."
           },
           "response": []
         }
@@ -2493,7 +2493,7 @@
     },
     {
       "name": "Transactions & Invoices",
-      "description": "Customer transaction history, lookups, and invoice retrieval.",
+      "description": "User transaction history, lookups, and invoice retrieval.",
       "item": [
         {
           "name": "Get Transaction History",
@@ -2542,7 +2542,7 @@
                 }
               ]
             },
-            "description": "Paginated transaction history for a customer."
+            "description": "Paginated transaction history for a user."
           },
           "response": []
         },
@@ -2669,7 +2669,7 @@
           "response": []
         },
         {
-          "name": "List Customer Invoices",
+          "name": "List User Invoices",
           "event": [
             {
               "listen": "test",
@@ -2693,7 +2693,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/invoices/customers/{{externalId}}?offset=0&limit=20",
+              "raw": "{{baseUrl}}/api/v1/invoices/users/{{externalId}}?offset=0&limit=20",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2701,7 +2701,7 @@
                 "api",
                 "v1",
                 "invoices",
-                "customers",
+                "users",
                 "{{externalId}}"
               ],
               "query": [
@@ -2715,7 +2715,7 @@
                 }
               ]
             },
-            "description": "Paginated invoices for a customer."
+            "description": "Paginated invoices for a user."
           },
           "response": []
         }
@@ -3147,7 +3147,7 @@
                 "bets"
               ]
             },
-            "description": "Places a bet by holding stake units from the customer wallet. Optional or generated Idempotency-Key; captures `betId`.",
+            "description": "Places a bet by holding stake units from the user wallet. Optional or generated Idempotency-Key; captures `betId`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"selectionId\": \"{{selectionId}}\",\n  \"stakeUnits\": 10\n}",
@@ -3202,7 +3202,7 @@
           "response": []
         },
         {
-          "name": "List Customer Bets",
+          "name": "List User Bets",
           "event": [
             {
               "listen": "test",
@@ -3226,7 +3226,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/customers/{{externalId}}/bets?offset=0&limit=20",
+              "raw": "{{baseUrl}}/api/v1/betting/users/{{externalId}}/bets?offset=0&limit=20",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3234,7 +3234,7 @@
                 "api",
                 "v1",
                 "betting",
-                "customers",
+                "users",
                 "{{externalId}}",
                 "bets"
               ],
@@ -3249,7 +3249,7 @@
                 }
               ]
             },
-            "description": "Paginated bet list for a customer (alias: `/api/v1/betting/bets/customer/{externalId}`)."
+            "description": "Paginated bet list for a user (alias: `/api/v1/betting/bets/user/{externalId}`)."
           },
           "response": []
         }
@@ -3650,7 +3650,7 @@
     },
     {
       "key": "externalId",
-      "value": "customer-001",
+      "value": "user-001",
       "type": "string"
     },
     {

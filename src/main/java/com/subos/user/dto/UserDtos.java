@@ -1,4 +1,4 @@
-package com.subos.customer.dto;
+package com.subos.user.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -7,14 +7,14 @@ import java.util.UUID;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import com.subos.entity.Customer;
+import com.subos.entity.User;
 
-public final class CustomerDtos {
+public final class UserDtos {
 
-    private CustomerDtos() {
+    private UserDtos() {
     }
 
-    public record CreateCustomerRequest(
+    public record CreateUserRequest(
             @NotBlank @Size(max = 120) String externalId,
             @NotBlank @Size(max = 120) String name,
             @NotBlank @Email @Size(max = 255) String email,
@@ -24,14 +24,14 @@ public final class CustomerDtos {
     ) {
     }
 
-    public record UpdateCustomerRequest(
+    public record UpdateUserRequest(
             @Size(max = 120) String name,
             @Email @Size(max = 255) String email,
             @Size(max = 500) String address
     ) {
     }
 
-    public record CustomerResponse(
+    public record UserResponse(
             UUID id,
             UUID projectId,
             String externalId,
@@ -39,31 +39,31 @@ public final class CustomerDtos {
             String email,
             String address,
             String referralCode,
-            UUID referredByCustomerId,
+            UUID referredByUserId,
             BigDecimal walletAvailableUnits,
             BigDecimal walletHeldUnits,
             Instant createdAt,
             Instant updatedAt
     ) {
 
-        public static CustomerResponse from(
-                Customer customer,
+        public static UserResponse from(
+                User user,
                 BigDecimal walletAvailableUnits,
                 BigDecimal walletHeldUnits
         ) {
-            return new CustomerResponse(
-                    customer.getId(),
-                    customer.getProjectId(),
-                    customer.getExternalId(),
-                    customer.getName(),
-                    customer.getEmail(),
-                    customer.getAddress(),
-                    customer.getReferralCode(),
-                    customer.getReferredByCustomerId(),
+            return new UserResponse(
+                    user.getId(),
+                    user.getProjectId(),
+                    user.getExternalId(),
+                    user.getName(),
+                    user.getEmail(),
+                    user.getAddress(),
+                    user.getReferralCode(),
+                    user.getReferredByUserId(),
                     walletAvailableUnits,
                     walletHeldUnits,
-                    customer.getCreatedAt(),
-                    customer.getUpdatedAt()
+                    user.getCreatedAt(),
+                    user.getUpdatedAt()
             );
         }
     }

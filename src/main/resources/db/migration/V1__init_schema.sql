@@ -20,8 +20,8 @@ CREATE TABLE auth_tokens (
     CONSTRAINT fk_auth_tokens_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
 );
 
--- Application users authenticated with JWT access tokens
-CREATE TABLE users (
+-- Application user accounts authenticated with JWT access tokens
+CREATE TABLE user_accounts (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
     email varchar(255) NOT NULL,
@@ -31,11 +31,11 @@ CREATE TABLE users (
     active boolean NOT NULL DEFAULT true,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT uk_users_email UNIQUE (email),
-    CONSTRAINT fk_users_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    CONSTRAINT uk_user_accounts_email UNIQUE (email),
+    CONSTRAINT fk_user_accounts_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_users_project ON users (project_id);
+CREATE INDEX idx_user_accounts_project ON user_accounts (project_id);
 
 CREATE TABLE app_settings (
     setting_key varchar(100) PRIMARY KEY,
@@ -136,8 +136,8 @@ CREATE INDEX idx_coupons_project_created ON coupons (project_id, created_at);
 CREATE INDEX idx_coupons_project_code ON coupons (project_id, code);
 CREATE UNIQUE INDEX uk_coupons_project_code_active ON coupons (project_id, code) WHERE deleted_at IS NULL;
 
--- Customers, wallet, and referrals
-CREATE TABLE customers (
+-- Users, wallet, and referrals
+CREATE TABLE users (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
     external_id varchar(120) NOT NULL,
@@ -145,38 +145,38 @@ CREATE TABLE customers (
     email varchar(255) NOT NULL,
     address varchar(500),
     referral_code varchar(32) NOT NULL,
-    referred_by_customer_id uuid,
+    referred_by_user_id uuid,
     version bigint NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT uk_customers_project_external UNIQUE (project_id, external_id),
-    CONSTRAINT uk_customers_project_email UNIQUE (project_id, email),
-    CONSTRAINT uk_customers_project_referral_code UNIQUE (project_id, referral_code),
-    CONSTRAINT fk_customers_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_customers_referred_by FOREIGN KEY (referred_by_customer_id) REFERENCES customers (id) ON DELETE SET NULL
+    CONSTRAINT uk_users_project_external UNIQUE (project_id, external_id),
+    CONSTRAINT uk_users_project_email UNIQUE (project_id, email),
+    CONSTRAINT uk_users_project_referral_code UNIQUE (project_id, referral_code),
+    CONSTRAINT fk_users_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+    CONSTRAINT fk_users_referred_by FOREIGN KEY (referred_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
-CREATE INDEX idx_customers_project_referred_by ON customers (project_id, referred_by_customer_id);
+CREATE INDEX idx_users_project_referred_by ON users (project_id, referred_by_user_id);
 
 CREATE TABLE wallet_accounts (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     available_units numeric(19, 2) NOT NULL DEFAULT 0,
     held_units numeric(19, 2) NOT NULL DEFAULT 0,
     version bigint NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT uk_wallet_accounts_project_customer UNIQUE (project_id, customer_id),
+    CONSTRAINT uk_wallet_accounts_project_user UNIQUE (project_id, user_id),
     CONSTRAINT fk_wallet_accounts_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_wallet_accounts_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_wallet_accounts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT ck_wallet_accounts_balances_non_negative CHECK (available_units >= 0 AND held_units >= 0)
 );
 
 CREATE TABLE wallet_ledger_entries (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     wallet_account_id uuid NOT NULL,
     transaction_type varchar(40) NOT NULL,
     amount numeric(19, 2) NOT NULL DEFAULT 0,
@@ -193,17 +193,17 @@ CREATE TABLE wallet_ledger_entries (
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT uk_wallet_ledger_project_idempotency UNIQUE (project_id, idempotency_key),
     CONSTRAINT fk_wallet_ledger_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_wallet_ledger_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_wallet_ledger_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_wallet_ledger_account FOREIGN KEY (wallet_account_id) REFERENCES wallet_accounts (id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_wallet_ledger_customer_created ON wallet_ledger_entries (project_id, customer_id, created_at);
+CREATE INDEX idx_wallet_ledger_user_created ON wallet_ledger_entries (project_id, user_id, created_at);
 
 CREATE TABLE referrals (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    referrer_customer_id uuid NOT NULL,
-    referee_customer_id uuid NOT NULL,
+    referrer_user_id uuid NOT NULL,
+    referee_user_id uuid NOT NULL,
     referral_code varchar(32) NOT NULL,
     referee_reward_units numeric(19, 2) NOT NULL DEFAULT 0,
     referrer_reward_units numeric(19, 2) NOT NULL DEFAULT 0,
@@ -211,20 +211,20 @@ CREATE TABLE referrals (
     rewarded_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT uk_referrals_project_referee UNIQUE (project_id, referee_customer_id),
-    CONSTRAINT uk_referrals_project_code_referee UNIQUE (project_id, referral_code, referee_customer_id),
+    CONSTRAINT uk_referrals_project_referee UNIQUE (project_id, referee_user_id),
+    CONSTRAINT uk_referrals_project_code_referee UNIQUE (project_id, referral_code, referee_user_id),
     CONSTRAINT fk_referrals_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_referrals_referrer FOREIGN KEY (referrer_customer_id) REFERENCES customers (id) ON DELETE CASCADE,
-    CONSTRAINT fk_referrals_referee FOREIGN KEY (referee_customer_id) REFERENCES customers (id) ON DELETE CASCADE
+    CONSTRAINT fk_referrals_referrer FOREIGN KEY (referrer_user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_referrals_referee FOREIGN KEY (referee_user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_referrals_project_referrer ON referrals (project_id, referrer_customer_id);
+CREATE INDEX idx_referrals_project_referrer ON referrals (project_id, referrer_user_id);
 
 -- Memberships
 CREATE TABLE memberships (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     plan_id uuid NOT NULL,
     subscription_id varchar(255),
     membership_date date NOT NULL,
@@ -242,18 +242,18 @@ CREATE TABLE memberships (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT fk_memberships_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_memberships_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_memberships_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_memberships_plan FOREIGN KEY (plan_id) REFERENCES plans (id)
 );
 
-CREATE INDEX idx_memberships_customer_active ON memberships (customer_id, is_active);
+CREATE INDEX idx_memberships_user_active ON memberships (user_id, is_active);
 CREATE INDEX idx_memberships_expiry ON memberships (expiry_date);
 
 -- Checkout transactions, invoices, and coupon redemptions
 CREATE TABLE transactions (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     membership_id uuid,
     plan_id uuid NOT NULL,
     invoice_id uuid,
@@ -279,16 +279,16 @@ CREATE TABLE transactions (
     CONSTRAINT uk_transactions_project_idempotency UNIQUE (project_id, idempotency_key),
     CONSTRAINT uk_transactions_project_code UNIQUE (project_id, transaction_code),
     CONSTRAINT fk_transactions_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_transactions_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_transactions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_transactions_plan FOREIGN KEY (plan_id) REFERENCES plans (id)
 );
 
-CREATE INDEX idx_transactions_project_customer ON transactions (project_id, customer_id, created_at);
+CREATE INDEX idx_transactions_project_user ON transactions (project_id, user_id, created_at);
 
 CREATE TABLE invoices (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     membership_id uuid NOT NULL,
     transaction_id uuid NOT NULL,
     invoice_number varchar(60) NOT NULL,
@@ -307,25 +307,25 @@ CREATE TABLE invoices (
     CONSTRAINT uk_invoices_project_number UNIQUE (project_id, invoice_number),
     CONSTRAINT uk_invoices_transaction UNIQUE (transaction_id),
     CONSTRAINT fk_invoices_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_invoices_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_invoices_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_invoices_transaction FOREIGN KEY (transaction_id) REFERENCES transactions (id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_invoices_project_customer ON invoices (project_id, customer_id);
+CREATE INDEX idx_invoices_project_user ON invoices (project_id, user_id);
 
 CREATE TABLE coupon_redemptions (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
     coupon_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     transaction_id uuid NOT NULL,
     redeemed_at timestamptz NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT uk_coupon_redemptions_coupon_customer UNIQUE (project_id, coupon_id, customer_id),
+    CONSTRAINT uk_coupon_redemptions_coupon_user UNIQUE (project_id, coupon_id, user_id),
     CONSTRAINT fk_coupon_redemptions_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
     CONSTRAINT fk_coupon_redemptions_coupon FOREIGN KEY (coupon_id) REFERENCES coupons (id) ON DELETE CASCADE,
-    CONSTRAINT fk_coupon_redemptions_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_coupon_redemptions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_coupon_redemptions_transaction FOREIGN KEY (transaction_id) REFERENCES transactions (id) ON DELETE CASCADE
 );
 
@@ -371,7 +371,7 @@ CREATE INDEX idx_webhook_deliveries_project_created ON webhook_deliveries (proje
 CREATE TABLE usage_events (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     billable_metric_id uuid NOT NULL,
     membership_id uuid NOT NULL,
     event_timestamp timestamptz NOT NULL,
@@ -383,12 +383,12 @@ CREATE TABLE usage_events (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT fk_usage_events_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_usage_events_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_usage_events_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_usage_events_metric FOREIGN KEY (billable_metric_id) REFERENCES billable_metrics (id),
     CONSTRAINT fk_usage_events_membership FOREIGN KEY (membership_id) REFERENCES memberships (id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_usage_events_project_customer ON usage_events (project_id, customer_id, event_timestamp);
+CREATE INDEX idx_usage_events_project_user ON usage_events (project_id, user_id, event_timestamp);
 CREATE INDEX idx_usage_events_project_metric ON usage_events (project_id, billable_metric_id);
 
 -- Betting
@@ -440,7 +440,7 @@ CREATE INDEX idx_bet_selections_market ON bet_selections (market_id);
 CREATE TABLE bets (
     id uuid PRIMARY KEY,
     project_id uuid NOT NULL,
-    customer_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     event_id uuid NOT NULL,
     event_name varchar(200) NOT NULL,
     market_id uuid NOT NULL,
@@ -461,7 +461,7 @@ CREATE TABLE bets (
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT uk_bets_project_idempotency UNIQUE (project_id, idempotency_key),
     CONSTRAINT fk_bets_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-    CONSTRAINT fk_bets_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_bets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_bets_event FOREIGN KEY (event_id) REFERENCES bet_events (id),
     CONSTRAINT fk_bets_market FOREIGN KEY (market_id) REFERENCES bet_markets (id),
     CONSTRAINT fk_bets_selection FOREIGN KEY (selection_id) REFERENCES bet_selections (id),
@@ -469,5 +469,5 @@ CREATE TABLE bets (
     CONSTRAINT ck_bets_payout_non_negative CHECK (potential_payout >= 0)
 );
 
-CREATE INDEX idx_bets_project_customer_created ON bets (project_id, customer_id, created_at);
+CREATE INDEX idx_bets_project_user_created ON bets (project_id, user_id, created_at);
 CREATE INDEX idx_bets_project_event_status ON bets (project_id, event_id, status);

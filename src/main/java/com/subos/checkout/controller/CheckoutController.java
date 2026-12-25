@@ -33,11 +33,11 @@ public class CheckoutController {
         this.planPurchaseService = planPurchaseService;
     }
 
-    @PostMapping("/plans/{planIdOrCode}/buy/{externalCustomerId}")
+    @PostMapping("/plans/{planIdOrCode}/buy/{externalUserId}")
     public ResponseEntity<PlanPurchaseResponse> purchasePlan(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String planIdOrCode,
-            @PathVariable String externalCustomerId,
+            @PathVariable String externalUserId,
             @RequestParam(required = false) String couponCode,
             @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody(required = false) PurchasePlanRequest request
@@ -47,7 +47,7 @@ public class CheckoutController {
                 : (request == null ? null : request.couponCode());
         PlanPurchaseResponse response = planPurchaseService.purchase(
                 principal.projectId(),
-                externalCustomerId,
+                externalUserId,
                 planIdOrCode,
                 resolvedCouponCode,
                 idempotencyKey
@@ -60,27 +60,27 @@ public class CheckoutController {
     public PricingQuote quote(
             @AuthenticationPrincipal ApiPrincipal principal,
             @RequestParam String planIdOrCode,
-            @RequestParam String externalCustomerId,
+            @RequestParam String externalUserId,
             @RequestParam(required = false) String couponCode
     ) {
         return pricingService.quote(
                 principal.projectId(),
-                externalCustomerId,
+                externalUserId,
                 planIdOrCode,
                 couponCode
         );
     }
 
-    @GetMapping("/checkout/info/{planCode}/{externalCustomerId}")
+    @GetMapping("/checkout/info/{planCode}/{externalUserId}")
     public PricingQuote checkoutInfo(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String planCode,
-            @PathVariable String externalCustomerId,
+            @PathVariable String externalUserId,
             @RequestParam(required = false) String couponCode
     ) {
         return pricingService.quote(
                 principal.projectId(),
-                externalCustomerId,
+                externalUserId,
                 planCode,
                 couponCode
         );

@@ -19,8 +19,8 @@ import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
 import com.subos.coupon.service.CouponService;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.entity.Invoice;
 import com.subos.invoice.dto.InvoiceDtos.InvoiceResponse;
 import com.subos.invoice.service.InvoiceService;
@@ -42,7 +42,7 @@ import com.subos.wallet.enums.WalletTransactionType;
 @Service
 public class PlanPurchaseService {
 
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final MembershipRepository membershipRepository;
     private final MembershipService membershipService;
     private final TransactionRepository transactionRepository;
@@ -53,7 +53,7 @@ public class PlanPurchaseService {
     private final Clock clock;
 
     public PlanPurchaseService(
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             MembershipRepository membershipRepository,
             MembershipService membershipService,
             TransactionRepository transactionRepository,
@@ -63,7 +63,7 @@ public class PlanPurchaseService {
             InvoiceService invoiceService,
             Clock clock
     ) {
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.membershipRepository = membershipRepository;
         this.membershipService = membershipService;
         this.transactionRepository = transactionRepository;
@@ -77,33 +77,33 @@ public class PlanPurchaseService {
     @Transactional
     public PlanPurchaseResponse purchase(
             UUID projectId,
-            String externalCustomerId,
+            String externalUserId,
             String planIdOrCode,
             String couponCode,
             String rawIdempotencyKey
     ) {
         String idempotencyKey = normalizeIdempotencyKey(rawIdempotencyKey);
-        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(
+        User user = userRepository.getByProjectIdAndExternalIdForUpdate(
                 projectId,
-                externalCustomerId
+                externalUserId
         );
 
         Optional<Transaction> replayTransaction = transactionRepository
                 .findByProjectIdAndIdempotencyKey(projectId, idempotencyKey);
         if (replayTransaction.isPresent()) {
-            return buildReplayResponse(projectId, customer, replayTransaction.get(), planIdOrCode, couponCode);
+            return buildReplayResponse(projectId, user, replayTransaction.get(), planIdOrCode, couponCode);
         }
 
         Plan plan = pricingService.resolvePlan(projectId, planIdOrCode);
-        PricingQuote quote = pricingService.quoteForPurchase(projectId, customer.getId(), plan, couponCode);
+        PricingQuote quote = pricingService.quoteForPurchase(projectId, user.getId(), plan, couponCode);
 
-        Transaction transaction = createTransaction(projectId, customer, plan, quote, idempotencyKey);
+        Transaction transaction = createTransaction(projectId, user, plan, quote, idempotencyKey);
 
         WalletMutationResponse walletMutation = null;
         if (quote.totalAmount().signum() > 0) {
             walletMutation = walletService.debit(
                     projectId,
-                    customer.getId(),
+                    user.getId(),
                     quote.totalAmount(),
                     WalletTransactionType.PLAN_PURCHASE,
                     "purchase:" + idempotencyKey,
@@ -118,14 +118,14 @@ public class PlanPurchaseService {
 
         Membership membership = membershipService.activateMembership(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 plan,
                 null
         );
 
         Invoice invoice = invoiceService.createInvoice(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 membership.getId(),
                 transaction.getId(),
                 plan,
@@ -152,12 +152,12 @@ public class PlanPurchaseService {
         Transaction savedTransaction = transactionRepository.save(transaction);
 
         if (quote.couponId() != null) {
-            couponService.recordRedemption(projectId, quote.couponId(), customer.getId(), savedTransaction.getId());
+            couponService.recordRedemption(projectId, quote.couponId(), user.getId(), savedTransaction.getId());
         }
 
         MembershipResponse membershipResponse = membershipService.describe(projectId, membership.getId());
         InvoiceResponse invoiceResponse = InvoiceResponse.from(invoice);
-        WalletBalanceResponse walletResponse = walletService.getBalance(projectId, customer.getId());
+        WalletBalanceResponse walletResponse = walletService.getBalance(projectId, user.getId());
         return new PlanPurchaseResponse(
                 TransactionResponse.from(savedTransaction),
                 membershipResponse,
@@ -169,14 +169,14 @@ public class PlanPurchaseService {
 
     private Transaction createTransaction(
             UUID projectId,
-            Customer customer,
+            User user,
             Plan plan,
             PricingQuote quote,
             String idempotencyKey
     ) {
         Transaction transaction = new Transaction();
         transaction.setProjectId(projectId);
-        transaction.setCustomerId(customer.getId());
+        transaction.setUserId(user.getId());
         transaction.setPlanId(plan.getId());
         transaction.setPlanCode(plan.getCode());
         transaction.setPlanName(plan.getName());
@@ -198,13 +198,13 @@ public class PlanPurchaseService {
 
     private PlanPurchaseResponse buildReplayResponse(
             UUID projectId,
-            Customer customer,
+            User user,
             Transaction transaction,
             String planIdOrCode,
             String couponCode
     ) {
-        if (!transaction.getCustomerId().equals(customer.getId())) {
-            throw new ConflictException("Idempotency-Key was already used for a different customer.");
+        if (!transaction.getUserId().equals(user.getId())) {
+            throw new ConflictException("Idempotency-Key was already used for a different user.");
         }
         boolean samePlan = planIdOrCode != null
                 && (planIdOrCode.equals(transaction.getPlanCode())
@@ -225,7 +225,7 @@ public class PlanPurchaseService {
 
         MembershipResponse membershipResponse = membershipService.describe(projectId, transaction.getMembershipId());
         Invoice invoice = invoiceService.requireInvoice(projectId, transaction.getId());
-        WalletBalanceResponse walletResponse = walletService.getBalance(projectId, customer.getId());
+        WalletBalanceResponse walletResponse = walletService.getBalance(projectId, user.getId());
         return new PlanPurchaseResponse(
                 TransactionResponse.from(transaction),
                 membershipResponse,

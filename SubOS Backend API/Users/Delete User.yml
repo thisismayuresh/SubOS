@@ -1,24 +1,14 @@
 info:
-  name: Update Customer
+  name: Delete User
   type: http
-  seq: 4
+  seq: 5
 
 http:
-  method: PUT
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}"
+  method: DELETE
+  url: "{{baseUrl}}/api/v1/users/{{externalId}}"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
-    - name: Content-Type
-      value: application/json
-  body:
-    type: json
-    data: |-
-      {
-        "name": "Test Customer Updated",
-        "email": "test.customer@example.com",
-        "address": "456 Updated Avenue"
-      }
   auth: inherit
 
 runtime:
@@ -36,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Updates customer name, email, and/or address.
+docs: Deletes a user. Fails while an active membership or non-zero wallet balance exists.

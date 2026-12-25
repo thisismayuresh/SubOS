@@ -24,7 +24,7 @@ import jakarta.persistence.Version;
 @Table(
         name = "memberships",
         indexes = {
-                @Index(name = "idx_memberships_customer_active", columnList = "customer_id, is_active"),
+                @Index(name = "idx_memberships_user_active", columnList = "user_id, is_active"),
                 @Index(name = "idx_memberships_expiry", columnList = "expiry_date")
         }
 )
@@ -37,8 +37,8 @@ public class Membership extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "plan_id", nullable = false)
     private UUID planId;
@@ -97,12 +97,12 @@ public class Membership extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public UUID getPlanId() {

@@ -26,7 +26,7 @@ import com.subos.usage.enums.UsageOperation;
 @Table(
         name = "usage_events",
         indexes = {
-                @Index(name = "idx_usage_events_project_customer", columnList = "project_id, customer_id, event_timestamp"),
+                @Index(name = "idx_usage_events_project_user", columnList = "project_id, user_id, event_timestamp"),
                 @Index(name = "idx_usage_events_project_metric", columnList = "project_id, billable_metric_id")
         }
 )
@@ -39,8 +39,8 @@ public class UsageEvent extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "billable_metric_id", nullable = false, updatable = false)
     private UUID billableMetricId;
@@ -80,12 +80,12 @@ public class UsageEvent extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public UUID getBillableMetricId() {

@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet/transactions?offset=0&limit=20"
+  url: "{{baseUrl}}/api/v1/users/{{externalId}}/wallet/transactions?offset=0&limit=20"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
@@ -33,4 +33,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Paginated wallet ledger entries for the customer.
+docs: Paginated wallet ledger entries for the user.

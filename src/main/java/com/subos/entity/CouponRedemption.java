@@ -18,8 +18,8 @@ import jakarta.persistence.UniqueConstraint;
 @Table(
         name = "coupon_redemptions",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_coupon_redemptions_coupon_customer",
-                columnNames = {"project_id", "coupon_id", "customer_id"}
+                name = "uk_coupon_redemptions_coupon_user",
+                columnNames = {"project_id", "coupon_id", "user_id"}
         ),
         indexes = {
                 @Index(name = "idx_coupon_redemptions_coupon", columnList = "project_id, coupon_id")
@@ -37,8 +37,8 @@ public class CouponRedemption extends AuditableEntity {
     @Column(name = "coupon_id", nullable = false, updatable = false)
     private UUID couponId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "transaction_id", nullable = false, updatable = false)
     private UUID transactionId;
@@ -66,12 +66,12 @@ public class CouponRedemption extends AuditableEntity {
         this.couponId = couponId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public UUID getTransactionId() {

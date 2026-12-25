@@ -42,13 +42,13 @@ public class InvoiceController {
         return invoiceService.getByTransaction(principal.projectId(), transactionId);
     }
 
-    @GetMapping("/customers/{externalId}")
-    public PageResponse<InvoiceResponse> listCustomerInvoices(
+    @GetMapping("/users/{externalId}")
+    public PageResponse<InvoiceResponse> listUserInvoices(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        return invoiceService.listCustomerInvoices(principal.projectId(), externalId, offset, limit);
+        return invoiceService.listUserInvoices(principal.projectId(), externalId, offset, limit);
     }
 }

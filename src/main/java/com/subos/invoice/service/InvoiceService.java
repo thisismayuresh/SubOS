@@ -16,8 +16,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.subos.common.api.OffsetPageRequest;
 import com.subos.common.api.PageResponse;
 import com.subos.common.exception.ResourceNotFoundException;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.invoice.dto.InvoiceDtos.InvoiceResponse;
 import com.subos.entity.Plan;
 import com.subos.entity.Coupon;
@@ -31,18 +31,18 @@ public class InvoiceService {
     private static final DateTimeFormatter NUMBER_DATE = DateTimeFormatter.BASIC_ISO_DATE;
 
     private final InvoiceRepository invoiceRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
     public InvoiceService(
             InvoiceRepository invoiceRepository,
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             ObjectMapper objectMapper,
             Clock clock
     ) {
         this.invoiceRepository = invoiceRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         this.clock = clock;
     }
@@ -50,7 +50,7 @@ public class InvoiceService {
     @Transactional
     public Invoice createInvoice(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             UUID membershipId,
             UUID transactionId,
             Plan plan,
@@ -60,7 +60,7 @@ public class InvoiceService {
     ) {
         Invoice invoice = new Invoice();
         invoice.setProjectId(projectId);
-        invoice.setCustomerId(customerId);
+        invoice.setUserId(userId);
         invoice.setMembershipId(membershipId);
         invoice.setTransactionId(transactionId);
         invoice.setInvoiceNumber(generateInvoiceNumber(issuedDate));
@@ -93,16 +93,16 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<InvoiceResponse> listCustomerInvoices(
+    public PageResponse<InvoiceResponse> listUserInvoices(
             UUID projectId,
             String externalId,
             int offset,
             int limit
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
-        var page = invoiceRepository.findAllByProjectIdAndCustomerIdOrderByIssuedDateDescCreatedAtDesc(
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
+        var page = invoiceRepository.findAllByProjectIdAndUserIdOrderByIssuedDateDescCreatedAtDesc(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 OffsetPageRequest.of(offset, limit)
         );
         return PageResponse.of(

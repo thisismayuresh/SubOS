@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet/credit"
+  url: "{{baseUrl}}/api/v1/users/{{externalId}}/wallet/credit"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"

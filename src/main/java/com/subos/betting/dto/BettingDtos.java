@@ -108,7 +108,7 @@ public final class BettingDtos {
     public record BetResponse(
             UUID id,
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             UUID eventId,
             String eventName,
             UUID marketId,
@@ -131,7 +131,7 @@ public final class BettingDtos {
             return new BetResponse(
                     bet.getId(),
                     bet.getProjectId(),
-                    bet.getCustomerId(),
+                    bet.getUserId(),
                     bet.getEventId(),
                     bet.getEventName(),
                     bet.getMarketId(),

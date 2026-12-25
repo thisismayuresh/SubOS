@@ -1,11 +1,11 @@
 info:
-  name: List Customer Referrals
+  name: List User Invoices
   type: http
-  seq: 2
+  seq: 5
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}/referrals?offset=0&limit=10"
+  url: "{{baseUrl}}/api/v1/invoices/users/{{externalId}}?offset=0&limit=20"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
@@ -14,7 +14,7 @@ http:
       value: "0"
       type: query
     - name: limit
-      value: "10"
+      value: "20"
       type: query
   auth: inherit
 
@@ -33,4 +33,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Paginated list of referrals where the customer is the referee.
+docs: Paginated invoices for a user.

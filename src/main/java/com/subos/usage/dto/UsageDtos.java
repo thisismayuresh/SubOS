@@ -20,7 +20,7 @@ public final class UsageDtos {
     }
 
     public record CreateUsageEventRequest(
-            @NotBlank @JsonAlias("customerId") @Size(max = 120) String externalId,
+            @NotBlank @JsonAlias("userId") @Size(max = 120) String externalId,
             @NotBlank @Size(max = 80) String billableMetricCode,
             @NotNull Instant timestamp,
             BigDecimal units,
@@ -29,7 +29,7 @@ public final class UsageDtos {
     }
 
     public record AddUsageEventRequest(
-            @NotBlank @JsonAlias("customerId") @Size(max = 120) String externalId,
+            @NotBlank @JsonAlias("userId") @Size(max = 120) String externalId,
             @NotBlank @Size(max = 80) String billableMetricCode,
             @NotNull Instant timestamp,
             @NotNull @DecimalMin(value = "0.0", inclusive = false) BigDecimal units,
@@ -38,7 +38,7 @@ public final class UsageDtos {
     }
 
     public record ResetUsageEventRequest(
-            @NotBlank @JsonAlias("customerId") @Size(max = 120) String externalId,
+            @NotBlank @JsonAlias("userId") @Size(max = 120) String externalId,
             @NotBlank @Size(max = 80) String billableMetricCode,
             @NotNull Instant timestamp,
             @NotNull @DecimalMin("0.0") BigDecimal resetValue,
@@ -48,7 +48,7 @@ public final class UsageDtos {
 
     public record UsageEventResponse(
             UUID id,
-            UUID customerId,
+            UUID userId,
             UUID membershipId,
             UUID billableMetricId,
             Instant timestamp,
@@ -63,7 +63,7 @@ public final class UsageDtos {
         public static UsageEventResponse from(UsageEvent event) {
             return new UsageEventResponse(
                     event.getId(),
-                    event.getCustomerId(),
+                    event.getUserId(),
                     event.getMembershipId(),
                     event.getBillableMetricId(),
                     event.getTimestamp(),

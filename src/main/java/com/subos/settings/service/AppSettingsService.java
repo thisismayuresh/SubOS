@@ -29,7 +29,7 @@ public class AppSettingsService {
         return new ReferralSettings(
                 decimal(AppSettingKeys.REFERRAL_REFEREE_REWARD_UNITS, "100"),
                 decimal(AppSettingKeys.REFERRAL_REFERRER_REWARD_UNITS, "100"),
-                integer(AppSettingKeys.REFERRAL_MAX_REFERRALS_PER_CUSTOMER, "1000")
+                integer(AppSettingKeys.REFERRAL_MAX_REFERRALS_PER_USER, "1000")
         );
     }
 
@@ -38,7 +38,7 @@ public class AppSettingsService {
                 decimal(AppSettingKeys.BETTING_MIN_STAKE_UNITS, "1"),
                 decimal(AppSettingKeys.BETTING_MAX_STAKE_UNITS, "100000"),
                 decimal(AppSettingKeys.BETTING_MAX_PAYOUT_UNITS, "1000000"),
-                integer(AppSettingKeys.BETTING_MAX_ACTIVE_BETS_PER_CUSTOMER, "50"),
+                integer(AppSettingKeys.BETTING_MAX_ACTIVE_BETS_PER_USER, "50"),
                 decimal(AppSettingKeys.BETTING_MIN_ODDS, "1.01"),
                 decimal(AppSettingKeys.BETTING_MAX_ODDS, "1000")
         );
@@ -80,7 +80,7 @@ public class AppSettingsService {
     public record ReferralSettings(
             BigDecimal refereeRewardUnits,
             BigDecimal referrerRewardUnits,
-            int maxReferralsPerCustomer
+            int maxReferralsPerUser
     ) {
     }
 
@@ -88,7 +88,7 @@ public class AppSettingsService {
             BigDecimal minStakeUnits,
             BigDecimal maxStakeUnits,
             BigDecimal maxPayoutUnits,
-            int maxActiveBetsPerCustomer,
+            int maxActiveBetsPerUser,
             BigDecimal minOdds,
             BigDecimal maxOdds
     ) {

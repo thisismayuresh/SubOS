@@ -12,9 +12,9 @@ public interface WalletLedgerEntryRepository extends JpaRepository<WalletLedgerE
 
     Optional<WalletLedgerEntry> findByProjectIdAndIdempotencyKey(UUID projectId, String idempotencyKey);
 
-    Page<WalletLedgerEntry> findByProjectIdAndCustomerIdOrderByCreatedAtDesc(
+    Page<WalletLedgerEntry> findByProjectIdAndUserIdOrderByCreatedAtDesc(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             Pageable pageable
     );
 }

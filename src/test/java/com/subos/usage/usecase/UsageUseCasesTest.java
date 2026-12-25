@@ -25,10 +25,10 @@ import com.subos.billablemetric.service.charge.ChargeCalculatorRegistry;
 import com.subos.billablemetric.service.charge.VolumeBasedChargeCalculator;
 import com.subos.common.exception.QuotaExceededException;
 import com.subos.common.exception.ValidationException;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.user.repository.UserRepository;
 import com.subos.entity.BillableMetric;
 import com.subos.entity.Charge;
-import com.subos.entity.Customer;
+import com.subos.entity.User;
 import com.subos.entity.Membership;
 import com.subos.entity.Plan;
 import com.subos.entity.UsageEvent;
@@ -47,11 +47,11 @@ import com.subos.webhook.service.WebhookService;
 class UsageUseCasesTest {
 
     private static final Instant TIMESTAMP = Instant.parse("2026-01-01T12:00:00Z");
-    private static final String CUSTOMER_EXTERNAL_ID = "customer-1";
+    private static final String USER_EXTERNAL_ID = "user-1";
     private static final String METRIC_CODE = "tokens";
 
     private UsageEventRepository usageEventRepository;
-    private CustomerRepository customerRepository;
+    private UserRepository userRepository;
     private MembershipRepository membershipRepository;
     private MembershipService membershipService;
     private ChargeCalculatorRegistry calculatorRegistry;
@@ -62,10 +62,10 @@ class UsageUseCasesTest {
     private CheckUserUsageEvent checkUserUsageEvent;
 
     private UUID projectId;
-    private UUID customerId;
+    private UUID userId;
     private UUID membershipId;
     private UUID metricId;
-    private Customer customer;
+    private User user;
     private Membership membership;
     private Charge charge;
     private ObjectNode metaNode;
@@ -74,14 +74,14 @@ class UsageUseCasesTest {
     @BeforeEach
     void setUp() {
         usageEventRepository = mock(UsageEventRepository.class);
-        customerRepository = mock(CustomerRepository.class);
+        userRepository = mock(UserRepository.class);
         membershipRepository = mock(MembershipRepository.class);
         membershipService = mock(MembershipService.class);
         calculatorRegistry = mock(ChargeCalculatorRegistry.class);
         webhookService = mock(WebhookService.class);
         createUsageEvent = new CreateUsageEvent(
                 usageEventRepository,
-                customerRepository,
+                userRepository,
                 membershipRepository,
                 membershipService,
                 calculatorRegistry,
@@ -89,31 +89,31 @@ class UsageUseCasesTest {
         );
         addCreditUnit = new AddCreditUnit(
                 usageEventRepository,
-                customerRepository,
+                userRepository,
                 membershipRepository,
                 membershipService,
                 calculatorRegistry
         );
         resetUsageEvent = new ResetUsageEvent(
                 usageEventRepository,
-                customerRepository,
+                userRepository,
                 membershipRepository,
                 membershipService,
                 calculatorRegistry,
                 webhookService
         );
-        checkUserUsageEvent = new CheckUserUsageEvent(customerRepository, membershipService);
+        checkUserUsageEvent = new CheckUserUsageEvent(userRepository, membershipService);
 
         projectId = UUID.randomUUID();
-        customerId = UUID.randomUUID();
+        userId = UUID.randomUUID();
         membershipId = UUID.randomUUID();
         metricId = UUID.randomUUID();
 
-        customer = mock(Customer.class);
-        when(customer.getId()).thenReturn(customerId);
-        when(customer.getExternalId()).thenReturn(CUSTOMER_EXTERNAL_ID);
-        when(customerRepository.getByProjectIdAndExternalId(projectId, CUSTOMER_EXTERNAL_ID))
-                .thenReturn(customer);
+        user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(user.getExternalId()).thenReturn(USER_EXTERNAL_ID);
+        when(userRepository.getByProjectIdAndExternalId(projectId, USER_EXTERNAL_ID))
+                .thenReturn(user);
 
         metaNode = JsonNodeFactory.instance.objectNode();
         usageNode = JsonNodeFactory.instance.objectNode();
@@ -122,7 +122,7 @@ class UsageUseCasesTest {
         when(membership.getId()).thenReturn(membershipId);
         when(membership.getMeta()).thenReturn(metaNode);
         when(membership.getUsage()).thenReturn(usageNode);
-        when(membershipRepository.findActiveForUpdate(projectId, customerId))
+        when(membershipRepository.findActiveForUpdate(projectId, userId))
                 .thenReturn(List.of(membership));
         when(membershipRepository.save(any(Membership.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -138,7 +138,7 @@ class UsageUseCasesTest {
 
         Plan plan = mock(Plan.class);
         ActiveMetricContext context = new ActiveMetricContext(membership, plan, charge, metric);
-        when(membershipService.requireActiveMetricContext(projectId, customerId, METRIC_CODE))
+        when(membershipService.requireActiveMetricContext(projectId, userId, METRIC_CODE))
                 .thenReturn(context);
         when(usageEventRepository.save(any(UsageEvent.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -151,7 +151,7 @@ class UsageUseCasesTest {
         UsageEventResponse response = createUsageEvent.execute(
                 projectId,
                 new CreateUsageEventRequest(
-                        CUSTOMER_EXTERNAL_ID,
+                        USER_EXTERNAL_ID,
                         METRIC_CODE,
                         TIMESTAMP,
                         new BigDecimal("30"),
@@ -172,7 +172,7 @@ class UsageUseCasesTest {
         UsageEventResponse response = createUsageEvent.execute(
                 projectId,
                 new CreateUsageEventRequest(
-                        CUSTOMER_EXTERNAL_ID,
+                        USER_EXTERNAL_ID,
                         METRIC_CODE,
                         TIMESTAMP,
                         new BigDecimal("5"),
@@ -193,7 +193,7 @@ class UsageUseCasesTest {
                 () -> createUsageEvent.execute(
                         projectId,
                         new CreateUsageEventRequest(
-                                CUSTOMER_EXTERNAL_ID,
+                                USER_EXTERNAL_ID,
                                 METRIC_CODE,
                                 TIMESTAMP,
                                 new BigDecimal("6"),
@@ -210,7 +210,7 @@ class UsageUseCasesTest {
         UsageEventResponse response = addCreditUnit.execute(
                 projectId,
                 new AddUsageEventRequest(
-                        CUSTOMER_EXTERNAL_ID,
+                        USER_EXTERNAL_ID,
                         METRIC_CODE,
                         TIMESTAMP,
                         new BigDecimal("12.5"),
@@ -232,7 +232,7 @@ class UsageUseCasesTest {
                 () -> addCreditUnit.execute(
                         projectId,
                         new AddUsageEventRequest(
-                                CUSTOMER_EXTERNAL_ID,
+                                USER_EXTERNAL_ID,
                                 METRIC_CODE,
                                 TIMESTAMP,
                                 new BigDecimal("20"),
@@ -249,7 +249,7 @@ class UsageUseCasesTest {
         UsageEventResponse response = resetUsageEvent.execute(
                 projectId,
                 new ResetUsageEventRequest(
-                        CUSTOMER_EXTERNAL_ID,
+                        USER_EXTERNAL_ID,
                         METRIC_CODE,
                         TIMESTAMP,
                         new BigDecimal("50"),
@@ -282,7 +282,7 @@ class UsageUseCasesTest {
         UsageEventResponse response = addCreditUnit.execute(
                 projectId,
                 new AddUsageEventRequest(
-                        CUSTOMER_EXTERNAL_ID,
+                        USER_EXTERNAL_ID,
                         METRIC_CODE,
                         TIMESTAMP,
                         new BigDecimal("10"),
@@ -302,7 +302,7 @@ class UsageUseCasesTest {
 
         UsageCheckResponse response = checkUserUsageEvent.execute(
                 projectId,
-                CUSTOMER_EXTERNAL_ID,
+                USER_EXTERNAL_ID,
                 METRIC_CODE,
                 new BigDecimal("5")
         );

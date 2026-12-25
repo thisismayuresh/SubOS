@@ -1,4 +1,4 @@
-package com.subos.customer.controller;
+package com.subos.user.controller;
 
 import java.net.URI;
 
@@ -18,62 +18,62 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.subos.common.api.PageResponse;
 import com.subos.common.security.ApiPrincipal;
 import com.subos.common.security.AuthenticatedApi;
-import com.subos.customer.dto.CustomerDtos.CreateCustomerRequest;
-import com.subos.customer.dto.CustomerDtos.CustomerResponse;
-import com.subos.customer.dto.CustomerDtos.UpdateCustomerRequest;
+import com.subos.user.dto.UserDtos.CreateUserRequest;
+import com.subos.user.dto.UserDtos.UserResponse;
+import com.subos.user.dto.UserDtos.UpdateUserRequest;
 
 import jakarta.validation.Valid;
-import com.subos.customer.service.CustomerService;
+import com.subos.user.service.UserService;
 
 @AuthenticatedApi
 @RestController
-@RequestMapping("/customers")
-public class CustomerController {
+@RequestMapping("/users")
+public class UserController {
 
-    private final CustomerService customerService;
+    private final UserService userService;
 
-    public CustomerController(CustomerService customerService) {
-        this.customerService = customerService;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     @PostMapping
-    public ResponseEntity<CustomerResponse> create(
+    public ResponseEntity<UserResponse> create(
             @AuthenticationPrincipal ApiPrincipal principal,
-            @Valid @RequestBody CreateCustomerRequest request
+            @Valid @RequestBody CreateUserRequest request
     ) {
-        CustomerResponse response = customerService.create(principal.projectId(), request);
+        UserResponse response = userService.create(principal.projectId(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/customers/{externalId}")
+                .path("/users/{externalId}")
                 .buildAndExpand(response.externalId())
                 .toUri();
         return ResponseEntity.created(location).body(response);
     }
 
     @GetMapping
-    public PageResponse<CustomerResponse> list(
+    public PageResponse<UserResponse> list(
             @AuthenticationPrincipal ApiPrincipal principal,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        return customerService.list(principal.projectId(), search, offset, limit);
+        return userService.list(principal.projectId(), search, offset, limit);
     }
 
     @GetMapping("/{externalId}")
-    public CustomerResponse get(
+    public UserResponse get(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId
     ) {
-        return customerService.get(principal.projectId(), externalId);
+        return userService.get(principal.projectId(), externalId);
     }
 
     @PutMapping("/{externalId}")
-    public CustomerResponse update(
+    public UserResponse update(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId,
-            @Valid @RequestBody UpdateCustomerRequest request
+            @Valid @RequestBody UpdateUserRequest request
     ) {
-        return customerService.update(principal.projectId(), externalId, request);
+        return userService.update(principal.projectId(), externalId, request);
     }
 
     @DeleteMapping("/{externalId}")
@@ -81,7 +81,7 @@ public class CustomerController {
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId
     ) {
-        customerService.delete(principal.projectId(), externalId);
+        userService.delete(principal.projectId(), externalId);
         return ResponseEntity.noContent().build();
     }
 }

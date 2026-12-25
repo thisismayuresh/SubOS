@@ -13,19 +13,19 @@ import com.subos.entity.WalletAccount;
 
 public interface WalletAccountRepository extends JpaRepository<WalletAccount, UUID> {
 
-    Optional<WalletAccount> findByProjectIdAndCustomerId(UUID projectId, UUID customerId);
+    Optional<WalletAccount> findByProjectIdAndUserId(UUID projectId, UUID userId);
 
-    boolean existsByProjectIdAndCustomerId(UUID projectId, UUID customerId);
+    boolean existsByProjectIdAndUserId(UUID projectId, UUID userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select w
               from WalletAccount w
              where w.projectId = :projectId
-               and w.customerId = :customerId
+               and w.userId = :userId
             """)
-    Optional<WalletAccount> findByProjectIdAndCustomerIdForUpdate(
+    Optional<WalletAccount> findByProjectIdAndUserIdForUpdate(
             @Param("projectId") UUID projectId,
-            @Param("customerId") UUID customerId
+            @Param("userId") UUID userId
     );
 }

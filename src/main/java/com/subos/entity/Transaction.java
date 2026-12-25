@@ -37,7 +37,7 @@ import com.subos.transaction.enums.TransactionStatus;
                 )
         },
         indexes = {
-                @Index(name = "idx_transactions_project_customer", columnList = "project_id, customer_id, created_at")
+                @Index(name = "idx_transactions_project_user", columnList = "project_id, user_id, created_at")
         }
 )
 public class Transaction extends AuditableEntity {
@@ -49,8 +49,8 @@ public class Transaction extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "membership_id")
     private UUID membershipId;
@@ -126,12 +126,12 @@ public class Transaction extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public UUID getMembershipId() {

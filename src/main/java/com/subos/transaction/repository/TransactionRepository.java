@@ -16,9 +16,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     Optional<Transaction> findByProjectIdAndTransactionCode(UUID projectId, String transactionCode);
 
-    Page<Transaction> findAllByProjectIdAndCustomerIdOrderByCreatedAtDesc(
+    Page<Transaction> findAllByProjectIdAndUserIdOrderByCreatedAtDesc(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             Pageable pageable
     );
 }

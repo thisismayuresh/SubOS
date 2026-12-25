@@ -16,17 +16,17 @@ import jakarta.persistence.Version;
 
 @Entity
 @Table(
-        name = "customers",
+        name = "users",
         uniqueConstraints = {
-                @UniqueConstraint(name = "uk_customers_project_external", columnNames = {"project_id", "external_id"}),
-                @UniqueConstraint(name = "uk_customers_project_email", columnNames = {"project_id", "email"}),
-                @UniqueConstraint(name = "uk_customers_project_referral_code", columnNames = {"project_id", "referral_code"})
+                @UniqueConstraint(name = "uk_users_project_external", columnNames = {"project_id", "external_id"}),
+                @UniqueConstraint(name = "uk_users_project_email", columnNames = {"project_id", "email"}),
+                @UniqueConstraint(name = "uk_users_project_referral_code", columnNames = {"project_id", "referral_code"})
         },
         indexes = {
-                @Index(name = "idx_customers_project_referred_by", columnList = "project_id, referred_by_customer_id")
+                @Index(name = "idx_users_project_referred_by", columnList = "project_id, referred_by_user_id")
         }
 )
-public class Customer extends AuditableEntity {
+public class User extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -50,8 +50,8 @@ public class Customer extends AuditableEntity {
     @Column(name = "referral_code", nullable = false, length = 32)
     private String referralCode;
 
-    @Column(name = "referred_by_customer_id")
-    private UUID referredByCustomerId;
+    @Column(name = "referred_by_user_id")
+    private UUID referredByUserId;
 
     @Version
     @Column(name = "version", nullable = false)
@@ -109,12 +109,12 @@ public class Customer extends AuditableEntity {
         this.referralCode = referralCode;
     }
 
-    public UUID getReferredByCustomerId() {
-        return referredByCustomerId;
+    public UUID getReferredByUserId() {
+        return referredByUserId;
     }
 
-    public void setReferredByCustomerId(UUID referredByCustomerId) {
-        this.referredByCustomerId = referredByCustomerId;
+    public void setReferredByUserId(UUID referredByUserId) {
+        this.referredByUserId = referredByUserId;
     }
 
     public long getVersion() {

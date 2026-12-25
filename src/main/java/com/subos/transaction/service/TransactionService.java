@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.subos.common.api.OffsetPageRequest;
 import com.subos.common.api.PageResponse;
 import com.subos.common.exception.ResourceNotFoundException;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.transaction.dto.TransactionDtos.TransactionResponse;
 import com.subos.entity.Transaction;
 import com.subos.transaction.repository.TransactionRepository;
@@ -19,14 +19,14 @@ import com.subos.transaction.repository.TransactionRepository;
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
 
     public TransactionService(
             TransactionRepository transactionRepository,
-            CustomerRepository customerRepository
+            UserRepository userRepository
     ) {
         this.transactionRepository = transactionRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -37,16 +37,16 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TransactionResponse> getCustomerHistory(
+    public PageResponse<TransactionResponse> getUserHistory(
             UUID projectId,
             String externalId,
             int offset,
             int limit
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
-        Page<Transaction> page = transactionRepository.findAllByProjectIdAndCustomerIdOrderByCreatedAtDesc(
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
+        Page<Transaction> page = transactionRepository.findAllByProjectIdAndUserIdOrderByCreatedAtDesc(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 OffsetPageRequest.of(offset, limit)
         );
         return PageResponse.of(

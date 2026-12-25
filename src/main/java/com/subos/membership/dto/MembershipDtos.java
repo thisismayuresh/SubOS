@@ -35,8 +35,8 @@ public final class MembershipDtos {
     public record MembershipResponse(
             UUID id,
             UUID projectId,
-            UUID customerId,
-            String customerExternalId,
+            UUID userId,
+            String userExternalId,
             UUID planId,
             String planCode,
             String planName,
@@ -68,7 +68,7 @@ public final class MembershipDtos {
     ) {
     }
 
-    public record CustomerMetricsResponse(
+    public record UserMetricsResponse(
             String planName,
             String planCode,
             BigDecimal charge,

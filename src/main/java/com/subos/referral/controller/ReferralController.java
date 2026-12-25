@@ -35,7 +35,7 @@ public class ReferralController {
         return referralService.applyReferralByExternalId(principal.projectId(), request);
     }
 
-    @GetMapping("/customers/{externalId}/referrals")
+    @GetMapping("/users/{externalId}/referrals")
     public PageResponse<ReferralResponse> listReferrals(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId,

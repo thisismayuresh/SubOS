@@ -1,14 +1,21 @@
 info:
-  name: Delete Customer
+  name: List User Referrals
   type: http
-  seq: 5
+  seq: 2
 
 http:
-  method: DELETE
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}"
+  method: GET
+  url: "{{baseUrl}}/api/v1/users/{{externalId}}/referrals?offset=0&limit=10"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
+  params:
+    - name: offset
+      value: "0"
+      type: query
+    - name: limit
+      value: "10"
+      type: query
   auth: inherit
 
 runtime:
@@ -26,4 +33,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Deletes a customer. Fails while an active membership or non-zero wallet balance exists.
+docs: Paginated list of referrals where the user is the referee.

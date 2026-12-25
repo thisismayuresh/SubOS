@@ -42,32 +42,32 @@ public class WalletService {
     }
 
     @Transactional
-    public WalletAccount createAccount(UUID projectId, UUID customerId) {
-        Optional<WalletAccount> existing = accountRepository.findByProjectIdAndCustomerId(projectId, customerId);
+    public WalletAccount createAccount(UUID projectId, UUID userId) {
+        Optional<WalletAccount> existing = accountRepository.findByProjectIdAndUserId(projectId, userId);
         if (existing.isPresent()) {
             return existing.get();
         }
         WalletAccount account = new WalletAccount();
         account.setProjectId(projectId);
-        account.setCustomerId(customerId);
+        account.setUserId(userId);
         account.setAvailableUnits(MoneyUtils.zero());
         account.setHeldUnits(MoneyUtils.zero());
         return accountRepository.save(account);
     }
 
     @Transactional
-    public WalletBalanceResponse getBalance(UUID projectId, UUID customerId) {
-        WalletAccount account = findOrCreateAccount(projectId, customerId);
+    public WalletBalanceResponse getBalance(UUID projectId, UUID userId) {
+        WalletAccount account = findOrCreateAccount(projectId, userId);
         return WalletBalanceResponse.from(account);
     }
 
     @Transactional(readOnly = true)
-    public WalletBalanceResponse getBalanceOrZero(UUID projectId, UUID customerId) {
-        return accountRepository.findByProjectIdAndCustomerId(projectId, customerId)
+    public WalletBalanceResponse getBalanceOrZero(UUID projectId, UUID userId) {
+        return accountRepository.findByProjectIdAndUserId(projectId, userId)
                 .map(WalletBalanceResponse::from)
                 .orElseGet(() -> new WalletBalanceResponse(
                         null,
-                        customerId,
+                        userId,
                         MoneyUtils.zero(),
                         MoneyUtils.zero(),
                         MoneyUtils.zero(),
@@ -78,14 +78,14 @@ public class WalletService {
     @Transactional(readOnly = true)
     public PageResponse<WalletLedgerResponse> getLedger(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             int offset,
             int limit
     ) {
         Page<WalletLedgerEntry> page = ledgerEntryRepository
-                .findByProjectIdAndCustomerIdOrderByCreatedAtDesc(
+                .findByProjectIdAndUserIdOrderByCreatedAtDesc(
                         projectId,
-                        customerId,
+                        userId,
                         com.subos.common.api.OffsetPageRequest.of(offset, limit)
                 );
         return PageResponse.of(
@@ -99,7 +99,7 @@ public class WalletService {
     @Transactional
     public WalletMutationResponse credit(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             BigDecimal amount,
             WalletTransactionType type,
             String idempotencyKey,
@@ -111,7 +111,7 @@ public class WalletService {
         BigDecimal scaledAmount = requirePositiveAmount(amount, type);
         return apply(
                 projectId,
-                customerId,
+                userId,
                 type,
                 scaledAmount,
                 scaledAmount,
@@ -127,7 +127,7 @@ public class WalletService {
     @Transactional
     public WalletMutationResponse debit(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             BigDecimal amount,
             WalletTransactionType type,
             String idempotencyKey,
@@ -139,7 +139,7 @@ public class WalletService {
         BigDecimal scaledAmount = requirePositiveAmount(amount, type);
         return apply(
                 projectId,
-                customerId,
+                userId,
                 type,
                 scaledAmount,
                 scaledAmount.negate(),
@@ -155,7 +155,7 @@ public class WalletService {
     @Transactional
     public WalletMutationResponse hold(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             BigDecimal amount,
             WalletTransactionType type,
             String idempotencyKey,
@@ -167,7 +167,7 @@ public class WalletService {
         BigDecimal scaledAmount = requirePositiveAmount(amount, type);
         return apply(
                 projectId,
-                customerId,
+                userId,
                 type,
                 scaledAmount,
                 scaledAmount.negate(),
@@ -183,7 +183,7 @@ public class WalletService {
     @Transactional
     public WalletMutationResponse releaseHold(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             BigDecimal amount,
             WalletTransactionType type,
             String idempotencyKey,
@@ -195,7 +195,7 @@ public class WalletService {
         BigDecimal scaledAmount = requirePositiveAmount(amount, type);
         return apply(
                 projectId,
-                customerId,
+                userId,
                 type,
                 scaledAmount,
                 scaledAmount,
@@ -211,7 +211,7 @@ public class WalletService {
     @Transactional
     public WalletMutationResponse settleHold(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             BigDecimal heldStake,
             BigDecimal payout,
             WalletTransactionType type,
@@ -228,7 +228,7 @@ public class WalletService {
         }
         return apply(
                 projectId,
-                customerId,
+                userId,
                 type,
                 scaledPayout,
                 scaledPayout,
@@ -243,7 +243,7 @@ public class WalletService {
 
     private WalletMutationResponse apply(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             WalletTransactionType type,
             BigDecimal amount,
             BigDecimal availableDelta,
@@ -263,15 +263,15 @@ public class WalletService {
                 .findByProjectIdAndIdempotencyKey(projectId, key);
         if (existing.isPresent()) {
             WalletLedgerEntry entry = existing.get();
-            if (!entry.getCustomerId().equals(customerId) || entry.getTransactionType() != type) {
+            if (!entry.getUserId().equals(userId) || entry.getTransactionType() != type) {
                 throw new ConflictException("Idempotency-Key was already used with different wallet parameters.");
             }
             return toMutationResponse(entry, true);
         }
 
-        WalletAccount account = accountRepository.findByProjectIdAndCustomerIdForUpdate(projectId, customerId)
+        WalletAccount account = accountRepository.findByProjectIdAndUserIdForUpdate(projectId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Wallet account not found for customer: " + customerId
+                        "Wallet account not found for user: " + userId
                 ));
 
         BigDecimal newAvailable = account.getAvailableUnits().add(availableDelta);
@@ -288,7 +288,7 @@ public class WalletService {
 
         WalletLedgerEntry entry = new WalletLedgerEntry();
         entry.setProjectId(projectId);
-        entry.setCustomerId(customerId);
+        entry.setUserId(userId);
         entry.setWalletAccountId(account.getId());
         entry.setTransactionType(type);
         entry.setAmount(MoneyUtils.scale(amount));
@@ -327,9 +327,9 @@ public class WalletService {
         return trimmed;
     }
 
-    private WalletAccount findOrCreateAccount(UUID projectId, UUID customerId) {
-        return accountRepository.findByProjectIdAndCustomerId(projectId, customerId)
-                .orElseGet(() -> createAccount(projectId, customerId));
+    private WalletAccount findOrCreateAccount(UUID projectId, UUID userId) {
+        return accountRepository.findByProjectIdAndUserId(projectId, userId)
+                .orElseGet(() -> createAccount(projectId, userId));
     }
 
     private WalletMutationResponse toMutationResponse(WalletLedgerEntry entry, boolean replayed) {

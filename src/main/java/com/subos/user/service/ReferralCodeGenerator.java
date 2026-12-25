@@ -1,4 +1,4 @@
-package com.subos.customer.service;
+package com.subos.user.service;
 
 import java.security.SecureRandom;
 import java.util.Locale;

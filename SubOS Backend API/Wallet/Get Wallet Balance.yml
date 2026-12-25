@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/v1/customers/{{externalId}}/wallet"
+  url: "{{baseUrl}}/api/v1/users/{{externalId}}/wallet"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
@@ -26,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Returns available, held, and total units for the customer wallet.
+docs: Returns available, held, and total units for the user wallet.

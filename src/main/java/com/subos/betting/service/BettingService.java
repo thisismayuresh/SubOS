@@ -43,8 +43,8 @@ import com.subos.common.exception.ValidationException;
 import com.subos.common.realtime.RealtimePublisher;
 import com.subos.common.util.MoneyUtils;
 import com.subos.config.AppProperties;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.wallet.dto.WalletDtos.WalletBalanceResponse;
 import com.subos.wallet.dto.WalletDtos.WalletMutationResponse;
 import com.subos.wallet.service.WalletService;
@@ -81,7 +81,7 @@ public class BettingService {
     private final BetMarketRepository betMarketRepository;
     private final BetSelectionRepository betSelectionRepository;
     private final BetRepository betRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final WalletService walletService;
     private final WebhookService webhookService;
     private final RealtimePublisher realtimePublisher;
@@ -94,7 +94,7 @@ public class BettingService {
             BetMarketRepository betMarketRepository,
             BetSelectionRepository betSelectionRepository,
             BetRepository betRepository,
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             WalletService walletService,
             WebhookService webhookService,
             RealtimePublisher realtimePublisher,
@@ -106,7 +106,7 @@ public class BettingService {
         this.betMarketRepository = betMarketRepository;
         this.betSelectionRepository = betSelectionRepository;
         this.betRepository = betRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.walletService = walletService;
         this.webhookService = webhookService;
         this.realtimePublisher = realtimePublisher;
@@ -266,13 +266,13 @@ public class BettingService {
         BigDecimal stake = normalizeStake(request.stakeUnits());
         String externalId = requireText(request.externalId(), "externalId");
 
-        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
+        User user = userRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
 
         Optional<Bet> existingBet = betRepository.findByProjectIdAndIdempotencyKey(projectId, idempotencyKey);
         if (existingBet.isPresent()) {
             Bet bet = existingBet.get();
-            validateBetReplay(bet, customer, request, stake);
-            WalletBalanceResponse wallet = walletService.getBalance(projectId, customer.getId());
+            validateBetReplay(bet, user, request, stake);
+            WalletBalanceResponse wallet = walletService.getBalance(projectId, user.getId());
             return new PlaceBetResponse(BetResponse.from(bet), wallet, true);
         }
 
@@ -303,14 +303,14 @@ public class BettingService {
         }
 
         BettingLimits betting = effectiveBetting();
-        long activeBets = betRepository.countByProjectIdAndCustomerIdAndStatus(
+        long activeBets = betRepository.countByProjectIdAndUserIdAndStatus(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 BetStatus.OPEN
         );
-        if (activeBets >= betting.maxActiveBetsPerCustomer()) {
+        if (activeBets >= betting.maxActiveBetsPerUser()) {
             throw BettingOperationException.conflict(
-                    "Customer has reached the maximum of " + betting.maxActiveBetsPerCustomer()
+                    "User has reached the maximum of " + betting.maxActiveBetsPerUser()
                             + " active bets."
             );
         }
@@ -329,7 +329,7 @@ public class BettingService {
 
         Bet bet = new Bet();
         bet.setProjectId(projectId);
-        bet.setCustomerId(customer.getId());
+        bet.setUserId(user.getId());
         bet.setEventId(event.getId());
         bet.setEventName(event.getName());
         bet.setMarketId(market.getId());
@@ -350,7 +350,7 @@ public class BettingService {
         holdMetadata.put("selectionId", selection.getId().toString());
         WalletMutationResponse hold = walletService.hold(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 stake,
                 WalletTransactionType.BET_STAKE_HOLD,
                 "bet:" + savedBet.getId() + ":hold",
@@ -362,8 +362,8 @@ public class BettingService {
         savedBet.setHoldLedgerEntryId(hold.ledgerEntryId());
         savedBet = betRepository.save(savedBet);
 
-        WalletBalanceResponse wallet = walletService.getBalance(projectId, customer.getId());
-        enqueueBetPlaced(projectId, customer, savedBet);
+        WalletBalanceResponse wallet = walletService.getBalance(projectId, user.getId());
+        enqueueBetPlaced(projectId, user, savedBet);
         realtimePublisher.publish(
                 "/topic/betting/events/" + event.getId() + "/bets",
                 new BetPlacedRealtime(
@@ -388,16 +388,16 @@ public class BettingService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<BetResponse> listCustomerBets(
+    public PageResponse<BetResponse> listUserBets(
             UUID projectId,
             String externalId,
             int offset,
             int limit
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
-        Page<Bet> page = betRepository.findAllByProjectIdAndCustomerId(
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
+        Page<Bet> page = betRepository.findAllByProjectIdAndUserId(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 OffsetPageRequest.of(offset, limit, Sort.by(Sort.Direction.DESC, "createdAt"))
         );
         return PageResponse.of(
@@ -562,7 +562,7 @@ public class BettingService {
             ObjectNode metadata = settlementMetadata(bet, "VOID");
             WalletMutationResponse release = walletService.releaseHold(
                     projectId,
-                    bet.getCustomerId(),
+                    bet.getUserId(),
                     bet.getStakeUnits(),
                     WalletTransactionType.BET_SETTLEMENT_VOID,
                     "bet:" + bet.getId() + ":settle",
@@ -663,7 +663,7 @@ public class BettingService {
                 bet.setStatus(BetStatus.WON);
                 ledger = walletService.settleHold(
                         projectId,
-                        bet.getCustomerId(),
+                        bet.getUserId(),
                         bet.getStakeUnits(),
                         bet.getPotentialPayout(),
                         WalletTransactionType.BET_SETTLEMENT_WIN,
@@ -678,7 +678,7 @@ public class BettingService {
                 bet.setStatus(BetStatus.LOST);
                 ledger = walletService.settleHold(
                         projectId,
-                        bet.getCustomerId(),
+                        bet.getUserId(),
                         bet.getStakeUnits(),
                         BigDecimal.ZERO,
                         WalletTransactionType.BET_SETTLEMENT_LOSS,
@@ -693,7 +693,7 @@ public class BettingService {
                 bet.setStatus(BetStatus.VOID);
                 ledger = walletService.releaseHold(
                         projectId,
-                        bet.getCustomerId(),
+                        bet.getUserId(),
                         bet.getStakeUnits(),
                         WalletTransactionType.BET_SETTLEMENT_VOID,
                         settlementKey,
@@ -721,11 +721,11 @@ public class BettingService {
         return metadata;
     }
 
-    private void enqueueBetPlaced(UUID projectId, Customer customer, Bet bet) {
+    private void enqueueBetPlaced(UUID projectId, User user, Bet bet) {
         ObjectNode payload = JsonNodeFactory.instance.objectNode();
         payload.put("betId", bet.getId().toString());
-        payload.put("customerId", customer.getId().toString());
-        payload.put("externalId", customer.getExternalId());
+        payload.put("userId", user.getId().toString());
+        payload.put("externalId", user.getExternalId());
         payload.put("eventId", bet.getEventId().toString());
         payload.put("marketId", bet.getMarketId().toString());
         payload.put("selectionId", bet.getSelectionId().toString());
@@ -825,8 +825,8 @@ public class BettingService {
         );
     }
 
-    private void validateBetReplay(Bet bet, Customer customer, PlaceBetRequest request, BigDecimal stake) {
-        boolean same = bet.getCustomerId().equals(customer.getId())
+    private void validateBetReplay(Bet bet, User user, PlaceBetRequest request, BigDecimal stake) {
+        boolean same = bet.getUserId().equals(user.getId())
                 && bet.getEventId().equals(request.eventId())
                 && bet.getSelectionId().equals(request.selectionId())
                 && bet.getStakeUnits().compareTo(stake) == 0;

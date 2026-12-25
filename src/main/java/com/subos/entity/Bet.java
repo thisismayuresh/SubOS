@@ -29,7 +29,7 @@ import com.subos.betting.enums.BetStatus;
                 )
         },
         indexes = {
-                @Index(name = "idx_bets_project_customer_created", columnList = "project_id, customer_id, created_at"),
+                @Index(name = "idx_bets_project_user_created", columnList = "project_id, user_id, created_at"),
                 @Index(name = "idx_bets_project_event_status", columnList = "project_id, event_id, status")
         }
 )
@@ -42,8 +42,8 @@ public class Bet extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "event_id", nullable = false, updatable = false)
     private UUID eventId;
@@ -107,12 +107,12 @@ public class Bet extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public UUID getEventId() {

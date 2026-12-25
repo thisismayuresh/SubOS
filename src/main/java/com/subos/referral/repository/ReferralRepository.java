@@ -11,14 +11,14 @@ import com.subos.entity.Referral;
 
 public interface ReferralRepository extends JpaRepository<Referral, UUID> {
 
-    Optional<Referral> findByProjectIdAndRefereeCustomerId(UUID projectId, UUID refereeCustomerId);
+    Optional<Referral> findByProjectIdAndRefereeUserId(UUID projectId, UUID refereeUserId);
 
-    boolean existsByProjectIdAndRefereeCustomerId(UUID projectId, UUID refereeCustomerId);
+    boolean existsByProjectIdAndRefereeUserId(UUID projectId, UUID refereeUserId);
 
-    long countByProjectIdAndReferrerCustomerId(UUID projectId, UUID referrerCustomerId);
+    long countByProjectIdAndReferrerUserId(UUID projectId, UUID referrerUserId);
 
-    Page<Referral> findAllByProjectIdAndReferrerCustomerIdOrderByCreatedAtDesc(
+    Page<Referral> findAllByProjectIdAndReferrerUserIdOrderByCreatedAtDesc(
             UUID projectId,
-            UUID referrerCustomerId,
+            UUID referrerUserId,
             Pageable pageable);
 }

@@ -141,14 +141,14 @@ public class BettingController {
         return bettingService.getBet(principal.projectId(), betId);
     }
 
-    @GetMapping({"/customers/{externalId}/bets", "/bets/customer/{externalId}"})
-    public PageResponse<BetResponse> listCustomerBets(
+    @GetMapping({"/users/{externalId}/bets", "/bets/user/{externalId}"})
+    public PageResponse<BetResponse> listUserBets(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        return bettingService.listCustomerBets(
+        return bettingService.listUserBets(
                 principal.projectId(),
                 externalId,
                 offset,

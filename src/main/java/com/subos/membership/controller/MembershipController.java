@@ -16,7 +16,7 @@ import com.subos.common.security.ApiPrincipal;
 import com.subos.common.security.AuthenticatedApi;
 import com.subos.membership.dto.MembershipDtos.BulkCancelItem;
 import com.subos.membership.dto.MembershipDtos.BulkCancelRequest;
-import com.subos.membership.dto.MembershipDtos.CustomerMetricsResponse;
+import com.subos.membership.dto.MembershipDtos.UserMetricsResponse;
 import com.subos.membership.dto.MembershipDtos.MembershipResponse;
 
 import jakarta.validation.Valid;
@@ -48,11 +48,11 @@ public class MembershipController {
     }
 
     @GetMapping("/{externalId}/metrics")
-    public CustomerMetricsResponse getMetrics(
+    public UserMetricsResponse getMetrics(
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId
     ) {
-        return membershipService.getCustomerMetrics(principal.projectId(), externalId);
+        return membershipService.getUserMetrics(principal.projectId(), externalId);
     }
 
     @DeleteMapping("/{externalId}")

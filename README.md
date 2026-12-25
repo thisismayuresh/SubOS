@@ -87,9 +87,9 @@ curl -X GET 'http://localhost:8080/api/v1/projects' \
 Import the ready-to-use collection and local environment from `postman/`:
 
 - `postman/SubOS.postman_collection.json` — all 70 REST endpoints grouped into 15 folders with request bodies, query params, auth headers, example flows, and scripts that capture created IDs into collection variables.
-- `postman/SubOS.local.postman_environment.json` — local variables (`baseUrl`, `apiKey`, IDs, sample customer/codes).
+- `postman/SubOS.local.postman_environment.json` — local variables (`baseUrl`, `apiKey`, IDs, sample user/codes).
 
-Suggested order: List Projects -> Create Billable Metric -> Create Plan -> Create Customer -> Credit Wallet -> Purchase Plan -> Usage/Betting/Webhooks. Swagger UI remains available at `http://localhost:8080/swagger-ui.html` with either API-key authorization via `X-API-Key` or JWT authorization via `Authorization: Bearer <token>`.
+Suggested order: List Projects -> Create Billable Metric -> Create Plan -> Create User -> Credit Wallet -> Purchase Plan -> Usage/Betting/Webhooks. Swagger UI remains available at `http://localhost:8080/swagger-ui.html` with either API-key authorization via `X-API-Key` or JWT authorization via `Authorization: Bearer <token>`.
 
 All REST endpoints are under `/api/v1`, configured via `server.servlet.context-path` (`API_CONTEXT_PATH` env var). Pagination uses `offset` and `limit` query parameters and returns `{ "items": [...], "meta": { "total", "limit", "offset" } }`.
 
@@ -107,7 +107,7 @@ Key environment variables (see `.env.example`):
 Typed infrastructure configuration is bound in `config/AppProperties.java`; defaults are in `src/main/resources/application.yml`. Business/runtime settings are stored in the `app_settings` database table and loaded by `settings/service/AppSettingsService.java`:
 
 - `bootstrap.*` — first-run project name, currency, and API key
-- `referral.*` — referee/referrer reward units and maximum referrals per customer
+- `referral.*` — referee/referrer reward units and maximum referrals per user
 - `betting.*` — stake limits, payout cap, active-bet limit, and odds bounds
 
 The table is seeded and refreshed by `src/main/resources/db/seed/demo_seed.sql`; if a row is missing, `AppSettingsService` falls back to the defaults documented in that seed. Redis connect/command timeouts are both 2 seconds.
@@ -138,7 +138,7 @@ com.subos
 │   └── service/charge/          # Charge strategy implementations and registry
 ├── checkout/                    # controller/ dto/ service/
 ├── coupon/                      # controller/ dto/ enums/ repository/ service/
-├── customer/                    # controller/ dto/ repository/ service/
+├── user/                    # controller/ dto/ repository/ service/
 ├── invoice/                     # controller/ dto/ enums/ repository/ service/
 ├── membership/                  # controller/ dto/ enums/ job/ repository/ service/
 ├── plans/                       # controller/ dto/ enums/ repository/ service/
@@ -183,8 +183,8 @@ flowchart LR
 | `plans` | Plans, charges, intervals, payment modes, default plan handling |
 | `checkout`, `coupon`, `tax` | Quote calculation, coupon validation/redemption, tax resolution, idempotent plan purchases |
 | `membership` | Membership activation/renewal/cancellation/expiry, usage/meta snapshots, quota computation, bulk cancellation, lifecycle job |
-| `customer`, `referral` | Customer lifecycle, unique referral codes, referral validation/rewards, maximum referral limits |
-| `wallet` | Per-project/customer units wallet (`available_units`, `held_units`), idempotent ledger mutations, holds, settlement, release |
+| `user`, `referral` | User lifecycle, unique referral codes, referral validation/rewards, maximum referral limits |
+| `wallet` | Per-project/user units wallet (`available_units`, `held_units`), idempotent ledger mutations, holds, settlement, release |
 | `usage` | Usage events (consume/add credits/reset), quota checks, FIXED quota + grace enforcement, volume charge recalculation, threshold webhook queueing |
 | `betting` | Betting events/markets/selections, odds updates, bet placement, stake holds, settlement, cancellation/void, scheduled event closing |
 | `transaction`, `invoice` | Transaction history and invoice generation/retrieval |
@@ -200,7 +200,7 @@ flowchart LR
 
 ### Concurrency, idempotency, and locking
 
-- Pessimistic row locks (`find...ForUpdate`) protect customers, wallets, memberships, events, and selections from concurrent mutation.
+- Pessimistic row locks (`find...ForUpdate`) protect users, wallets, memberships, events, and selections from concurrent mutation.
 - Bet placement accepts an optional idempotency key (generated if omitted), unique per project.
 - Referral rewards, wallet mutations, settlements, coupon redemptions, and transactions use stable idempotency keys or unique constraints.
 - Scheduled jobs use `DistributedLockService.runWithLock(...)`: Redis `SET NX` with TTL normally, PostgreSQL `pg_try_advisory_xact_lock` fallback if Redis is unavailable.
@@ -248,17 +248,17 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 | Area | Endpoints |
 | --- | --- |
 | Projects/Auth | `POST /api/v1/auth/signup`, `POST /api/v1/auth/login`, `PUT /api/v1/auth`, `GET/POST /api/v1/projects`, `GET/PUT /api/v1/projects/{idOrName}` |
-| Customers | `POST/GET /api/v1/customers`, `GET/PUT/DELETE /api/v1/customers/{externalId}` |
-| Wallet | `GET /api/v1/customers/{externalId}/wallet`, `POST .../credit`, `POST .../debit` (requires `Idempotency-Key`), `GET .../transactions` |
-| Referrals | `POST /api/v1/referrals/apply`, `GET /api/v1/customers/{externalId}/referrals` |
+| Users | `POST/GET /api/v1/users`, `GET/PUT/DELETE /api/v1/users/{externalId}` |
+| Wallet | `GET /api/v1/users/{externalId}/wallet`, `POST .../credit`, `POST .../debit` (requires `Idempotency-Key`), `GET .../transactions` |
+| Referrals | `POST /api/v1/referrals/apply`, `GET /api/v1/users/{externalId}/referrals` |
 | Metrics | `POST/GET /api/v1/billable-metrics`, `GET/PUT/DELETE /api/v1/billable-metrics/{metricId}` |
 | Plans | `POST/GET /api/v1/plans`, `GET/PUT/DELETE /api/v1/plans/{planIdOrCode}` |
-| Checkout/Purchase | `POST /api/v1/plans/{planIdOrCode}/buy/{externalCustomerId}`, `GET /api/v1/checkout/quote`, `GET /api/v1/checkout/info/{planCode}/{externalCustomerId}` |
+| Checkout/Purchase | `POST /api/v1/plans/{planIdOrCode}/buy/{externalUserId}`, `GET /api/v1/checkout/quote`, `GET /api/v1/checkout/info/{planCode}/{externalUserId}` |
 | Subscriptions | `GET /api/v1/subscriptions/{externalId}`, `GET .../metrics`, `DELETE .../{externalId}`, `POST /api/v1/subscriptions/bulk-cancellation` |
 | Coupons | CRUD under `/api/v1/coupons`, `PUT .../{code}/status`, `GET .../{code}/apply/{externalId}/plan/{planCode}` |
 | Usage | `POST /api/v1/events` (consume), `POST /api/v1/events/add` (restore credits), `POST /api/v1/events/reset`, `GET /api/v1/usage/check` |
 | Taxes | `POST/GET /api/v1/taxes`, `PUT/DELETE /api/v1/taxes/{taxRateId}` |
-| Transactions/Invoices | `GET /api/v1/transactions/{externalId}/history`, `GET /api/v1/transactions/by-id/{transactionId}`, `GET /api/v1/invoices/{invoiceId}`, `GET /api/v1/invoices/by-transaction/{transactionId}`, `GET /api/v1/invoices/customers/{externalId}` |
+| Transactions/Invoices | `GET /api/v1/transactions/{externalId}/history`, `GET /api/v1/transactions/by-id/{transactionId}`, `GET /api/v1/invoices/{invoiceId}`, `GET /api/v1/invoices/by-transaction/{transactionId}`, `GET /api/v1/invoices/users/{externalId}` |
 | Betting | `POST/GET/PUT /api/v1/betting/events...`, `PUT .../selections/{selectionId}/odds`, `POST .../settle`, `POST .../cancel`, `POST/GET /api/v1/betting/bets...` |
 | Webhooks | CRUD under `/api/v1/webhooks`, `GET /api/v1/webhooks/deliveries`, `POST /api/v1/webhooks/deliveries/{deliveryId}/redeliver` |
 
@@ -277,10 +277,10 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 - Hibernate runs with `ddl-auto: validate`; add new Flyway migrations and keep entity mappings in sync.
 - JSONB columns use Hibernate `@JdbcTypeCode(SqlTypes.JSON)`; timestamps are `Instant` in UTC.
 - Coupons use soft delete with a partial unique index `uk_coupons_project_code_active` on `(project_id, code) WHERE deleted_at IS NULL`.
-- Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (customers from DummyJSON, fixtures from TheSportsDB). Run it after Flyway has created the schema:
+- Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (users from DummyJSON, fixtures from TheSportsDB). Run it after Flyway has created the schema:
   `psql -h localhost -U subos -d subos -v ON_ERROR_STOP=1 -f src/main/resources/db/seed/demo_seed.sql`.
   It creates the `subos-demo` project with API key `subos-demo-seed-api-key`, upserts the `app_settings` runtime configuration rows, and can be re-run safely (it only replaces that demo project and refreshes app settings).
-- Seeded login accounts: one `users` row per demo customer, all with BCrypt-hashed password `Test@123` (for example `emily.johnson@x.dummyjson.com`, `michael.williams@x.dummyjson.com`, `sophia.brown@x.dummyjson.com`, and the remaining seeded customer emails). The full list is in the header of `demo_seed.sql`.
+- Seeded login accounts: one `user_accounts` row per demo user, all with BCrypt-hashed password `Test@123` (for example `emily.johnson@x.dummyjson.com`, `michael.williams@x.dummyjson.com`, `sophia.brown@x.dummyjson.com`, and the remaining seeded user emails). The full list is in the header of `demo_seed.sql`.
 
 ## Testing and operations
 

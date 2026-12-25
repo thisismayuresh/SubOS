@@ -35,4 +35,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Applies another customer's referral code to `externalId`. Use a different customer's referral code, not the customer's own code.
+docs: Applies another user's referral code to `externalId`. Use a different user's referral code, not the user's own code.

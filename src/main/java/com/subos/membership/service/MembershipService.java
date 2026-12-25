@@ -28,10 +28,10 @@ import com.subos.common.exception.ConflictException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.membership.dto.MembershipDtos.ChargeSummary;
-import com.subos.membership.dto.MembershipDtos.CustomerMetricsResponse;
+import com.subos.membership.dto.MembershipDtos.UserMetricsResponse;
 import com.subos.membership.dto.MembershipDtos.MembershipResponse;
 import com.subos.entity.Charge;
 import com.subos.entity.Plan;
@@ -48,7 +48,7 @@ public class MembershipService {
 
     private final MembershipRepository membershipRepository;
     private final PlanRepository planRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final ChargeCalculatorRegistry calculatorRegistry;
     private final WebhookService webhookService;
     private final Clock clock;
@@ -56,23 +56,23 @@ public class MembershipService {
     public MembershipService(
             MembershipRepository membershipRepository,
             PlanRepository planRepository,
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             ChargeCalculatorRegistry calculatorRegistry,
             WebhookService webhookService,
             Clock clock
     ) {
         this.membershipRepository = membershipRepository;
         this.planRepository = planRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.calculatorRegistry = calculatorRegistry;
         this.webhookService = webhookService;
         this.clock = clock;
     }
 
     @Transactional
-    public Membership activateMembership(UUID projectId, UUID customerId, Plan plan, String invoiceId) {
+    public Membership activateMembership(UUID projectId, UUID userId, Plan plan, String invoiceId) {
         LocalDate today = LocalDate.now(clock);
-        List<Membership> currentlyActive = membershipRepository.findActiveForUpdate(projectId, customerId);
+        List<Membership> currentlyActive = membershipRepository.findActiveForUpdate(projectId, userId);
         for (Membership activeMembership : currentlyActive) {
             activeMembership.setActive(false);
             if (activeMembership.getCanceledOn() == null) {
@@ -81,13 +81,13 @@ public class MembershipService {
         }
 
         Membership previousMembership = membershipRepository
-                .findFirstByProjectIdAndCustomerIdOrderBySortOrderDesc(projectId, customerId)
+                .findFirstByProjectIdAndUserIdOrderBySortOrderDesc(projectId, userId)
                 .orElse(null);
         int nextSortOrder = previousMembership == null ? 1 : previousMembership.getSortOrder() + 1;
 
         Membership membership = new Membership();
         membership.setProjectId(projectId);
-        membership.setCustomerId(customerId);
+        membership.setUserId(userId);
         membership.setPlanId(plan.getId());
         membership.setSubscriptionId("wallet-" + UUID.randomUUID());
         membership.setMembershipDate(today);
@@ -108,7 +108,7 @@ public class MembershipService {
 
         ObjectNode payload = JsonNodeFactory.instance.objectNode();
         payload.put("membershipId", saved.getId().toString());
-        payload.put("customerId", customerId.toString());
+        payload.put("userId", userId.toString());
         payload.put("planId", plan.getId().toString());
         payload.put("planCode", plan.getCode());
         payload.put("membershipDate", saved.getMembershipDate().toString());
@@ -121,23 +121,23 @@ public class MembershipService {
 
     @Transactional(readOnly = true)
     public MembershipResponse getActiveSubscription(UUID projectId, String externalId) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
         Membership membership = membershipRepository
-                .findFirstByProjectIdAndCustomerIdAndActiveTrueOrderBySortOrderDesc(projectId, customer.getId())
+                .findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "No active membership found for customer: " + externalId
+                        "No active membership found for user: " + externalId
                 ));
         Plan plan = requirePlan(membership.getProjectId(), membership.getPlanId());
-        return toResponse(membership, plan, customer);
+        return toResponse(membership, plan, user);
     }
 
     @Transactional(readOnly = true)
-    public CustomerMetricsResponse getCustomerMetrics(UUID projectId, String externalId) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
+    public UserMetricsResponse getUserMetrics(UUID projectId, String externalId) {
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
         Membership membership = membershipRepository
-                .findFirstByProjectIdAndCustomerIdAndActiveTrueOrderBySortOrderDesc(projectId, customer.getId())
+                .findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "No active membership found for customer: " + externalId
+                        "No active membership found for user: " + externalId
                 ));
         Plan plan = requirePlan(projectId, membership.getPlanId());
         Map<String, Object> metrics = new LinkedHashMap<>();
@@ -167,7 +167,7 @@ public class MembershipService {
                 }
             }
         }
-        return new CustomerMetricsResponse(
+        return new UserMetricsResponse(
                 plan.getName(),
                 plan.getCode(),
                 membership.getCharge(),
@@ -176,10 +176,10 @@ public class MembershipService {
     }
 
     @Transactional(readOnly = true)
-    public ActiveMetricContext requireActiveMetricContext(UUID projectId, UUID customerId, String metricCode) {
+    public ActiveMetricContext requireActiveMetricContext(UUID projectId, UUID userId, String metricCode) {
         Membership membership = membershipRepository
-                .findFirstByProjectIdAndCustomerIdAndActiveTrueOrderBySortOrderDesc(projectId, customerId)
-                .orElseThrow(() -> new ResourceNotFoundException("No active membership found for customer."));
+                .findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("No active membership found for user."));
         Plan plan = requirePlan(projectId, membership.getPlanId());
         for (Charge charge : plan.getCharges()) {
             if (charge.getBillableMetric().getCode().equals(metricCode)) {
@@ -187,7 +187,7 @@ public class MembershipService {
             }
         }
         throw new ResourceNotFoundException(
-                "Billable metric '" + metricCode + "' is not part of the customer's active membership."
+                "Billable metric '" + metricCode + "' is not part of the user's active membership."
         );
     }
 
@@ -199,19 +199,19 @@ public class MembershipService {
             throw new ResourceNotFoundException("Membership not found: " + membershipId);
         }
         Plan plan = requirePlan(projectId, membership.getPlanId());
-        Customer customer = customerRepository.getByIdAndProjectId(membership.getCustomerId(), projectId);
-        return toResponse(membership, plan, customer);
+        User user = userRepository.getByIdAndProjectId(membership.getUserId(), projectId);
+        return toResponse(membership, plan, user);
     }
 
     @Transactional
     public MembershipResponse cancelSubscription(UUID projectId, String externalId, String rawCancellationMode) {
         CancellationMode cancellationMode = parseCancellationMode(rawCancellationMode);
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
-        List<Membership> activeMemberships = membershipRepository.findActiveForUpdate(projectId, customer.getId());
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
+        List<Membership> activeMemberships = membershipRepository.findActiveForUpdate(projectId, user.getId());
         Membership membership = activeMemberships.stream()
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Customer has no active membership: " + externalId
+                        "User has no active membership: " + externalId
                 ));
 
         if (membership.getCanceledOn() != null) {
@@ -226,18 +226,18 @@ public class MembershipService {
 
         ObjectNode payload = JsonNodeFactory.instance.objectNode();
         payload.put("membershipId", saved.getId().toString());
-        payload.put("customerId", customer.getId().toString());
-        payload.put("externalId", customer.getExternalId());
+        payload.put("userId", user.getId().toString());
+        payload.put("externalId", user.getExternalId());
         payload.put("cancellationMode", cancellationMode.name());
         payload.put("canceledOn", saved.getCanceledOn().toString());
         payload.put("active", saved.isActive());
         webhookService.enqueue(projectId, WebhookEventType.MEMBERSHIP_CANCELED, payload);
 
         Plan plan = requirePlan(projectId, saved.getPlanId());
-        return toResponse(saved, plan, customer);
+        return toResponse(saved, plan, user);
     }
 
-    public MembershipResponse toResponse(Membership membership, Plan plan, Customer customer) {
+    public MembershipResponse toResponse(Membership membership, Plan plan, User user) {
         LocalDate today = LocalDate.now(clock);
         LocalDate graceEnd = membership.getExpiryDate() == null
                 ? null
@@ -260,8 +260,8 @@ public class MembershipService {
         return new MembershipResponse(
                 membership.getId(),
                 membership.getProjectId(),
-                membership.getCustomerId(),
-                customer.getExternalId(),
+                membership.getUserId(),
+                user.getExternalId(),
                 plan.getId(),
                 plan.getCode(),
                 plan.getName(),
@@ -307,7 +307,7 @@ public class MembershipService {
 
             ObjectNode payload = JsonNodeFactory.instance.objectNode();
             payload.put("membershipId", membership.getId().toString());
-            payload.put("customerId", membership.getCustomerId().toString());
+            payload.put("userId", membership.getUserId().toString());
             payload.put("expiredOn", today.toString());
             payload.put("expiryDate", membership.getExpiryDate().toString());
             webhookService.enqueue(membership.getProjectId(), WebhookEventType.MEMBERSHIP_EXPIRED, payload);

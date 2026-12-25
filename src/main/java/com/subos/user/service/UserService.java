@@ -1,4 +1,4 @@
-package com.subos.customer.service;
+package com.subos.user.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -18,9 +18,9 @@ import com.subos.common.api.PageResponse;
 import com.subos.common.exception.ConflictException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
-import com.subos.customer.dto.CustomerDtos.CreateCustomerRequest;
-import com.subos.customer.dto.CustomerDtos.CustomerResponse;
-import com.subos.customer.dto.CustomerDtos.UpdateCustomerRequest;
+import com.subos.user.dto.UserDtos.CreateUserRequest;
+import com.subos.user.dto.UserDtos.UserResponse;
+import com.subos.user.dto.UserDtos.UpdateUserRequest;
 import com.subos.membership.repository.MembershipRepository;
 import com.subos.entity.Plan;
 import com.subos.plans.repository.PlanRepository;
@@ -29,13 +29,13 @@ import com.subos.wallet.dto.WalletDtos.WalletBalanceResponse;
 import com.subos.wallet.service.WalletService;
 
 import jakarta.persistence.criteria.Predicate;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 
 @Service
-public class CustomerService {
+public class UserService {
 
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final WalletService walletService;
     private final ReferralService referralService;
     private final ReferralCodeGenerator referralCodeGenerator;
@@ -43,8 +43,8 @@ public class CustomerService {
     private final PlanPurchaseService planPurchaseService;
     private final MembershipRepository membershipRepository;
 
-    public CustomerService(
-            CustomerRepository customerRepository,
+    public UserService(
+            UserRepository userRepository,
             WalletService walletService,
             ReferralService referralService,
             ReferralCodeGenerator referralCodeGenerator,
@@ -52,7 +52,7 @@ public class CustomerService {
             PlanPurchaseService planPurchaseService,
             MembershipRepository membershipRepository
     ) {
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.walletService = walletService;
         this.referralService = referralService;
         this.referralCodeGenerator = referralCodeGenerator;
@@ -62,14 +62,14 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerResponse create(UUID projectId, CreateCustomerRequest request) {
+    public UserResponse create(UUID projectId, CreateUserRequest request) {
         String externalId = requireText(request.externalId(), "externalId");
-        if (customerRepository.existsByProjectIdAndExternalId(projectId, externalId)) {
-            throw new ConflictException("Customer externalId already exists: " + externalId);
+        if (userRepository.existsByProjectIdAndExternalId(projectId, externalId)) {
+            throw new ConflictException("User externalId already exists: " + externalId);
         }
         String email = normalizeEmail(request.email());
-        if (customerRepository.existsByProjectIdAndEmail(projectId, email)) {
-            throw new ConflictException("Customer email already exists: " + email);
+        if (userRepository.existsByProjectIdAndEmail(projectId, email)) {
+            throw new ConflictException("User email already exists: " + email);
         }
         String name = requireText(request.name(), "name");
 
@@ -80,25 +80,25 @@ public class CustomerService {
                     .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + requestedPlanCode));
             if (requestedPlan.getFixedCost().compareTo(BigDecimal.ZERO) > 0) {
                 throw new ValidationException(
-                        "Customers cannot be auto-enrolled in a paid plan at creation. "
-                                + "Create the customer and then purchase the plan through the wallet."
+                        "Users cannot be auto-enrolled in a paid plan at creation. "
+                                + "Create the user and then purchase the plan through the wallet."
                 );
             }
         }
 
-        Customer customer = new Customer();
-        customer.setProjectId(projectId);
-        customer.setExternalId(externalId);
-        customer.setName(name);
-        customer.setEmail(email);
-        customer.setAddress(trimToNull(request.address()));
-        customer.setReferralCode(generateUniqueReferralCode(projectId));
-        Customer savedCustomer = customerRepository.save(customer);
+        User user = new User();
+        user.setProjectId(projectId);
+        user.setExternalId(externalId);
+        user.setName(name);
+        user.setEmail(email);
+        user.setAddress(trimToNull(request.address()));
+        user.setReferralCode(generateUniqueReferralCode(projectId));
+        User savedUser = userRepository.save(user);
 
-        walletService.createAccount(projectId, savedCustomer.getId());
+        walletService.createAccount(projectId, savedUser.getId());
 
         if (StringUtils.hasText(request.referralCode())) {
-            referralService.applyReferral(projectId, savedCustomer.getId(), request.referralCode());
+            referralService.applyReferral(projectId, savedUser.getId(), request.referralCode());
         }
 
         String planCodeToActivate = null;
@@ -113,20 +113,20 @@ public class CustomerService {
         if (planCodeToActivate != null) {
             planPurchaseService.purchase(
                     projectId,
-                    savedCustomer.getExternalId(),
+                    savedUser.getExternalId(),
                     planCodeToActivate,
                     null,
-                    "customer-create:" + savedCustomer.getId() + ":plan"
+                    "user-create:" + savedUser.getId() + ":plan"
             );
         }
 
-        WalletBalanceResponse wallet = walletService.getBalance(projectId, savedCustomer.getId());
-        return CustomerResponse.from(savedCustomer, wallet.availableUnits(), wallet.heldUnits());
+        WalletBalanceResponse wallet = walletService.getBalance(projectId, savedUser.getId());
+        return UserResponse.from(savedUser, wallet.availableUnits(), wallet.heldUnits());
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<CustomerResponse> list(UUID projectId, String search, int offset, int limit) {
-        Specification<Customer> specification = (root, query, criteriaBuilder) -> {
+    public PageResponse<UserResponse> list(UUID projectId, String search, int offset, int limit) {
+        Specification<User> specification = (root, query, criteriaBuilder) -> {
             Predicate predicate = criteriaBuilder.equal(root.get("projectId"), projectId);
             if (StringUtils.hasText(search)) {
                 String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
@@ -140,7 +140,7 @@ public class CustomerService {
             }
             return predicate;
         };
-        Page<Customer> page = customerRepository.findAll(
+        Page<User> page = userRepository.findAll(
                 specification,
                 OffsetPageRequest.of(offset, limit, Sort.by(Sort.Direction.DESC, "createdAt"))
         );
@@ -153,59 +153,59 @@ public class CustomerService {
     }
 
     @Transactional(readOnly = true)
-    public CustomerResponse get(UUID projectId, String externalId) {
-        return toResponse(customerRepository.getByProjectIdAndExternalId(projectId, externalId));
+    public UserResponse get(UUID projectId, String externalId) {
+        return toResponse(userRepository.getByProjectIdAndExternalId(projectId, externalId));
     }
 
     @Transactional
-    public CustomerResponse update(UUID projectId, String externalId, UpdateCustomerRequest request) {
+    public UserResponse update(UUID projectId, String externalId, UpdateUserRequest request) {
         if (request.name() == null && request.email() == null && request.address() == null) {
             throw new ValidationException("At least one of name, email or address must be provided.");
         }
-        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
+        User user = userRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
 
         if (request.email() != null) {
             String email = normalizeEmail(request.email());
-            if (customerRepository.existsByProjectIdAndEmailAndIdNot(projectId, email, customer.getId())) {
-                throw new ConflictException("Customer email already exists: " + email);
+            if (userRepository.existsByProjectIdAndEmailAndIdNot(projectId, email, user.getId())) {
+                throw new ConflictException("User email already exists: " + email);
             }
-            customer.setEmail(email);
+            user.setEmail(email);
         }
         if (request.name() != null) {
-            customer.setName(requireText(request.name(), "name"));
+            user.setName(requireText(request.name(), "name"));
         }
         if (request.address() != null) {
-            customer.setAddress(trimToNull(request.address()));
+            user.setAddress(trimToNull(request.address()));
         }
-        Customer saved = customerRepository.save(customer);
+        User saved = userRepository.save(user);
         return toResponse(saved);
     }
 
     @Transactional
     public void delete(UUID projectId, String externalId) {
-        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
-        if (membershipRepository.existsByProjectIdAndCustomerIdAndActiveTrue(projectId, customer.getId())) {
-            throw new ConflictException("Cannot delete a customer with an active membership.");
+        User user = userRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
+        if (membershipRepository.existsByProjectIdAndUserIdAndActiveTrue(projectId, user.getId())) {
+            throw new ConflictException("Cannot delete a user with an active membership.");
         }
-        WalletBalanceResponse wallet = walletService.getBalanceOrZero(projectId, customer.getId());
+        WalletBalanceResponse wallet = walletService.getBalanceOrZero(projectId, user.getId());
         if (wallet.totalUnits().compareTo(BigDecimal.ZERO) != 0) {
-            throw new ConflictException("Cannot delete a customer with a non-zero wallet balance.");
+            throw new ConflictException("Cannot delete a user with a non-zero wallet balance.");
         }
-        customerRepository.delete(customer);
+        userRepository.delete(user);
     }
 
-    private CustomerResponse toResponse(Customer customer) {
+    private UserResponse toResponse(User user) {
         WalletBalanceResponse wallet = walletService.getBalanceOrZero(
-                customer.getProjectId(),
-                customer.getId()
+                user.getProjectId(),
+                user.getId()
         );
-        return CustomerResponse.from(customer, wallet.availableUnits(), wallet.heldUnits());
+        return UserResponse.from(user, wallet.availableUnits(), wallet.heldUnits());
     }
 
     private String generateUniqueReferralCode(UUID projectId) {
         for (int attempt = 0; attempt < 20; attempt++) {
             String code = referralCodeGenerator.generateCode();
-            if (!customerRepository.existsByProjectIdAndReferralCode(projectId, code)) {
+            if (!userRepository.existsByProjectIdAndReferralCode(projectId, code)) {
                 return code;
             }
         }

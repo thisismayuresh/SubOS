@@ -16,9 +16,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     Optional<Invoice> findByProjectIdAndInvoiceNumber(UUID projectId, String invoiceNumber);
 
-    Page<Invoice> findAllByProjectIdAndCustomerIdOrderByIssuedDateDescCreatedAtDesc(
+    Page<Invoice> findAllByProjectIdAndUserIdOrderByIssuedDateDescCreatedAtDesc(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             Pageable pageable
     );
 }

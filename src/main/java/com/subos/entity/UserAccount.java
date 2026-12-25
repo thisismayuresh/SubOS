@@ -15,12 +15,12 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(
-        name = "users",
+        name = "user_accounts",
         uniqueConstraints = {
-                @UniqueConstraint(name = "uk_users_email", columnNames = "email")
+                @UniqueConstraint(name = "uk_user_accounts_email", columnNames = "email")
         },
         indexes = {
-                @Index(name = "idx_users_project", columnList = "project_id")
+                @Index(name = "idx_user_accounts_project", columnList = "project_id")
         }
 )
 public class UserAccount extends AuditableEntity {

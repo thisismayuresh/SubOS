@@ -1,11 +1,11 @@
 info:
-  name: Create Customer
+  name: Create User
   type: http
   seq: 1
 
 http:
   method: POST
-  url: "{{baseUrl}}/api/v1/customers"
+  url: "{{baseUrl}}/api/v1/users"
   headers:
     - name: X-API-Key
       value: "{{apiKey}}"
@@ -16,8 +16,8 @@ http:
     data: |-
       {
         "externalId": "{{externalId}}",
-        "name": "Test Customer",
-        "email": "test.customer@example.com",
+        "name": "Test User",
+        "email": "test.user@example.com",
         "address": "123 Main Street"
       }
   auth: inherit
@@ -29,12 +29,12 @@ runtime:
         test("Status code is 2xx", function () {
             expect(res.getStatus()).to.be.within(200, 299);
         });
-        const customer = res.getBody();
-        if (customer.externalId) {
-            bru.setCollectionVar("externalId", customer.externalId);
+        const user = res.getBody();
+        if (user.externalId) {
+            bru.setCollectionVar("externalId", user.externalId);
         }
-        if (customer.referralCode) {
-            bru.setCollectionVar("referralCode", customer.referralCode);
+        if (user.referralCode) {
+            bru.setCollectionVar("referralCode", user.referralCode);
         }
 
 settings:
@@ -44,4 +44,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Creates a customer, wallet, and unique referral code. Optional `planCode` (zero-cost plan) and `referralCode` fields are documented in the DTO.
+docs: Creates a user, wallet, and unique referral code. Optional `planCode` (zero-cost plan) and `referralCode` fields are documented in the DTO.

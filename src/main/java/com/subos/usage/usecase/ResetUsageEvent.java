@@ -21,8 +21,8 @@ import com.subos.common.exception.QuotaExceededException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
-import com.subos.customer.repository.CustomerRepository;
-import com.subos.entity.Customer;
+import com.subos.user.repository.UserRepository;
+import com.subos.entity.User;
 import com.subos.entity.Membership;
 import com.subos.entity.UsageEvent;
 import com.subos.membership.repository.MembershipRepository;
@@ -42,7 +42,7 @@ public class ResetUsageEvent {
     private static final int[] QUOTA_THRESHOLDS = {90, 95, 100};
 
     private final UsageEventRepository usageEventRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final MembershipRepository membershipRepository;
     private final MembershipService membershipService;
     private final ChargeCalculatorRegistry calculatorRegistry;
@@ -50,14 +50,14 @@ public class ResetUsageEvent {
 
     public ResetUsageEvent(
             UsageEventRepository usageEventRepository,
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             MembershipRepository membershipRepository,
             MembershipService membershipService,
             ChargeCalculatorRegistry calculatorRegistry,
             WebhookService webhookService
     ) {
         this.usageEventRepository = usageEventRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.membershipRepository = membershipRepository;
         this.membershipService = membershipService;
         this.calculatorRegistry = calculatorRegistry;
@@ -98,15 +98,15 @@ public class ResetUsageEvent {
         metadata.put("operation", UsageOperation.RESET.name().toLowerCase(Locale.ROOT));
         metadata.set("units", JsonNodeFactory.instance.numberNode(eventUnits));
 
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
-        List<Membership> activeMemberships = membershipRepository.findActiveForUpdate(projectId, customer.getId());
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
+        List<Membership> activeMemberships = membershipRepository.findActiveForUpdate(projectId, user.getId());
         if (activeMemberships.isEmpty()) {
-            throw new ResourceNotFoundException("No active membership found for customer: " + externalId);
+            throw new ResourceNotFoundException("No active membership found for user: " + externalId);
         }
         Membership membership = activeMemberships.getFirst();
         ActiveMetricContext context = membershipService.requireActiveMetricContext(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 metricCode
         );
 
@@ -192,8 +192,8 @@ public class ResetUsageEvent {
                 }
                 ObjectNode payload = JsonNodeFactory.instance.objectNode();
                 payload.put("membershipId", savedMembership.getId().toString());
-                payload.put("customerId", customer.getId().toString());
-                payload.put("externalId", customer.getExternalId());
+                payload.put("userId", user.getId().toString());
+                payload.put("externalId", user.getExternalId());
                 payload.put("billableMetricCode", metricCode);
                 payload.put("threshold", threshold);
                 payload.set("usedUnits", JsonNodeFactory.instance.numberNode(usedAfter));
@@ -211,7 +211,7 @@ public class ResetUsageEvent {
 
         UsageEvent event = new UsageEvent();
         event.setProjectId(projectId);
-        event.setCustomerId(customer.getId());
+        event.setUserId(user.getId());
         event.setBillableMetricId(context.billableMetric().getId());
         event.setMembershipId(savedMembership.getId());
         event.setTimestamp(timestamp);

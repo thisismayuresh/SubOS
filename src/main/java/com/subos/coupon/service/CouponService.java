@@ -188,7 +188,7 @@ public class CouponService {
     @Transactional
     public AppliedCoupon validateForPricing(
             UUID projectId,
-            UUID customerId,
+            UUID userId,
             String rawCouponCode,
             String planCurrency,
             BigDecimal baseAmount,
@@ -213,8 +213,8 @@ public class CouponService {
         if (!coupon.getCurrency().equalsIgnoreCase(planCurrency)) {
             throw new ValidationException("Coupon currency does not match the plan currency.");
         }
-        if (redemptionRepository.existsByProjectIdAndCouponIdAndCustomerId(projectId, coupon.getId(), customerId)) {
-            throw new ValidationException("This coupon has already been redeemed by the customer.");
+        if (redemptionRepository.existsByProjectIdAndCouponIdAndUserId(projectId, coupon.getId(), userId)) {
+            throw new ValidationException("This coupon has already been redeemed by the user.");
         }
         if (coupon.getMaxRedemptions() != null) {
             long redemptions = redemptionRepository.countByProjectIdAndCouponId(projectId, coupon.getId());
@@ -238,11 +238,11 @@ public class CouponService {
     }
 
     @Transactional
-    public void recordRedemption(UUID projectId, UUID couponId, UUID customerId, UUID transactionId) {
+    public void recordRedemption(UUID projectId, UUID couponId, UUID userId, UUID transactionId) {
         CouponRedemption redemption = new CouponRedemption();
         redemption.setProjectId(projectId);
         redemption.setCouponId(couponId);
-        redemption.setCustomerId(customerId);
+        redemption.setUserId(userId);
         redemption.setTransactionId(transactionId);
         redemption.setRedeemedAt(Instant.now(clock));
         redemptionRepository.saveAndFlush(redemption);

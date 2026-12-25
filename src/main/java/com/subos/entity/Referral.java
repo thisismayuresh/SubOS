@@ -24,15 +24,15 @@ import com.subos.referral.enums.ReferralStatus;
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_referrals_project_referee",
-                        columnNames = {"project_id", "referee_customer_id"}
+                        columnNames = {"project_id", "referee_user_id"}
                 ),
                 @UniqueConstraint(
                         name = "uk_referrals_project_code_referee",
-                        columnNames = {"project_id", "referral_code", "referee_customer_id"}
+                        columnNames = {"project_id", "referral_code", "referee_user_id"}
                 )
         },
         indexes = {
-                @Index(name = "idx_referrals_project_referrer", columnList = "project_id, referrer_customer_id")
+                @Index(name = "idx_referrals_project_referrer", columnList = "project_id, referrer_user_id")
         }
 )
 public class Referral extends AuditableEntity {
@@ -44,11 +44,11 @@ public class Referral extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "referrer_customer_id", nullable = false, updatable = false)
-    private UUID referrerCustomerId;
+    @Column(name = "referrer_user_id", nullable = false, updatable = false)
+    private UUID referrerUserId;
 
-    @Column(name = "referee_customer_id", nullable = false, updatable = false)
-    private UUID refereeCustomerId;
+    @Column(name = "referee_user_id", nullable = false, updatable = false)
+    private UUID refereeUserId;
 
     @Column(name = "referral_code", nullable = false, length = 32)
     private String referralCode;
@@ -78,20 +78,20 @@ public class Referral extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getReferrerCustomerId() {
-        return referrerCustomerId;
+    public UUID getReferrerUserId() {
+        return referrerUserId;
     }
 
-    public void setReferrerCustomerId(UUID referrerCustomerId) {
-        this.referrerCustomerId = referrerCustomerId;
+    public void setReferrerUserId(UUID referrerUserId) {
+        this.referrerUserId = referrerUserId;
     }
 
-    public UUID getRefereeCustomerId() {
-        return refereeCustomerId;
+    public UUID getRefereeUserId() {
+        return refereeUserId;
     }
 
-    public void setRefereeCustomerId(UUID refereeCustomerId) {
-        this.refereeCustomerId = refereeCustomerId;
+    public void setRefereeUserId(UUID refereeUserId) {
+        this.refereeUserId = refereeUserId;
     }
 
     public String getReferralCode() {

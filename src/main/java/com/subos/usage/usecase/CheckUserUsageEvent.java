@@ -12,8 +12,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
-import com.subos.customer.repository.CustomerRepository;
-import com.subos.entity.Customer;
+import com.subos.user.repository.UserRepository;
+import com.subos.entity.User;
 import com.subos.entity.Membership;
 import com.subos.membership.service.MembershipService;
 import com.subos.membership.service.MembershipService.ActiveMetricContext;
@@ -22,11 +22,11 @@ import com.subos.usage.dto.UsageDtos.UsageCheckResponse;
 @Service
 public class CheckUserUsageEvent {
 
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final MembershipService membershipService;
 
-    public CheckUserUsageEvent(CustomerRepository customerRepository, MembershipService membershipService) {
-        this.customerRepository = customerRepository;
+    public CheckUserUsageEvent(UserRepository userRepository, MembershipService membershipService) {
+        this.userRepository = userRepository;
         this.membershipService = membershipService;
     }
 
@@ -44,10 +44,10 @@ public class CheckUserUsageEvent {
             throw new ValidationException("billableMetricCode is required.");
         }
 
-        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
+        User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
         ActiveMetricContext context = membershipService.requireActiveMetricContext(
                 projectId,
-                customer.getId(),
+                user.getId(),
                 billableMetricCode
         );
         Membership membership = context.membership();

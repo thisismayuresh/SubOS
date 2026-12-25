@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.subos.common.api.PageResponse;
 import com.subos.common.security.ApiPrincipal;
 import com.subos.common.security.AuthenticatedApi;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
 import com.subos.wallet.dto.WalletDtos.CreditWalletRequest;
 import com.subos.wallet.dto.WalletDtos.DebitWalletRequest;
 import com.subos.wallet.dto.WalletDtos.WalletBalanceResponse;
@@ -27,15 +27,15 @@ import com.subos.wallet.service.WalletService;
 
 @AuthenticatedApi
 @RestController
-@RequestMapping("/customers/{externalId}/wallet")
+@RequestMapping("/users/{externalId}/wallet")
 public class WalletController {
 
     private final WalletService walletService;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
 
-    public WalletController(WalletService walletService, CustomerRepository customerRepository) {
+    public WalletController(WalletService walletService, UserRepository userRepository) {
         this.walletService = walletService;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
@@ -43,8 +43,8 @@ public class WalletController {
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
-        return walletService.getBalance(principal.projectId(), customer.getId());
+        User user = userRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
+        return walletService.getBalance(principal.projectId(), user.getId());
     }
 
     @PostMapping("/credit")
@@ -54,10 +54,10 @@ public class WalletController {
             @RequestHeader("Idempotency-Key") String idempotencyKey,
             @Valid @RequestBody CreditWalletRequest request
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
+        User user = userRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.credit(
                 principal.projectId(),
-                customer.getId(),
+                user.getId(),
                 request.amount(),
                 WalletTransactionType.MANUAL_CREDIT,
                 idempotencyKey,
@@ -75,10 +75,10 @@ public class WalletController {
             @RequestHeader("Idempotency-Key") String idempotencyKey,
             @Valid @RequestBody DebitWalletRequest request
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
+        User user = userRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.debit(
                 principal.projectId(),
-                customer.getId(),
+                user.getId(),
                 request.amount(),
                 WalletTransactionType.MANUAL_DEBIT,
                 idempotencyKey,
@@ -96,7 +96,7 @@ public class WalletController {
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
-        return walletService.getLedger(principal.projectId(), customer.getId(), offset, limit);
+        User user = userRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
+        return walletService.getLedger(principal.projectId(), user.getId(), offset, limit);
     }
 }

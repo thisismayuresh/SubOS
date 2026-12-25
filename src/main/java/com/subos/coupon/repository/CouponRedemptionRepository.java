@@ -7,7 +7,7 @@ import com.subos.entity.CouponRedemption;
 
 public interface CouponRedemptionRepository extends JpaRepository<CouponRedemption, UUID> {
 
-    boolean existsByProjectIdAndCouponIdAndCustomerId(UUID projectId, UUID couponId, UUID customerId);
+    boolean existsByProjectIdAndCouponIdAndUserId(UUID projectId, UUID couponId, UUID userId);
 
     long countByProjectIdAndCouponId(UUID projectId, UUID couponId);
 }

@@ -16,7 +16,7 @@ public interface BetRepository extends JpaRepository<Bet, UUID> {
 
     Optional<Bet> findByProjectIdAndId(UUID projectId, UUID id);
 
-    Page<Bet> findAllByProjectIdAndCustomerId(UUID projectId, UUID customerId, Pageable pageable);
+    Page<Bet> findAllByProjectIdAndUserId(UUID projectId, UUID userId, Pageable pageable);
 
     List<Bet> findAllByProjectIdAndEventIdAndStatusOrderByCreatedAtAsc(
             UUID projectId,
@@ -24,5 +24,5 @@ public interface BetRepository extends JpaRepository<Bet, UUID> {
             BetStatus status
     );
 
-    long countByProjectIdAndCustomerIdAndStatus(UUID projectId, UUID customerId, BetStatus status);
+    long countByProjectIdAndUserIdAndStatus(UUID projectId, UUID userId, BetStatus status);
 }

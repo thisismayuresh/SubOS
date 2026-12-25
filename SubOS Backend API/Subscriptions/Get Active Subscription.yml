@@ -26,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Gets the customer's active membership.
+docs: Gets the user's active membership.

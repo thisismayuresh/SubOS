@@ -43,4 +43,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Places a bet by holding stake units from the customer wallet. Optional or generated Idempotency-Key; captures `betId`.
+docs: Places a bet by holding stake units from the user wallet. Optional or generated Idempotency-Key; captures `betId`.

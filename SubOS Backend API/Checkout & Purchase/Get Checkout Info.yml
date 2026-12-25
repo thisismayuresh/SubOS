@@ -32,4 +32,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Returns checkout pricing info by path plan code/customer ID.
+docs: Returns checkout pricing info by path plan code/user ID.

@@ -46,4 +46,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Buys a plan for the customer using wallet units. Optional `couponCode` query or body field; optional Idempotency-Key header. Captures created transaction/membership/invoice IDs.
+docs: Buys a plan for the user using wallet units. Optional `couponCode` query or body field; optional Idempotency-Key header. Captures created transaction/membership/invoice IDs.

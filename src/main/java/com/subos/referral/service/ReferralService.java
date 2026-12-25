@@ -16,9 +16,9 @@ import com.subos.common.api.PageResponse;
 import com.subos.common.exception.InvalidReferralException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.util.MoneyUtils;
-import com.subos.entity.Customer;
-import com.subos.customer.repository.CustomerRepository;
-import com.subos.customer.service.ReferralCodeGenerator;
+import com.subos.entity.User;
+import com.subos.user.repository.UserRepository;
+import com.subos.user.service.ReferralCodeGenerator;
 import com.subos.referral.dto.ReferralDtos.ApplyReferralRequest;
 import com.subos.referral.dto.ReferralDtos.ReferralResponse;
 import com.subos.wallet.service.WalletService;
@@ -35,7 +35,7 @@ import com.subos.settings.service.AppSettingsService.ReferralSettings;
 public class ReferralService {
 
     private final ReferralRepository referralRepository;
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final ReferralCodeGenerator codeGenerator;
     private final WalletService walletService;
     private final WebhookService webhookService;
@@ -45,7 +45,7 @@ public class ReferralService {
 
     public ReferralService(
             ReferralRepository referralRepository,
-            CustomerRepository customerRepository,
+            UserRepository userRepository,
             ReferralCodeGenerator codeGenerator,
             WalletService walletService,
             WebhookService webhookService,
@@ -54,7 +54,7 @@ public class ReferralService {
             Clock clock
     ) {
         this.referralRepository = referralRepository;
-        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
         this.codeGenerator = codeGenerator;
         this.walletService = walletService;
         this.webhookService = webhookService;
@@ -64,28 +64,28 @@ public class ReferralService {
     }
 
     @Transactional
-    public ReferralResponse applyReferral(UUID projectId, UUID refereeCustomerId, String rawReferralCode) {
+    public ReferralResponse applyReferral(UUID projectId, UUID refereeUserId, String rawReferralCode) {
         String referralCode = codeGenerator.normalize(rawReferralCode);
-        Customer referee = customerRepository.getByIdAndProjectIdForUpdate(refereeCustomerId, projectId);
+        User referee = userRepository.getByIdAndProjectIdForUpdate(refereeUserId, projectId);
 
-        if (referee.getReferredByCustomerId() != null
-                || referralRepository.existsByProjectIdAndRefereeCustomerId(projectId, referee.getId())) {
-            throw new InvalidReferralException("This customer has already been referred.");
+        if (referee.getReferredByUserId() != null
+                || referralRepository.existsByProjectIdAndRefereeUserId(projectId, referee.getId())) {
+            throw new InvalidReferralException("This user has already been referred.");
         }
 
-        Customer referrer = customerRepository.findByProjectIdAndReferralCode(projectId, referralCode)
+        User referrer = userRepository.findByProjectIdAndReferralCode(projectId, referralCode)
                 .orElseThrow(() -> new InvalidReferralException("Referral code is invalid."));
 
         if (referrer.getId().equals(referee.getId())) {
-            throw new InvalidReferralException("A customer cannot refer themselves.");
+            throw new InvalidReferralException("A user cannot refer themselves.");
         }
         if (referee.getEmail().equalsIgnoreCase(referrer.getEmail())) {
-            throw new InvalidReferralException("A customer cannot be referred by the same email identity.");
+            throw new InvalidReferralException("A user cannot be referred by the same email identity.");
         }
 
         ReferralSettings referralSettings = appSettingsService.referral();
-        long existingReferrals = referralRepository.countByProjectIdAndReferrerCustomerId(projectId, referrer.getId());
-        int maxReferrals = referralSettings.maxReferralsPerCustomer();
+        long existingReferrals = referralRepository.countByProjectIdAndReferrerUserId(projectId, referrer.getId());
+        int maxReferrals = referralSettings.maxReferralsPerUser();
         if (maxReferrals <= 0 || existingReferrals >= maxReferrals) {
             throw new InvalidReferralException("This referral code has reached its maximum number of referrals.");
         }
@@ -93,13 +93,13 @@ public class ReferralService {
         BigDecimal refereeReward = requireReward(referralSettings.refereeRewardUnits(), "referee reward");
         BigDecimal referrerReward = requireReward(referralSettings.referrerRewardUnits(), "referrer reward");
 
-        referee.setReferredByCustomerId(referrer.getId());
-        customerRepository.save(referee);
+        referee.setReferredByUserId(referrer.getId());
+        userRepository.save(referee);
 
         Referral referral = new Referral();
         referral.setProjectId(projectId);
-        referral.setReferrerCustomerId(referrer.getId());
-        referral.setRefereeCustomerId(referee.getId());
+        referral.setReferrerUserId(referrer.getId());
+        referral.setRefereeUserId(referee.getId());
         referral.setReferralCode(referralCode);
         referral.setRefereeRewardUnits(refereeReward);
         referral.setReferrerRewardUnits(referrerReward);
@@ -128,7 +128,7 @@ public class ReferralService {
                     "referral:" + savedReferral.getId() + ":referrer",
                     "REFERRAL",
                     savedReferral.getId(),
-                    "Referral reward for inviting a customer",
+                    "Referral reward for inviting a user",
                     referralMetadata(savedReferral, false)
             );
         }
@@ -139,8 +139,8 @@ public class ReferralService {
 
         ObjectNode webhookPayload = objectMapper.createObjectNode();
         webhookPayload.put("referralId", rewardedReferral.getId().toString());
-        webhookPayload.put("referrerCustomerId", rewardedReferral.getReferrerCustomerId().toString());
-        webhookPayload.put("refereeCustomerId", rewardedReferral.getRefereeCustomerId().toString());
+        webhookPayload.put("referrerUserId", rewardedReferral.getReferrerUserId().toString());
+        webhookPayload.put("refereeUserId", rewardedReferral.getRefereeUserId().toString());
         webhookPayload.put("referralCode", rewardedReferral.getReferralCode());
         webhookPayload.put("refereeRewardUnits", rewardedReferral.getRefereeRewardUnits());
         webhookPayload.put("referrerRewardUnits", rewardedReferral.getReferrerRewardUnits());
@@ -152,7 +152,7 @@ public class ReferralService {
 
     @Transactional
     public ReferralResponse applyReferralByExternalId(UUID projectId, ApplyReferralRequest request) {
-        Customer referee = customerRepository.getByProjectIdAndExternalId(
+        User referee = userRepository.getByProjectIdAndExternalId(
                 projectId,
                 request.externalId().trim()
         );
@@ -166,8 +166,8 @@ public class ReferralService {
             int offset,
             int limit
     ) {
-        Customer referrer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
-        var page = referralRepository.findAllByProjectIdAndReferrerCustomerIdOrderByCreatedAtDesc(
+        User referrer = userRepository.getByProjectIdAndExternalId(projectId, externalId);
+        var page = referralRepository.findAllByProjectIdAndReferrerUserIdOrderByCreatedAtDesc(
                 projectId,
                 referrer.getId(),
                 com.subos.common.api.OffsetPageRequest.of(offset, limit)
@@ -192,8 +192,8 @@ public class ReferralService {
         metadata.put("referralId", referral.getId().toString());
         metadata.put("referralCode", referral.getReferralCode());
         metadata.put("side", refereeSide ? "referee" : "referrer");
-        metadata.put("counterpartyCustomerId",
-                (refereeSide ? referral.getReferrerCustomerId() : referral.getRefereeCustomerId()).toString());
+        metadata.put("counterpartyUserId",
+                (refereeSide ? referral.getReferrerUserId() : referral.getRefereeUserId()).toString());
         return metadata;
     }
 }

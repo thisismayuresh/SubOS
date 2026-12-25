@@ -26,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Validates a coupon for a customer/plan and returns discount and final amount.
+docs: Validates a coupon for a user/plan and returns discount and final amount.

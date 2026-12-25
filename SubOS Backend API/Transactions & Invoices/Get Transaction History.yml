@@ -33,4 +33,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Paginated transaction history for a customer.
+docs: Paginated transaction history for a user.

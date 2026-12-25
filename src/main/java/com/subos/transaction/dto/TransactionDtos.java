@@ -16,7 +16,7 @@ public final class TransactionDtos {
     public record TransactionResponse(
             UUID id,
             String transactionCode,
-            UUID customerId,
+            UUID userId,
             UUID membershipId,
             UUID planId,
             String planCode,
@@ -41,7 +41,7 @@ public final class TransactionDtos {
             return new TransactionResponse(
                     transaction.getId(),
                     transaction.getTransactionCode(),
-                    transaction.getCustomerId(),
+                    transaction.getUserId(),
                     transaction.getMembershipId(),
                     transaction.getPlanId(),
                     transaction.getPlanCode(),

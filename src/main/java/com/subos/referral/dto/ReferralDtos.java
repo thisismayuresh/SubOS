@@ -22,8 +22,8 @@ public final class ReferralDtos {
 
     public record ReferralResponse(
             UUID id,
-            UUID referrerCustomerId,
-            UUID refereeCustomerId,
+            UUID referrerUserId,
+            UUID refereeUserId,
             String referralCode,
             BigDecimal refereeRewardUnits,
             BigDecimal referrerRewardUnits,
@@ -35,8 +35,8 @@ public final class ReferralDtos {
         public static ReferralResponse from(Referral referral) {
             return new ReferralResponse(
                     referral.getId(),
-                    referral.getReferrerCustomerId(),
-                    referral.getRefereeCustomerId(),
+                    referral.getReferrerUserId(),
+                    referral.getRefereeUserId(),
                     referral.getReferralCode(),
                     referral.getRefereeRewardUnits(),
                     referral.getReferrerRewardUnits(),

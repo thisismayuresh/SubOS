@@ -18,8 +18,8 @@ import jakarta.persistence.Version;
 @Table(
         name = "wallet_accounts",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_wallet_accounts_project_customer",
-                columnNames = {"project_id", "customer_id"}
+                name = "uk_wallet_accounts_project_user",
+                columnNames = {"project_id", "user_id"}
         )
 )
 public class WalletAccount extends AuditableEntity {
@@ -31,8 +31,8 @@ public class WalletAccount extends AuditableEntity {
     @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
-    @Column(name = "customer_id", nullable = false, updatable = false)
-    private UUID customerId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
 
     @Column(name = "available_units", nullable = false, precision = 19, scale = 2)
     private BigDecimal availableUnits = BigDecimal.ZERO;
@@ -56,12 +56,12 @@ public class WalletAccount extends AuditableEntity {
         this.projectId = projectId;
     }
 
-    public UUID getCustomerId() {
-        return customerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setCustomerId(UUID customerId) {
-        this.customerId = customerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public BigDecimal getAvailableUnits() {

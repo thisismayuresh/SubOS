@@ -35,11 +35,11 @@ class AppSettingsServiceTest {
         setting(AppSettingKeys.BOOTSTRAP_DEFAULT_API_KEY, "custom-api-key");
         setting(AppSettingKeys.REFERRAL_REFEREE_REWARD_UNITS, "25");
         setting(AppSettingKeys.REFERRAL_REFERRER_REWARD_UNITS, "50");
-        setting(AppSettingKeys.REFERRAL_MAX_REFERRALS_PER_CUSTOMER, "10");
+        setting(AppSettingKeys.REFERRAL_MAX_REFERRALS_PER_USER, "10");
         setting(AppSettingKeys.BETTING_MIN_STAKE_UNITS, "2");
         setting(AppSettingKeys.BETTING_MAX_STAKE_UNITS, "500");
         setting(AppSettingKeys.BETTING_MAX_PAYOUT_UNITS, "5000");
-        setting(AppSettingKeys.BETTING_MAX_ACTIVE_BETS_PER_CUSTOMER, "7");
+        setting(AppSettingKeys.BETTING_MAX_ACTIVE_BETS_PER_USER, "7");
         setting(AppSettingKeys.BETTING_MIN_ODDS, "1.5");
         setting(AppSettingKeys.BETTING_MAX_ODDS, "20");
 
@@ -51,13 +51,13 @@ class AppSettingsServiceTest {
         ReferralSettings referral = service.referral();
         assertEquals(new BigDecimal("25"), referral.refereeRewardUnits());
         assertEquals(new BigDecimal("50"), referral.referrerRewardUnits());
-        assertEquals(10, referral.maxReferralsPerCustomer());
+        assertEquals(10, referral.maxReferralsPerUser());
 
         BettingLimits betting = service.betting();
         assertEquals(new BigDecimal("2"), betting.minStakeUnits());
         assertEquals(new BigDecimal("500"), betting.maxStakeUnits());
         assertEquals(new BigDecimal("5000"), betting.maxPayoutUnits());
-        assertEquals(7, betting.maxActiveBetsPerCustomer());
+        assertEquals(7, betting.maxActiveBetsPerUser());
         assertEquals(new BigDecimal("1.5"), betting.minOdds());
         assertEquals(new BigDecimal("20"), betting.maxOdds());
     }
@@ -74,13 +74,13 @@ class AppSettingsServiceTest {
         ReferralSettings referral = service.referral();
         assertEquals(new BigDecimal("100"), referral.refereeRewardUnits());
         assertEquals(new BigDecimal("100"), referral.referrerRewardUnits());
-        assertEquals(1000, referral.maxReferralsPerCustomer());
+        assertEquals(1000, referral.maxReferralsPerUser());
 
         BettingLimits betting = service.betting();
         assertEquals(BigDecimal.ONE, betting.minStakeUnits());
         assertEquals(new BigDecimal("100000"), betting.maxStakeUnits());
         assertEquals(new BigDecimal("1000000"), betting.maxPayoutUnits());
-        assertEquals(50, betting.maxActiveBetsPerCustomer());
+        assertEquals(50, betting.maxActiveBetsPerUser());
         assertEquals(new BigDecimal("1.01"), betting.minOdds());
         assertEquals(new BigDecimal("1000"), betting.maxOdds());
     }

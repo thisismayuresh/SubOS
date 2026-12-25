@@ -38,4 +38,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Checks whether the customer can consume optional `units` for a metric.
+docs: Checks whether the user can consume optional `units` for a metric.
