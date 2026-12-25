@@ -8,15 +8,15 @@ request:
     - name: baseUrl
       value: http://localhost:8080
     - name: apiKey
-      value: subos-local-api-key
+      value: subos-demo-seed-api-key
     - name: projectId
-      value: 00000000-0000-0000-0000-000000000001
+      value: 00000000-0000-4000-8000-000000000001
     - name: projectIdOrName
-      value: default
+      value: subos-demo
     - name: newProjectId
-      value: 00000000-0000-0000-0000-000000000001
+      value: 00000000-0000-4000-8000-000000000001
     - name: newProjectApiKey
-      value: subos-local-api-key
+      value: subos-demo-seed-api-key
     - name: metricId
       value: 00000000-0000-0000-0000-000000000011
     - name: metricCode
@@ -61,7 +61,7 @@ docs:
     Complete Postman collection for the SubOS Backend (all `/api/v1` REST endpoints).
 
     ## Authentication
-    Every request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.
+    Every request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the seeded demo key `subos-demo-seed-api-key`.
 
     ## Optional project header
     `X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.
