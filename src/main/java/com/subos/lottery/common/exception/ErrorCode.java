@@ -1,0 +1,15 @@
+package com.subos.lottery.common.exception;
+
+public enum ErrorCode {
+    RESOURCE_NOT_FOUND,
+    VALIDATION_FAILED,
+    CONFLICT,
+    UNAUTHENTICATED,
+    FORBIDDEN,
+    INSUFFICIENT_BALANCE,
+    QUOTA_EXCEEDED,
+    RATE_LIMIT_EXCEEDED,
+    INVALID_REFERRAL,
+    BETTING_OPERATION_FAILED,
+    INTERNAL_ERROR
+}
