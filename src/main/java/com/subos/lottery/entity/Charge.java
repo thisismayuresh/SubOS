@@ -1,4 +1,4 @@
-package com.subos.lottery.plans.entity;
+package com.subos.lottery.entity;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -8,7 +8,6 @@ import org.hibernate.type.SqlTypes;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.subos.lottery.billablemetric.entity.BillableMetric;
 import com.subos.lottery.billablemetric.enums.ChargeModel;
 import com.subos.lottery.common.persistence.AuditableEntity;
 

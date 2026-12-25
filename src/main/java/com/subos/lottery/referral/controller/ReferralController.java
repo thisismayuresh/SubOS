@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.referral.dto.ReferralDtos.ApplyReferralRequest;
@@ -18,7 +19,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.referral.service.ReferralService;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping(ApiPaths.V1)
 public class ReferralController {
 
     private final ReferralService referralService;

@@ -14,7 +14,7 @@ import com.subos.lottery.common.exception.ConflictException;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
 import com.subos.lottery.common.exception.ValidationException;
 import com.subos.lottery.plans.repository.ChargeRepository;
-import com.subos.lottery.billablemetric.entity.BillableMetric;
+import com.subos.lottery.entity.BillableMetric;
 import com.subos.lottery.billablemetric.repository.BillableMetricRepository;
 
 @Service

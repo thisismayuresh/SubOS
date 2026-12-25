@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
-import com.subos.lottery.wallet.entity.WalletAccount;
+import com.subos.lottery.entity.WalletAccount;
 
 public interface WalletAccountRepository extends JpaRepository<WalletAccount, UUID> {
 

@@ -17,7 +17,7 @@ import com.subos.lottery.common.exception.InvalidReferralException;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
 import com.subos.lottery.common.util.MoneyUtils;
 import com.subos.lottery.config.AppProperties;
-import com.subos.lottery.customer.entity.Customer;
+import com.subos.lottery.entity.Customer;
 import com.subos.lottery.customer.repository.CustomerRepository;
 import com.subos.lottery.customer.service.ReferralCodeGenerator;
 import com.subos.lottery.referral.dto.ReferralDtos.ApplyReferralRequest;
@@ -26,7 +26,7 @@ import com.subos.lottery.wallet.service.WalletService;
 import com.subos.lottery.wallet.enums.WalletTransactionType;
 import com.subos.lottery.webhook.enums.WebhookEventType;
 import com.subos.lottery.webhook.service.WebhookService;
-import com.subos.lottery.referral.entity.Referral;
+import com.subos.lottery.entity.Referral;
 import com.subos.lottery.referral.enums.ReferralStatus;
 import com.subos.lottery.referral.repository.ReferralRepository;
 

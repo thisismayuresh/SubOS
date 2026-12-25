@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.plans.dto.PlanDtos.CreatePlanRequest;
 import com.subos.lottery.plans.dto.PlanDtos.PlanResponse;
@@ -24,7 +25,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.plans.service.PlanService;
 
 @RestController
-@RequestMapping("/api/v1/plans")
+@RequestMapping(ApiPaths.V1 + "/plans")
 public class PlanController {
 
     private final PlanService planService;
@@ -39,7 +40,7 @@ public class PlanController {
             @Valid @RequestBody CreatePlanRequest request
     ) {
         PlanResponse response = planService.create(principal.projectId(), request);
-        URI location = URI.create("/api/v1/plans/" + response.id());
+        URI location = URI.create(ApiPaths.V1 + "/plans/" + response.id());
         return ResponseEntity.created(location).body(response);
     }
 

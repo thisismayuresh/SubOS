@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.checkout.dto.CheckoutDtos.PricingQuote;
 import com.subos.lottery.checkout.service.PricingService;
 import com.subos.lottery.common.api.PageResponse;
@@ -29,7 +30,7 @@ import com.subos.lottery.coupon.enums.CouponType;
 import com.subos.lottery.coupon.service.CouponService;
 
 @RestController
-@RequestMapping("/api/v1/coupons")
+@RequestMapping(ApiPaths.V1 + "/coupons")
 public class CouponController {
 
     private final CouponService couponService;
@@ -47,7 +48,7 @@ public class CouponController {
     ) {
         CouponResponse response = couponService.create(principal.projectId(), request);
         return ResponseEntity
-                .created(URI.create("/api/v1/coupons/" + response.code()))
+                .created(URI.create(ApiPaths.V1 + "/coupons/" + response.code()))
                 .body(response);
     }
 

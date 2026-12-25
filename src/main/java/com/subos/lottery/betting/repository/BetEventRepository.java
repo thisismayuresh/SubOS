@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
-import com.subos.lottery.betting.entity.BetEvent;
+import com.subos.lottery.entity.BetEvent;
 import com.subos.lottery.betting.enums.BetEventStatus;
 
 public interface BetEventRepository extends JpaRepository<BetEvent, UUID> {

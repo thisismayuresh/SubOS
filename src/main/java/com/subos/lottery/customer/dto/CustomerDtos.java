@@ -7,7 +7,7 @@ import java.util.UUID;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.customer.entity.Customer;
+import com.subos.lottery.entity.Customer;
 
 public final class CustomerDtos {
 

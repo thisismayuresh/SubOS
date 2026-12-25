@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.webhook.entity.WebhookDelivery;
+import com.subos.lottery.entity.WebhookDelivery;
 import com.subos.lottery.webhook.enums.DeliveryStatus;
 
 public interface WebhookDeliveryRepository extends JpaRepository<WebhookDelivery, UUID> {

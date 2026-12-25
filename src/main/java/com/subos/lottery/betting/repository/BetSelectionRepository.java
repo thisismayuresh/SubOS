@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
-import com.subos.lottery.betting.entity.BetSelection;
+import com.subos.lottery.entity.BetSelection;
 
 public interface BetSelectionRepository extends JpaRepository<BetSelection, UUID> {
 

@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.plans.entity.Charge;
+import com.subos.lottery.entity.Charge;
 
 public interface ChargeRepository extends JpaRepository<Charge, UUID> {
 

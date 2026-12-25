@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.auth.dto.AuthDtos.UpdateAuthRequest;
 import com.subos.lottery.auth.dto.AuthDtos.UpdateAuthResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
@@ -14,7 +15,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.auth.service.AuthTokenService;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping(ApiPaths.V1 + "/auth")
 public class AuthController {
 
     private final AuthTokenService authTokenService;

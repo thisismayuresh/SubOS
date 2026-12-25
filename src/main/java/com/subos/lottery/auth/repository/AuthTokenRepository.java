@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.auth.entity.AuthToken;
+import com.subos.lottery.entity.AuthToken;
 
 public interface AuthTokenRepository extends JpaRepository<AuthToken, UUID> {
 

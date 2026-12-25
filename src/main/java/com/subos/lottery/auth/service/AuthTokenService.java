@@ -14,7 +14,7 @@ import com.subos.lottery.auth.dto.AuthDtos.UpdateAuthRequest;
 import com.subos.lottery.common.exception.ConflictException;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
 import com.subos.lottery.common.exception.ValidationException;
-import com.subos.lottery.auth.entity.AuthToken;
+import com.subos.lottery.entity.AuthToken;
 import com.subos.lottery.auth.repository.AuthTokenRepository;
 
 @Service

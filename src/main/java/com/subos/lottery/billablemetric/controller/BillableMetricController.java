@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.billablemetric.dto.BillableMetricDtos.BillableMetricResponse;
 import com.subos.lottery.billablemetric.dto.BillableMetricDtos.CreateBillableMetricRequest;
 import com.subos.lottery.billablemetric.dto.BillableMetricDtos.UpdateBillableMetricRequest;
@@ -24,7 +25,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.billablemetric.service.BillableMetricService;
 
 @RestController
-@RequestMapping("/api/v1/billable-metrics")
+@RequestMapping(ApiPaths.V1 + "/billable-metrics")
 public class BillableMetricController {
 
     private final BillableMetricService billableMetricService;
@@ -39,7 +40,7 @@ public class BillableMetricController {
             @Valid @RequestBody CreateBillableMetricRequest request
     ) {
         BillableMetricResponse response = billableMetricService.create(principal.projectId(), request);
-        URI location = URI.create("/api/v1/billable-metrics/" + response.id());
+        URI location = URI.create(ApiPaths.V1 + "/billable-metrics/" + response.id());
         return ResponseEntity.created(location).body(response);
     }
 

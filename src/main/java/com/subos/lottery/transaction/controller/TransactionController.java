@@ -9,13 +9,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.transaction.dto.TransactionDtos.TransactionResponse;
 import com.subos.lottery.transaction.service.TransactionService;
 
 @RestController
-@RequestMapping("/api/v1/transactions")
+@RequestMapping(ApiPaths.V1 + "/transactions")
 public class TransactionController {
 
     private final TransactionService transactionService;

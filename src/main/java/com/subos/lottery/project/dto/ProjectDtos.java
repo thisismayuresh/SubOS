@@ -6,7 +6,7 @@ import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.project.entity.Project;
+import com.subos.lottery.entity.Project;
 
 public final class ProjectDtos {
 

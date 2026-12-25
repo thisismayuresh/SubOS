@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.betting.dto.BettingDtos.BetEventResponse;
 import com.subos.lottery.betting.dto.BettingDtos.BetResponse;
 import com.subos.lottery.betting.dto.BettingDtos.BetSelectionResponse;
@@ -34,7 +35,7 @@ import com.subos.lottery.betting.enums.BetEventStatus;
 import com.subos.lottery.betting.service.BettingService;
 
 @RestController
-@RequestMapping("/api/v1/betting")
+@RequestMapping(ApiPaths.V1 + "/betting")
 public class BettingController {
 
     private final BettingService bettingService;
@@ -49,7 +50,7 @@ public class BettingController {
             @Valid @RequestBody CreateBetEventRequest request
     ) {
         BetEventResponse response = bettingService.createEvent(principal.projectId(), request);
-        URI location = URI.create("/api/v1/betting/events/" + response.id());
+        URI location = URI.create(ApiPaths.V1 + "/betting/events/" + response.id());
         return ResponseEntity.created(location).body(response);
     }
 

@@ -9,10 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.subos.lottery.common.api.OffsetPageRequest;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
-import com.subos.lottery.customer.entity.Customer;
+import com.subos.lottery.entity.Customer;
 import com.subos.lottery.customer.repository.CustomerRepository;
 import com.subos.lottery.transaction.dto.TransactionDtos.TransactionResponse;
-import com.subos.lottery.transaction.entity.Transaction;
+import com.subos.lottery.entity.Transaction;
 import com.subos.lottery.transaction.repository.TransactionRepository;
 
 @Service

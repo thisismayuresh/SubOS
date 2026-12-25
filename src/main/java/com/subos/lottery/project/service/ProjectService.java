@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import com.subos.lottery.auth.entity.AuthToken;
+import com.subos.lottery.entity.AuthToken;
 import com.subos.lottery.auth.service.AuthTokenService;
 import com.subos.lottery.common.exception.ConflictException;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
@@ -16,7 +16,7 @@ import com.subos.lottery.project.dto.ProjectDtos.CreateProjectRequest;
 import com.subos.lottery.project.dto.ProjectDtos.CreateProjectResponse;
 import com.subos.lottery.project.dto.ProjectDtos.ProjectResponse;
 import com.subos.lottery.project.dto.ProjectDtos.UpdateProjectRequest;
-import com.subos.lottery.project.entity.Project;
+import com.subos.lottery.entity.Project;
 import com.subos.lottery.project.repository.ProjectRepository;
 
 @Service

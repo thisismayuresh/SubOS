@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.exception.ForbiddenException;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.project.dto.ProjectDtos.CreateProjectRequest;
@@ -25,7 +26,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.project.service.ProjectService;
 
 @RestController
-@RequestMapping("/api/v1/projects")
+@RequestMapping(ApiPaths.V1 + "/projects")
 public class ProjectController {
 
     private final ProjectService projectService;
@@ -49,7 +50,7 @@ public class ProjectController {
             @Valid @RequestBody CreateProjectRequest request
     ) {
         CreateProjectResponse response = projectService.createProject(request);
-        URI location = URI.create("/api/v1/projects/" + response.project().id());
+        URI location = URI.create(ApiPaths.V1 + "/projects/" + response.project().id());
         return ResponseEntity.created(location).body(response);
     }
 

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.betting.entity.BetMarket;
+import com.subos.lottery.entity.BetMarket;
 
 public interface BetMarketRepository extends JpaRepository<BetMarket, UUID> {
 

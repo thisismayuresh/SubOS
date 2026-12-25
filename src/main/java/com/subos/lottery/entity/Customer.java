@@ -1,4 +1,4 @@
-package com.subos.lottery.customer.entity;
+package com.subos.lottery.entity;
 
 import java.util.UUID;
 

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.checkout.dto.CheckoutDtos.PlanPurchaseResponse;
 import com.subos.lottery.checkout.dto.CheckoutDtos.PricingQuote;
 import com.subos.lottery.checkout.dto.CheckoutDtos.PurchasePlanRequest;
@@ -22,7 +23,7 @@ import com.subos.lottery.checkout.service.PlanPurchaseService;
 import com.subos.lottery.checkout.service.PricingService;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping(ApiPaths.V1)
 public class CheckoutController {
 
     private final PricingService pricingService;

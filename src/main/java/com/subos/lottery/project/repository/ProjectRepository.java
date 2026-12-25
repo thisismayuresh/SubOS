@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.project.entity.Project;
+import com.subos.lottery.entity.Project;
 
 public interface ProjectRepository extends JpaRepository<Project, UUID> {
 

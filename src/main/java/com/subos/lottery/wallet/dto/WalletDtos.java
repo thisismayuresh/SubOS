@@ -9,8 +9,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.wallet.entity.WalletAccount;
-import com.subos.lottery.wallet.entity.WalletLedgerEntry;
+import com.subos.lottery.entity.WalletAccount;
+import com.subos.lottery.entity.WalletLedgerEntry;
 import com.subos.lottery.wallet.enums.WalletTransactionType;
 
 public final class WalletDtos {

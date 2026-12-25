@@ -22,14 +22,14 @@ import com.subos.lottery.customer.dto.CustomerDtos.CreateCustomerRequest;
 import com.subos.lottery.customer.dto.CustomerDtos.CustomerResponse;
 import com.subos.lottery.customer.dto.CustomerDtos.UpdateCustomerRequest;
 import com.subos.lottery.membership.repository.MembershipRepository;
-import com.subos.lottery.plans.entity.Plan;
+import com.subos.lottery.entity.Plan;
 import com.subos.lottery.plans.repository.PlanRepository;
 import com.subos.lottery.referral.service.ReferralService;
 import com.subos.lottery.wallet.dto.WalletDtos.WalletBalanceResponse;
 import com.subos.lottery.wallet.service.WalletService;
 
 import jakarta.persistence.criteria.Predicate;
-import com.subos.lottery.customer.entity.Customer;
+import com.subos.lottery.entity.Customer;
 import com.subos.lottery.customer.repository.CustomerRepository;
 
 @Service

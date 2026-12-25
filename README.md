@@ -67,6 +67,15 @@ curl -X GET 'http://localhost:8080/api/v1/projects' \
   -H 'X-API-Key: subos-local-api-key'
 ```
 
+### Postman collection
+
+Import the ready-to-use collection and local environment from `postman/`:
+
+- `postman/SubOS-Lottery.postman_collection.json` — all 69 REST endpoints grouped into 14 folders with request bodies, query params, auth headers, example flows, and scripts that capture created IDs into collection variables.
+- `postman/SubOS-Lottery.local.postman_environment.json` — local variables (`baseUrl`, `apiKey`, IDs, sample customer/codes).
+
+Suggested order: List Projects -> Create Billable Metric -> Create Plan -> Create Customer -> Credit Wallet -> Purchase Plan -> Usage/Betting/Webhooks. Swagger UI remains available at `http://localhost:8080/swagger-ui.html` with API key authorization via `X-API-Key`.
+
 All REST endpoints are under `/api/v1`. Pagination uses `offset` and `limit` query parameters and returns `{ "items": [...], "meta": { "total", "limit", "offset" } }`.
 
 ## Configuration
@@ -88,11 +97,12 @@ Typed configuration is bound in `config/AppProperties.java`; defaults are in `sr
 
 ### Package layout
 
-The code follows package-by-feature with explicit layer subpackages inside every domain. DTOs, controllers, entities, enums, repositories, services, and scheduled jobs are never mixed in the same folder:
+The code follows package-by-feature with layer subpackages inside each domain, plus one shared `entity/` package for all JPA entities. DTOs, controllers, repositories, services, enums, and scheduled jobs are never mixed in the same folder:
 
 ```text
 com.subos.lottery
 ├── config/                      # Application properties, security/realtime/Redis/webhook configuration, bootstrap initializer
+├── entity/                      # Shared JPA entities (all @Entity classes across domains)
 ├── common/
 │   ├── api/                     # Pagination and API response/error models
 │   ├── exception/               # ApiException hierarchy and GlobalExceptionHandler
@@ -102,26 +112,23 @@ com.subos.lottery
 │   ├── realtime/                # RealtimeMessage, RealtimePublisher
 │   ├── security/                # API-key filter, principal, security configuration
 │   └── util/                    # MoneyUtils
-├── auth/
-│   ├── controller/ dto/ entity/ repository/ service/
-├── betting/
-│   ├── controller/ dto/ entity/ enums/ job/ repository/ service/
-├── billablemetric/
-│   ├── controller/ dto/ entity/ enums/ repository/ service/
+├── auth/                        # controller/ dto/ repository/ service/
+├── betting/                     # controller/ dto/ enums/ job/ repository/ service/
+├── billablemetric/              # controller/ dto/ enums/ repository/ service/
 │   └── service/charge/          # Charge strategy implementations and registry
 ├── checkout/                    # controller/ dto/ service/
-├── coupon/                      # controller/ dto/ entity/ enums/ repository/ service/
-├── customer/                    # controller/ dto/ entity/ repository/ service/
-├── invoice/                     # controller/ dto/ entity/ enums/ repository/ service/
-├── membership/                  # controller/ dto/ entity/ enums/ job/ repository/ service/
-├── plans/                       # controller/ dto/ entity/ enums/ repository/ service/
-├── project/                     # controller/ dto/ entity/ repository/ service/
-├── referral/                    # controller/ dto/ entity/ enums/ repository/ service/
-├── tax/                         # controller/ dto/ entity/ repository/ service/
-├── transaction/                 # controller/ dto/ entity/ enums/ repository/ service/
-├── usage/                       # controller/ dto/ entity/ enums/ repository/ service/
-├── wallet/                      # controller/ dto/ entity/ enums/ repository/ service/
-└── webhook/                     # controller/ dto/ entity/ enums/ job/ repository/ service/
+├── coupon/                      # controller/ dto/ enums/ repository/ service/
+├── customer/                    # controller/ dto/ repository/ service/
+├── invoice/                     # controller/ dto/ enums/ repository/ service/
+├── membership/                  # controller/ dto/ enums/ job/ repository/ service/
+├── plans/                       # controller/ dto/ enums/ repository/ service/
+├── project/                     # controller/ dto/ repository/ service/
+├── referral/                    # controller/ dto/ enums/ repository/ service/
+├── tax/                         # controller/ dto/ repository/ service/
+├── transaction/                 # controller/ dto/ enums/ repository/ service/
+├── usage/                       # controller/ dto/ enums/ repository/ service/
+├── wallet/                      # controller/ dto/ enums/ repository/ service/
+└── webhook/                     # controller/ dto/ enums/ job/ repository/ service/
 ```
 
 ### Request flow

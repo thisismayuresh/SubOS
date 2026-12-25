@@ -16,7 +16,7 @@ import com.subos.lottery.common.util.MoneyUtils;
 import com.subos.lottery.tax.dto.TaxDtos.TaxCalculation;
 import com.subos.lottery.tax.dto.TaxDtos.TaxRateResponse;
 import com.subos.lottery.tax.dto.TaxDtos.UpsertTaxRateRequest;
-import com.subos.lottery.tax.entity.TaxRate;
+import com.subos.lottery.entity.TaxRate;
 import com.subos.lottery.tax.repository.TaxRateRepository;
 
 @Service

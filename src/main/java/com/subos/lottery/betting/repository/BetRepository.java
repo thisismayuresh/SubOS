@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.betting.entity.Bet;
+import com.subos.lottery.entity.Bet;
 import com.subos.lottery.betting.enums.BetStatus;
 
 public interface BetRepository extends JpaRepository<Bet, UUID> {

@@ -3,7 +3,7 @@ package com.subos.lottery.coupon.repository;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.coupon.entity.CouponRedemption;
+import com.subos.lottery.entity.CouponRedemption;
 
 public interface CouponRedemptionRepository extends JpaRepository<CouponRedemption, UUID> {
 

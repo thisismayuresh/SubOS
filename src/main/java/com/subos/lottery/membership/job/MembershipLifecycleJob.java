@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.subos.lottery.common.locking.DistributedLockService;
-import com.subos.lottery.membership.entity.Membership;
+import com.subos.lottery.entity.Membership;
 import com.subos.lottery.membership.service.MembershipService;
 
 @Component

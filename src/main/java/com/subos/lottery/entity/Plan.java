@@ -1,4 +1,4 @@
-package com.subos.lottery.plans.entity;
+package com.subos.lottery.entity;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

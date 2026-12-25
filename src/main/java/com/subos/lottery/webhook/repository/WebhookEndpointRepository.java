@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.webhook.entity.WebhookEndpoint;
+import com.subos.lottery.entity.WebhookEndpoint;
 
 public interface WebhookEndpointRepository extends JpaRepository<WebhookEndpoint, UUID> {
 

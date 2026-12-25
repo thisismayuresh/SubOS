@@ -9,13 +9,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.invoice.dto.InvoiceDtos.InvoiceResponse;
 import com.subos.lottery.invoice.service.InvoiceService;
 
 @RestController
-@RequestMapping("/api/v1/invoices")
+@RequestMapping(ApiPaths.V1 + "/invoices")
 public class InvoiceController {
 
     private final InvoiceService invoiceService;

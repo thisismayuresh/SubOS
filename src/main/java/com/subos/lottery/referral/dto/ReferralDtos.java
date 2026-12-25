@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.referral.entity.Referral;
+import com.subos.lottery.entity.Referral;
 import com.subos.lottery.referral.enums.ReferralStatus;
 
 public final class ReferralDtos {

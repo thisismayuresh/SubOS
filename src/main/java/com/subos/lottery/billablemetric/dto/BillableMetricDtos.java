@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.billablemetric.entity.BillableMetric;
+import com.subos.lottery.entity.BillableMetric;
 
 public final class BillableMetricDtos {
 

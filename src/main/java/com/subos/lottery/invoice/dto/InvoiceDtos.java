@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.subos.lottery.invoice.entity.Invoice;
+import com.subos.lottery.entity.Invoice;
 import com.subos.lottery.invoice.enums.InvoiceStatus;
 
 public final class InvoiceDtos {

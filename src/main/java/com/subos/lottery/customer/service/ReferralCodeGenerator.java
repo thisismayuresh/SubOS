@@ -6,7 +6,7 @@ import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 import com.subos.lottery.common.exception.InvalidReferralException;
-import com.subos.lottery.referral.entity.Referral;
+import com.subos.lottery.entity.Referral;
 
 @Component
 public class ReferralCodeGenerator {

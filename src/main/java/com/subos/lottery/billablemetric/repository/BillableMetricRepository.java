@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.billablemetric.entity.BillableMetric;
+import com.subos.lottery.entity.BillableMetric;
 
 public interface BillableMetricRepository extends JpaRepository<BillableMetric, UUID> {
 

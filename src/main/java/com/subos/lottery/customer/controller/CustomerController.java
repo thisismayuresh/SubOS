@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.customer.dto.CustomerDtos.CreateCustomerRequest;
@@ -24,7 +25,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.customer.service.CustomerService;
 
 @RestController
-@RequestMapping("/api/v1/customers")
+@RequestMapping(ApiPaths.V1 + "/customers")
 public class CustomerController {
 
     private final CustomerService customerService;
@@ -39,7 +40,7 @@ public class CustomerController {
             @Valid @RequestBody CreateCustomerRequest request
     ) {
         CustomerResponse response = customerService.create(principal.projectId(), request);
-        URI location = URI.create("/api/v1/customers/" + response.externalId());
+        URI location = URI.create(ApiPaths.V1 + "/customers/" + response.externalId());
         return ResponseEntity.created(location).body(response);
     }
 

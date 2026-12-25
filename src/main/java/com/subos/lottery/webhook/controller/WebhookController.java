@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.webhook.dto.WebhookDtos.WebhookDeliveryResponse;
@@ -27,7 +28,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.webhook.service.WebhookService;
 
 @RestController
-@RequestMapping("/api/v1/webhooks")
+@RequestMapping(ApiPaths.V1 + "/webhooks")
 public class WebhookController {
 
     private final WebhookService webhookService;
@@ -42,7 +43,7 @@ public class WebhookController {
             @Valid @RequestBody WebhookEndpointRequest request
     ) {
         WebhookEndpointCreatedResponse response = webhookService.createEndpoint(principal.projectId(), request);
-        URI location = URI.create("/api/v1/webhooks/" + response.endpoint().id());
+        URI location = URI.create(ApiPaths.V1 + "/webhooks/" + response.endpoint().id());
         return ResponseEntity.created(location).body(response);
     }
 

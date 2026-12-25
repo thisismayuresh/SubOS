@@ -10,9 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
-import com.subos.lottery.customer.entity.Customer;
+import com.subos.lottery.entity.Customer;
 import com.subos.lottery.customer.repository.CustomerRepository;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
 import com.subos.lottery.wallet.dto.WalletDtos.CreditWalletRequest;
@@ -26,7 +27,7 @@ import com.subos.lottery.wallet.enums.WalletTransactionType;
 import com.subos.lottery.wallet.service.WalletService;
 
 @RestController
-@RequestMapping("/api/v1/customers/{externalId}/wallet")
+@RequestMapping(ApiPaths.V1 + "/customers/{externalId}/wallet")
 public class WalletController {
 
     private final WalletService walletService;

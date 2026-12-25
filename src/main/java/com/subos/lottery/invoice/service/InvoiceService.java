@@ -16,12 +16,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.subos.lottery.common.api.OffsetPageRequest;
 import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.exception.ResourceNotFoundException;
-import com.subos.lottery.customer.entity.Customer;
+import com.subos.lottery.entity.Customer;
 import com.subos.lottery.customer.repository.CustomerRepository;
 import com.subos.lottery.invoice.dto.InvoiceDtos.InvoiceResponse;
-import com.subos.lottery.plans.entity.Plan;
-import com.subos.lottery.coupon.entity.Coupon;
-import com.subos.lottery.invoice.entity.Invoice;
+import com.subos.lottery.entity.Plan;
+import com.subos.lottery.entity.Coupon;
+import com.subos.lottery.entity.Invoice;
 import com.subos.lottery.invoice.enums.InvoiceStatus;
 import com.subos.lottery.invoice.repository.InvoiceRepository;
 

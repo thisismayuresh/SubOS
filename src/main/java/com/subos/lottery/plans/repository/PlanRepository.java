@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import com.subos.lottery.plans.entity.Plan;
+import com.subos.lottery.entity.Plan;
 
 public interface PlanRepository extends JpaRepository<Plan, UUID> {
 

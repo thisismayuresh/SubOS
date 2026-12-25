@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import com.subos.lottery.auth.entity.AuthToken;
+import com.subos.lottery.entity.AuthToken;
 import com.subos.lottery.auth.repository.AuthTokenRepository;
 import com.subos.lottery.config.AppProperties.Bootstrap;
-import com.subos.lottery.project.entity.Project;
+import com.subos.lottery.entity.Project;
 import com.subos.lottery.project.repository.ProjectRepository;
 
 @Component

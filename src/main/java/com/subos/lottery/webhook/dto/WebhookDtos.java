@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.webhook.entity.WebhookDelivery;
+import com.subos.lottery.entity.WebhookDelivery;
 import com.subos.lottery.webhook.enums.DeliveryStatus;
 import com.subos.lottery.webhook.enums.WebhookEventType;
 

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import com.subos.lottery.referral.entity.Referral;
+import com.subos.lottery.entity.Referral;
 
 @ConfigurationProperties(prefix = "subos")
 public record AppProperties(

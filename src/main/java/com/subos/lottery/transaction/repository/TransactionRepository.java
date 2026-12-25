@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.transaction.entity.Transaction;
+import com.subos.lottery.entity.Transaction;
 
 public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
 

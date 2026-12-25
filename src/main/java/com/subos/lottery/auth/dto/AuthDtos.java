@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import com.subos.lottery.auth.entity.AuthToken;
+import com.subos.lottery.entity.AuthToken;
 
 public final class AuthDtos {
 

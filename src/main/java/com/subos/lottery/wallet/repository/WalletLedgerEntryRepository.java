@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.wallet.entity.WalletLedgerEntry;
+import com.subos.lottery.entity.WalletLedgerEntry;
 
 public interface WalletLedgerEntryRepository extends JpaRepository<WalletLedgerEntry, UUID> {
 

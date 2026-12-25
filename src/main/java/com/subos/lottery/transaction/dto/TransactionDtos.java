@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.subos.lottery.transaction.entity.Transaction;
+import com.subos.lottery.entity.Transaction;
 import com.subos.lottery.transaction.enums.TransactionStatus;
 
 public final class TransactionDtos {

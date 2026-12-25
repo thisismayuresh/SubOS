@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.membership.dto.MembershipDtos.BulkCancelItem;
 import com.subos.lottery.membership.dto.MembershipDtos.BulkCancelRequest;
@@ -23,7 +24,7 @@ import com.subos.lottery.membership.service.MembershipService;
 import com.subos.lottery.membership.service.SubscriptionBulkService;
 
 @RestController
-@RequestMapping("/api/v1/subscriptions")
+@RequestMapping(ApiPaths.V1 + "/subscriptions")
 public class MembershipController {
 
     private final MembershipService membershipService;

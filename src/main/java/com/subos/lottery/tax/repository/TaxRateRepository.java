@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.subos.lottery.tax.entity.TaxRate;
+import com.subos.lottery.entity.TaxRate;
 
 public interface TaxRateRepository extends JpaRepository<TaxRate, UUID> {
 

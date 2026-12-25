@@ -26,8 +26,8 @@ import com.subos.lottery.coupon.dto.CouponDtos.CreateCouponRequest;
 import com.subos.lottery.coupon.dto.CouponDtos.UpdateCouponRequest;
 
 import jakarta.persistence.criteria.Predicate;
-import com.subos.lottery.coupon.entity.Coupon;
-import com.subos.lottery.coupon.entity.CouponRedemption;
+import com.subos.lottery.entity.Coupon;
+import com.subos.lottery.entity.CouponRedemption;
 import com.subos.lottery.coupon.enums.CouponType;
 import com.subos.lottery.coupon.repository.CouponRedemptionRepository;
 import com.subos.lottery.coupon.repository.CouponRepository;

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.subos.lottery.common.api.ApiPaths;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.tax.dto.TaxDtos.TaxRateResponse;
 import com.subos.lottery.tax.dto.TaxDtos.UpsertTaxRateRequest;
@@ -23,7 +24,7 @@ import jakarta.validation.Valid;
 import com.subos.lottery.tax.service.TaxService;
 
 @RestController
-@RequestMapping("/api/v1/taxes")
+@RequestMapping(ApiPaths.V1 + "/taxes")
 public class TaxController {
 
     private final TaxService taxService;
@@ -38,7 +39,7 @@ public class TaxController {
             @Valid @RequestBody UpsertTaxRateRequest request
     ) {
         TaxRateResponse response = taxService.create(principal.projectId(), request);
-        return ResponseEntity.created(URI.create("/api/v1/taxes/" + response.id())).body(response);
+        return ResponseEntity.created(URI.create(ApiPaths.V1 + "/taxes/" + response.id())).body(response);
     }
 
     @GetMapping

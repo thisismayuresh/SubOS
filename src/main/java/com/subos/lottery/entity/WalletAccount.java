@@ -1,4 +1,4 @@
-package com.subos.lottery.wallet.entity;
+package com.subos.lottery.entity;
 
 import java.math.BigDecimal;
 import java.util.UUID;

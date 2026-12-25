@@ -1,4 +1,4 @@
-package com.subos.lottery.webhook.entity;
+package com.subos.lottery.entity;
 
 import java.time.Instant;
 import java.util.UUID;
