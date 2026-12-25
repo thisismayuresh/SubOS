@@ -264,7 +264,7 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 
 ### Charge model properties
 
-- Billable metric codes are normalized to uppercase and enforced uppercase (`code = upper(code)`) per project.
+- Billable metric codes are normalized to uppercase and enforced uppercase (`code = upper(code)`) per project. Each metric has a `type` of `FIXED`, `BINARY`, or `VOLUME_BASED`.
 - `FIXED`: `{"units": 100}` or a numeric value; usage is checked against quota plus grace and remaining units are returned. Available units are always `membership.meta[metricCode] - membership.usage[metricCode]`.
 - Usage events support `CONSUME` (adds to used units), `ADD` (restores consumed credits without exceeding current used units), and `RESET` (sets used units directly). `VOLUME_BASED` recalculates the membership charge after every event. Each consume/add/reset response returns `units`, `unitsUsed`, `consumedUnits`, and computed `availableUnits`; `availableUnits` is derived from membership allocation and usage, not stored on `usage_events`.
 - Reset behavior: `RESET` stores the new used-unit total (not a delta), so resetting to `0` restores the full allocation. On activation/renewal, metrics with `resetOnRenewal=true` start at `0` used units; metrics with `resetOnRenewal=false` retain the previous used units.
@@ -277,7 +277,7 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 
 ## Database and migrations
 
-- Flyway migrations: `src/main/resources/db/migration` (`V1__init_schema.sql` plus incremental migrations such as `V2__drop_usage_event_available_units.sql` and `V3__uppercase_metric_codes_and_drop_units_used.sql`).
+- Flyway migrations live in `src/main/resources/db/migration` (`V1__init_schema.sql`, `V2__drop_usage_event_available_units.sql`, `V3__uppercase_metric_codes_and_drop_units_used.sql`, `V4__add_billable_metric_type.sql`).
 - Hibernate runs with `ddl-auto: validate`; add new Flyway migrations and keep entity mappings in sync.
 - JSONB columns use Hibernate `@JdbcTypeCode(SqlTypes.JSON)`; timestamps are `Instant` in UTC.
 - Coupons use soft delete with a partial unique index `uk_coupons_project_code_active` on `(project_id, code) WHERE deleted_at IS NULL`.

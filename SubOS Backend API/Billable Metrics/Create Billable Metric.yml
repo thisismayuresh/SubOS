@@ -17,6 +17,7 @@ http:
       {
         "name": "API Calls",
         "code": "API_CALLS",
+        "type": "VOLUME_BASED",
         "invoiceable": true,
         "aggregationProperty": "userId",
         "resetOnRenewal": false

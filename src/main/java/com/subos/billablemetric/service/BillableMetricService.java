@@ -11,6 +11,7 @@ import org.springframework.util.StringUtils;
 import com.subos.billablemetric.dto.BillableMetricDtos.BillableMetricResponse;
 import com.subos.billablemetric.dto.BillableMetricDtos.CreateBillableMetricRequest;
 import com.subos.billablemetric.dto.BillableMetricDtos.UpdateBillableMetricRequest;
+import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.common.exception.ConflictException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
@@ -43,6 +44,7 @@ public class BillableMetricService {
         metric.setProjectId(projectId);
         metric.setName(request.name().trim());
         metric.setCode(normalizedCode);
+        metric.setType(request.type() == null ? ChargeModel.FIXED : request.type());
         metric.setInvoiceable(request.invoiceable() == null || request.invoiceable());
         metric.setAggregationProperty(trimToNull(request.aggregationProperty()));
         metric.setResetOnRenewal(request.resetOnRenewal() == null || request.resetOnRenewal());
@@ -75,6 +77,9 @@ public class BillableMetricService {
         }
         if (request.name() != null) {
             metric.setName(request.name().trim());
+        }
+        if (request.type() != null) {
+            metric.setType(request.type());
         }
         if (request.invoiceable() != null) {
             metric.setInvoiceable(request.invoiceable());

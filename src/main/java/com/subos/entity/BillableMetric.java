@@ -2,10 +2,13 @@ package com.subos.entity;
 
 import java.util.UUID;
 
+import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.common.persistence.AuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,6 +37,10 @@ public class BillableMetric extends AuditableEntity {
 
     @Column(name = "code", nullable = false, length = 80)
     private String code;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false, length = 20)
+    private ChargeModel type = ChargeModel.FIXED;
 
     @Column(name = "invoiceable", nullable = false)
     private boolean invoiceable = true;
@@ -70,6 +77,14 @@ public class BillableMetric extends AuditableEntity {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public ChargeModel getType() {
+        return type;
+    }
+
+    public void setType(ChargeModel type) {
+        this.type = type;
     }
 
     public boolean isInvoiceable() {

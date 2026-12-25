@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.entity.BillableMetric;
 
 public final class BillableMetricDtos {
@@ -15,6 +16,7 @@ public final class BillableMetricDtos {
     public record CreateBillableMetricRequest(
             @NotBlank @Size(max = 120) String name,
             @NotBlank @Size(max = 80) String code,
+            ChargeModel type,
             Boolean invoiceable,
             @Size(max = 120) String aggregationProperty,
             Boolean resetOnRenewal
@@ -24,6 +26,7 @@ public final class BillableMetricDtos {
     public record UpdateBillableMetricRequest(
             @Size(max = 120) String name,
             @Size(max = 80) String code,
+            ChargeModel type,
             Boolean invoiceable,
             @Size(max = 120) String aggregationProperty,
             Boolean resetOnRenewal
@@ -34,6 +37,7 @@ public final class BillableMetricDtos {
             UUID id,
             String name,
             String code,
+            ChargeModel type,
             boolean invoiceable,
             String aggregationProperty,
             boolean resetOnRenewal,
@@ -46,6 +50,7 @@ public final class BillableMetricDtos {
                     metric.getId(),
                     metric.getName(),
                     metric.getCode(),
+                    metric.getType(),
                     metric.isInvoiceable(),
                     metric.getAggregationProperty(),
                     metric.isResetOnRenewal(),
