@@ -4,15 +4,15 @@ services:
     container_name: subos-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME:-subos_lottery}
+      POSTGRES_DB: ${DB_NAME:-subos}
       POSTGRES_USER: ${DB_USERNAME:-subos}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-subos}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
-      - subos-postgres-data:/var/lib/postgresql/data
+      - ./subos-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-subos} -d ${DB_NAME:-subos_lottery}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-subos} -d ${DB_NAME:-subos}"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -33,5 +33,4 @@ services:
       retries: 20
 
 volumes:
-  subos-postgres-data:
   subos-redis-data:

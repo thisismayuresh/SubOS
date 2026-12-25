@@ -1,0 +1,89 @@
+opencollection: 1.0.0
+
+info:
+  name: SubOS Backend API
+
+request:
+  variables:
+    - name: baseUrl
+      value: http://localhost:8080
+    - name: apiKey
+      value: subos-local-api-key
+    - name: projectId
+      value: 00000000-0000-0000-0000-000000000001
+    - name: projectIdOrName
+      value: default
+    - name: newProjectId
+      value: 00000000-0000-0000-0000-000000000001
+    - name: newProjectApiKey
+      value: subos-local-api-key
+    - name: metricId
+      value: 00000000-0000-0000-0000-000000000011
+    - name: metricCode
+      value: api_calls
+    - name: planId
+      value: 00000000-0000-0000-0000-000000000021
+    - name: planCode
+      value: basic-monthly
+    - name: planIdOrCode
+      value: basic-monthly
+    - name: externalId
+      value: customer-001
+    - name: referralCode
+      value: REFERRAL-CODE
+    - name: couponCode
+      value: WELCOME5
+    - name: taxId
+      value: 00000000-0000-0000-0000-000000000031
+    - name: eventId
+      value: 00000000-0000-0000-0000-000000000041
+    - name: marketId
+      value: 00000000-0000-0000-0000-000000000042
+    - name: selectionId
+      value: 00000000-0000-0000-0000-000000000043
+    - name: betId
+      value: 00000000-0000-0000-0000-000000000051
+    - name: transactionId
+      value: 00000000-0000-0000-0000-000000000061
+    - name: membershipId
+      value: 00000000-0000-0000-0000-000000000062
+    - name: invoiceId
+      value: 00000000-0000-0000-0000-000000000063
+    - name: webhookEndpointId
+      value: 00000000-0000-0000-0000-000000000071
+    - name: webhookSecret
+      value: whsec_example
+    - name: webhookDeliveryId
+      value: 00000000-0000-0000-0000-000000000072
+
+docs:
+  content: |-
+    Complete Postman collection for the SubOS Backend (all `/api/v1` REST endpoints).
+
+    ## Authentication
+    Every request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.
+
+    ## Optional project header
+    `X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.
+
+    ## Quick flow
+    1. Run `Projects & Auth -> List Projects` to capture the active project ID.
+    2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).
+    3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.
+    4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).
+    5. Run `Customers -> Create Customer` (captures `externalId`).
+    6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.
+    7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.
+
+    ## Usage events
+    `POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability.
+
+    ## Swagger
+    Interactive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

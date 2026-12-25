@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.subos</groupId>
-    <artifactId>subos-lottery-backend</artifactId>
+    <artifactId>subos</artifactId>
     <version>1.0.0</version>
-    <name>subos-lottery-backend</name>
-    <description>Production-grade lottery, membership and real-time betting backend</description>
+    <name>subos</name>
+    <description>Production-grade membership and real-time betting backend</description>
 
     <properties>
         <java.version>25</java.version>

@@ -20,6 +20,23 @@ CREATE TABLE auth_tokens (
     CONSTRAINT fk_auth_tokens_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
 );
 
+-- Application users authenticated with JWT access tokens
+CREATE TABLE users (
+    id uuid PRIMARY KEY,
+    project_id uuid NOT NULL,
+    email varchar(255) NOT NULL,
+    password_hash varchar(255) NOT NULL,
+    full_name varchar(120) NOT NULL,
+    role varchar(30) NOT NULL DEFAULT 'OWNER',
+    active boolean NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT uk_users_email UNIQUE (email),
+    CONSTRAINT fk_users_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_users_project ON users (project_id);
+
 -- Billable metrics and charging
 CREATE TABLE billable_metrics (
     id uuid PRIMARY KEY,

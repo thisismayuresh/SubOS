@@ -13,7 +13,7 @@ FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 RUN groupadd --system subos && useradd --system --gid subos subos
-COPY --from=build /workspace/target/subos-lottery-backend-*.jar app.jar
+COPY --from=build /workspace/target/subos-*.jar app.jar
 USER subos
 
 EXPOSE 8080
