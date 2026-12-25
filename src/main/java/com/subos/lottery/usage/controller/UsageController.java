@@ -21,16 +21,30 @@ import com.subos.lottery.usage.dto.UsageDtos.UsageCheckResponse;
 import com.subos.lottery.usage.dto.UsageDtos.UsageEventResponse;
 
 import jakarta.validation.Valid;
-import com.subos.lottery.usage.service.UsageService;
+import com.subos.lottery.usage.usecase.AddCreditUnit;
+import com.subos.lottery.usage.usecase.CheckUserUsageEvent;
+import com.subos.lottery.usage.usecase.CreateUsageEvent;
+import com.subos.lottery.usage.usecase.ResetUsageEvent;
 
 @RestController
 @RequestMapping(ApiPaths.V1)
 public class UsageController {
 
-    private final UsageService usageService;
+    private final CreateUsageEvent createUsageEvent;
+    private final AddCreditUnit addCreditUnit;
+    private final ResetUsageEvent resetUsageEvent;
+    private final CheckUserUsageEvent checkUserUsageEvent;
 
-    public UsageController(UsageService usageService) {
-        this.usageService = usageService;
+    public UsageController(
+            CreateUsageEvent createUsageEvent,
+            AddCreditUnit addCreditUnit,
+            ResetUsageEvent resetUsageEvent,
+            CheckUserUsageEvent checkUserUsageEvent
+    ) {
+        this.createUsageEvent = createUsageEvent;
+        this.addCreditUnit = addCreditUnit;
+        this.resetUsageEvent = resetUsageEvent;
+        this.checkUserUsageEvent = checkUserUsageEvent;
     }
 
     @PostMapping("/events")
@@ -38,7 +52,7 @@ public class UsageController {
             @AuthenticationPrincipal ApiPrincipal principal,
             @Valid @RequestBody CreateUsageEventRequest request
     ) {
-        UsageEventResponse response = usageService.recordUsage(principal.projectId(), request);
+        UsageEventResponse response = createUsageEvent.execute(principal.projectId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -47,7 +61,7 @@ public class UsageController {
             @AuthenticationPrincipal ApiPrincipal principal,
             @Valid @RequestBody AddUsageEventRequest request
     ) {
-        UsageEventResponse response = usageService.addUsage(principal.projectId(), request);
+        UsageEventResponse response = addCreditUnit.execute(principal.projectId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -56,7 +70,7 @@ public class UsageController {
             @AuthenticationPrincipal ApiPrincipal principal,
             @Valid @RequestBody ResetUsageEventRequest request
     ) {
-        return usageService.resetUsage(principal.projectId(), request);
+        return resetUsageEvent.execute(principal.projectId(), request);
     }
 
     @GetMapping("/usage/check")
@@ -66,6 +80,6 @@ public class UsageController {
             @RequestParam String billableMetricCode,
             @RequestParam(required = false) BigDecimal units
     ) {
-        return usageService.checkUsage(principal.projectId(), externalId, billableMetricCode, units);
+        return checkUserUsageEvent.execute(principal.projectId(), externalId, billableMetricCode, units);
     }
 }

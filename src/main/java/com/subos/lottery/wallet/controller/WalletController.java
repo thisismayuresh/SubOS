@@ -98,5 +98,4 @@ public class WalletController {
         Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.getLedger(principal.projectId(), customer.getId(), offset, limit);
     }
-    }
 }

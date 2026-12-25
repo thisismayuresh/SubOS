@@ -1,4 +1,4 @@
-package com.subos.lottery.usage.service;
+package com.subos.lottery.usage.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -44,7 +44,7 @@ import com.subos.lottery.usage.enums.UsageOperation;
 import com.subos.lottery.usage.repository.UsageEventRepository;
 import com.subos.lottery.webhook.service.WebhookService;
 
-class UsageServiceTest {
+class UsageUseCasesTest {
 
     private static final Instant TIMESTAMP = Instant.parse("2026-01-01T12:00:00Z");
     private static final String CUSTOMER_EXTERNAL_ID = "customer-1";
@@ -56,7 +56,10 @@ class UsageServiceTest {
     private MembershipService membershipService;
     private ChargeCalculatorRegistry calculatorRegistry;
     private WebhookService webhookService;
-    private UsageService usageService;
+    private CreateUsageEvent createUsageEvent;
+    private AddCreditUnit addCreditUnit;
+    private ResetUsageEvent resetUsageEvent;
+    private CheckUserUsageEvent checkUserUsageEvent;
 
     private UUID projectId;
     private UUID customerId;
@@ -76,7 +79,7 @@ class UsageServiceTest {
         membershipService = mock(MembershipService.class);
         calculatorRegistry = mock(ChargeCalculatorRegistry.class);
         webhookService = mock(WebhookService.class);
-        usageService = new UsageService(
+        createUsageEvent = new CreateUsageEvent(
                 usageEventRepository,
                 customerRepository,
                 membershipRepository,
@@ -84,6 +87,22 @@ class UsageServiceTest {
                 calculatorRegistry,
                 webhookService
         );
+        addCreditUnit = new AddCreditUnit(
+                usageEventRepository,
+                customerRepository,
+                membershipRepository,
+                membershipService,
+                calculatorRegistry
+        );
+        resetUsageEvent = new ResetUsageEvent(
+                usageEventRepository,
+                customerRepository,
+                membershipRepository,
+                membershipService,
+                calculatorRegistry,
+                webhookService
+        );
+        checkUserUsageEvent = new CheckUserUsageEvent(customerRepository, membershipService);
 
         projectId = UUID.randomUUID();
         customerId = UUID.randomUUID();
@@ -129,7 +148,7 @@ class UsageServiceTest {
     void consumeFixedUsageAddsToUsedAndReturnsAvailableUnits() {
         configureFixedUsage("100", "10");
 
-        UsageEventResponse response = usageService.recordUsage(
+        UsageEventResponse response = createUsageEvent.execute(
                 projectId,
                 new CreateUsageEventRequest(
                         CUSTOMER_EXTERNAL_ID,
@@ -150,7 +169,7 @@ class UsageServiceTest {
     void consumeFixedUsageCanUseGraceUnits() {
         configureFixedUsage("100", "100");
 
-        UsageEventResponse response = usageService.recordUsage(
+        UsageEventResponse response = createUsageEvent.execute(
                 projectId,
                 new CreateUsageEventRequest(
                         CUSTOMER_EXTERNAL_ID,
@@ -171,7 +190,7 @@ class UsageServiceTest {
 
         assertThrows(
                 QuotaExceededException.class,
-                () -> usageService.recordUsage(
+                () -> createUsageEvent.execute(
                         projectId,
                         new CreateUsageEventRequest(
                                 CUSTOMER_EXTERNAL_ID,
@@ -188,7 +207,7 @@ class UsageServiceTest {
     void addFixedCreditsRestoresConsumedUnits() {
         configureFixedUsage("100", "30");
 
-        UsageEventResponse response = usageService.addUsage(
+        UsageEventResponse response = addCreditUnit.execute(
                 projectId,
                 new AddUsageEventRequest(
                         CUSTOMER_EXTERNAL_ID,
@@ -210,7 +229,7 @@ class UsageServiceTest {
 
         assertThrows(
                 ValidationException.class,
-                () -> usageService.addUsage(
+                () -> addCreditUnit.execute(
                         projectId,
                         new AddUsageEventRequest(
                                 CUSTOMER_EXTERNAL_ID,
@@ -227,7 +246,7 @@ class UsageServiceTest {
     void resetFixedUsageReplacesUsedUnits() {
         configureFixedUsage("100", "30");
 
-        UsageEventResponse response = usageService.resetUsage(
+        UsageEventResponse response = resetUsageEvent.execute(
                 projectId,
                 new ResetUsageEventRequest(
                         CUSTOMER_EXTERNAL_ID,
@@ -260,7 +279,7 @@ class UsageServiceTest {
         ChargeCalculator calculator = new VolumeBasedChargeCalculator();
         when(calculatorRegistry.require(ChargeModel.VOLUME_BASED)).thenReturn(calculator);
 
-        UsageEventResponse response = usageService.addUsage(
+        UsageEventResponse response = addCreditUnit.execute(
                 projectId,
                 new AddUsageEventRequest(
                         CUSTOMER_EXTERNAL_ID,
@@ -281,7 +300,7 @@ class UsageServiceTest {
     void checkFixedUsageIncludesGraceQuota() {
         configureFixedUsage("100", "105");
 
-        UsageCheckResponse response = usageService.checkUsage(
+        UsageCheckResponse response = checkUserUsageEvent.execute(
                 projectId,
                 CUSTOMER_EXTERNAL_ID,
                 METRIC_CODE,
