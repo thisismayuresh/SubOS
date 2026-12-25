@@ -218,8 +218,10 @@ public class ResetUsageEvent {
         event.setOperation(UsageOperation.RESET);
         event.setUnits(eventUnits);
         event.setUnitsUsed(usedAfter);
-        event.setAvailableUnits(availableUnits);
         event.setMetadata(metadata);
-        return UsageEventResponse.from(usageEventRepository.save(event));
+        BigDecimal consumedUnits = usedAfter.compareTo(usedBefore) > 0
+                ? usedAfter.subtract(usedBefore)
+                : MoneyUtils.zero();
+        return UsageEventResponse.from(usageEventRepository.save(event), consumedUnits, availableUnits);
     }
 }

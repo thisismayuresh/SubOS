@@ -378,7 +378,6 @@ CREATE TABLE usage_events (
     operation varchar(20) NOT NULL,
     units numeric(19, 2) NOT NULL DEFAULT 0,
     units_used numeric(19, 2) NOT NULL DEFAULT 0,
-    available_units numeric(19, 2),
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),

@@ -265,7 +265,7 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 ### Charge model properties
 
 - `FIXED`: `{"units": 100}` or a numeric value; usage is checked against quota plus grace and remaining units are returned.
-- Usage events support `CONSUME` (adds to used units), `ADD` (restores consumed credits without exceeding current used units), and `RESET` (sets used units directly). `VOLUME_BASED` recalculates the membership charge after every event.
+- Usage events support `CONSUME` (adds to used units), `ADD` (restores consumed credits without exceeding current used units), and `RESET` (sets used units directly). `VOLUME_BASED` recalculates the membership charge after every event. Each consume/add/reset response returns `units`, `unitsUsed`, `consumedUnits`, and computed `availableUnits`; `availableUnits` is derived from membership allocation and usage, not stored on `usage_events`.
 - `BINARY`: `{"available": true}`; no numeric quota, usage events are rejected.
 - `VOLUME_BASED`: graduated contiguous tiers, e.g.
   `[{"firstUnit":1,"lastUnit":10,"perUnit":2},{"firstUnit":11,"lastUnit":null,"perUnit":1.5}]`
@@ -273,11 +273,11 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 
 ## Database and migrations
 
-- Flyway migration: `src/main/resources/db/migration/V1__init_schema.sql`.
+- Flyway migrations: `src/main/resources/db/migration` (`V1__init_schema.sql` plus incremental migrations such as `V2__drop_usage_event_available_units.sql`).
 - Hibernate runs with `ddl-auto: validate`; add new Flyway migrations and keep entity mappings in sync.
 - JSONB columns use Hibernate `@JdbcTypeCode(SqlTypes.JSON)`; timestamps are `Instant` in UTC.
 - Coupons use soft delete with a partial unique index `uk_coupons_project_code_active` on `(project_id, code) WHERE deleted_at IS NULL`.
-- Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (users from DummyJSON, fixtures from TheSportsDB). Run it after Flyway has created the schema:
+- Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (base users from DummyJSON plus additional realistic demo users, fixtures from TheSportsDB). Run it after Flyway has created the schema:
   `psql -h localhost -U subos -d subos -v ON_ERROR_STOP=1 -f src/main/resources/db/seed/demo_seed.sql`.
   It creates the `subos-demo` project with API key `subos-demo-seed-api-key`, upserts the `app_settings` runtime configuration rows, and can be re-run safely (it only replaces that demo project and refreshes app settings).
 - Seeded login accounts: one `user_accounts` row per demo user, all with BCrypt-hashed password `Test@123` (for example `emily.johnson@x.dummyjson.com`, `michael.williams@x.dummyjson.com`, `sophia.brown@x.dummyjson.com`, and the remaining seeded user emails). The full list is in the header of `demo_seed.sql`.
@@ -285,7 +285,7 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 ## Testing and operations
 
 - Unit tests: `mvn test` (JUnit 5 + Mockito).
-- Current tests cover the three charge calculators, Redis rate-limiter fallback, and PostgreSQL advisory-lock fallback for background jobs.
+- Current tests cover the three charge calculators, usage use cases, Redis rate-limiter fallback, and PostgreSQL advisory-lock fallback for background jobs.
 - Runtime database integration validation against PostgreSQL requires Docker; integration tests should use Testcontainers/PostgreSQL when Docker is available.
 - Actuator endpoints: `/actuator/health` (liveness/readiness probes enabled), `/actuator/info`, `/actuator/prometheus`.
 - Logs go to stdout via `logback-spring.xml`; SQL logging is kept at WARN by default.

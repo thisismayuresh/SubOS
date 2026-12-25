@@ -244,8 +244,7 @@ public class CreateUsageEvent {
         event.setOperation(UsageOperation.CONSUME);
         event.setUnits(eventUnits);
         event.setUnitsUsed(usedAfter);
-        event.setAvailableUnits(availableUnits);
         event.setMetadata(metadata);
-        return UsageEventResponse.from(usageEventRepository.save(event));
+        return UsageEventResponse.from(usageEventRepository.save(event), eventUnits, availableUnits);
     }
 }

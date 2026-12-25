@@ -185,8 +185,7 @@ public class AddCreditUnit {
         event.setOperation(UsageOperation.ADD);
         event.setUnits(eventUnits);
         event.setUnitsUsed(usedAfter);
-        event.setAvailableUnits(availableUnits);
         event.setMetadata(metadata);
-        return UsageEventResponse.from(usageEventRepository.save(event));
+        return UsageEventResponse.from(usageEventRepository.save(event), MoneyUtils.zero(), availableUnits);
     }
 }

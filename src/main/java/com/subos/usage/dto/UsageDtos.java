@@ -55,12 +55,17 @@ public final class UsageDtos {
             UsageOperation operation,
             BigDecimal units,
             BigDecimal unitsUsed,
+            BigDecimal consumedUnits,
             BigDecimal availableUnits,
             JsonNode metadata,
             Instant createdAt
     ) {
 
-        public static UsageEventResponse from(UsageEvent event) {
+        public static UsageEventResponse from(
+                UsageEvent event,
+                BigDecimal consumedUnits,
+                BigDecimal availableUnits
+        ) {
             return new UsageEventResponse(
                     event.getId(),
                     event.getUserId(),
@@ -70,7 +75,8 @@ public final class UsageDtos {
                     event.getOperation(),
                     event.getUnits(),
                     event.getUnitsUsed(),
-                    event.getAvailableUnits(),
+                    consumedUnits,
+                    availableUnits,
                     event.getMetadata(),
                     event.getCreatedAt()
             );

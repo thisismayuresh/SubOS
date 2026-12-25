@@ -61,9 +61,6 @@ public class UsageEvent extends AuditableEntity {
     @Column(name = "units_used", nullable = false, precision = 19, scale = 2)
     private BigDecimal unitsUsed = BigDecimal.ZERO;
 
-    @Column(name = "available_units", precision = 19, scale = 2)
-    private BigDecimal availableUnits;
-
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "metadata", nullable = false, columnDefinition = "jsonb")
     private JsonNode metadata = JsonNodeFactory.instance.objectNode();
@@ -134,14 +131,6 @@ public class UsageEvent extends AuditableEntity {
 
     public void setUnitsUsed(BigDecimal unitsUsed) {
         this.unitsUsed = unitsUsed;
-    }
-
-    public BigDecimal getAvailableUnits() {
-        return availableUnits;
-    }
-
-    public void setAvailableUnits(BigDecimal availableUnits) {
-        this.availableUnits = availableUnits;
     }
 
     public JsonNode getMetadata() {

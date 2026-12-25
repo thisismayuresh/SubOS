@@ -162,6 +162,7 @@ class UsageUseCasesTest {
         assertEquals(UsageOperation.CONSUME, response.operation());
         assertEquals(new BigDecimal("30.00"), response.units());
         assertEquals(new BigDecimal("40.00"), response.unitsUsed());
+        assertEquals(new BigDecimal("30.00"), response.consumedUnits());
         assertEquals(new BigDecimal("60.00"), response.availableUnits());
     }
 
@@ -181,6 +182,7 @@ class UsageUseCasesTest {
         );
 
         assertEquals(new BigDecimal("105.00"), response.unitsUsed());
+        assertEquals(new BigDecimal("5.00"), response.consumedUnits());
         assertEquals(new BigDecimal("5.00"), response.availableUnits());
     }
 
@@ -220,6 +222,7 @@ class UsageUseCasesTest {
 
         assertEquals(UsageOperation.ADD, response.operation());
         assertEquals(new BigDecimal("17.50"), response.unitsUsed());
+        assertEquals(new BigDecimal("0.00"), response.consumedUnits());
         assertEquals(new BigDecimal("82.50"), response.availableUnits());
     }
 
@@ -259,6 +262,7 @@ class UsageUseCasesTest {
 
         assertEquals(UsageOperation.RESET, response.operation());
         assertEquals(new BigDecimal("50.00"), response.unitsUsed());
+        assertEquals(new BigDecimal("20.00"), response.consumedUnits());
         assertEquals(new BigDecimal("50.00"), response.availableUnits());
     }
 
@@ -292,6 +296,7 @@ class UsageUseCasesTest {
 
         assertEquals(UsageOperation.ADD, response.operation());
         assertEquals(new BigDecimal("15.00"), response.unitsUsed());
+        assertEquals(new BigDecimal("0.00"), response.consumedUnits());
         assertNull(response.availableUnits());
         verify(membership).setCharge(new BigDecimal("27.50"));
     }
