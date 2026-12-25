@@ -16,7 +16,7 @@ http:
     data: |-
       {
         "name": "API Calls Updated",
-        "code": "api_calls",
+        "code": "API_CALLS",
         "invoiceable": true,
         "aggregationProperty": "userId",
         "resetOnRenewal": false

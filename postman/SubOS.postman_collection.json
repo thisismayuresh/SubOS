@@ -910,7 +910,7 @@
             "description": "Creates a metric and captures its `metricId` and `metricCode`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"API Calls\",\n  \"code\": \"api_calls\",\n  \"invoiceable\": true,\n  \"aggregationProperty\": \"userId\",\n  \"resetOnRenewal\": false\n}",
+              "raw": "{\n  \"name\": \"API Calls\",\n  \"code\": \"API_CALLS\",\n  \"invoiceable\": true,\n  \"aggregationProperty\": \"userId\",\n  \"resetOnRenewal\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1043,7 +1043,7 @@
             "description": "Updates metric name, code, invoiceable flag, aggregation property, or resetOnRenewal.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"API Calls Updated\",\n  \"code\": \"api_calls\",\n  \"invoiceable\": true,\n  \"aggregationProperty\": \"userId\",\n  \"resetOnRenewal\": false\n}",
+              "raw": "{\n  \"name\": \"API Calls Updated\",\n  \"code\": \"API_CALLS\",\n  \"invoiceable\": true,\n  \"aggregationProperty\": \"userId\",\n  \"resetOnRenewal\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3630,7 +3630,7 @@
     },
     {
       "key": "metricCode",
-      "value": "api_calls",
+      "value": "API_CALLS",
       "type": "string"
     },
     {

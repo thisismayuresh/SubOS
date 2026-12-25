@@ -63,6 +63,7 @@ public final class UsageDtos {
 
         public static UsageEventResponse from(
                 UsageEvent event,
+                BigDecimal unitsUsed,
                 BigDecimal consumedUnits,
                 BigDecimal availableUnits
         ) {
@@ -74,7 +75,7 @@ public final class UsageDtos {
                     event.getTimestamp(),
                     event.getOperation(),
                     event.getUnits(),
-                    event.getUnitsUsed(),
+                    unitsUsed,
                     consumedUnits,
                     availableUnits,
                     event.getMetadata(),

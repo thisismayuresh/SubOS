@@ -36,6 +36,7 @@ import com.subos.membership.dto.MembershipDtos.MembershipResponse;
 import com.subos.entity.Charge;
 import com.subos.entity.Plan;
 import com.subos.plans.enums.PlanInterval;
+import com.subos.plans.repository.ChargeRepository;
 import com.subos.plans.repository.PlanRepository;
 import com.subos.webhook.enums.WebhookEventType;
 import com.subos.webhook.service.WebhookService;
@@ -48,6 +49,7 @@ public class MembershipService {
 
     private final MembershipRepository membershipRepository;
     private final PlanRepository planRepository;
+    private final ChargeRepository chargeRepository;
     private final UserRepository userRepository;
     private final ChargeCalculatorRegistry calculatorRegistry;
     private final WebhookService webhookService;
@@ -56,6 +58,7 @@ public class MembershipService {
     public MembershipService(
             MembershipRepository membershipRepository,
             PlanRepository planRepository,
+            ChargeRepository chargeRepository,
             UserRepository userRepository,
             ChargeCalculatorRegistry calculatorRegistry,
             WebhookService webhookService,
@@ -63,6 +66,7 @@ public class MembershipService {
     ) {
         this.membershipRepository = membershipRepository;
         this.planRepository = planRepository;
+        this.chargeRepository = chargeRepository;
         this.userRepository = userRepository;
         this.calculatorRegistry = calculatorRegistry;
         this.webhookService = webhookService;
@@ -140,30 +144,49 @@ public class MembershipService {
                         "No active membership found for user: " + externalId
                 ));
         Plan plan = requirePlan(projectId, membership.getPlanId());
-        Map<String, Object> metrics = new LinkedHashMap<>();
+        Map<String, Charge> chargesByCode = new LinkedHashMap<>();
         for (Charge charge : plan.getCharges()) {
-            String metricCode = charge.getBillableMetric().getCode();
-            JsonNode metaValue = membership.getMeta().get(metricCode);
-            switch (charge.getChargeModel()) {
-                case BINARY -> metrics.put(metricCode, metaValue != null && metaValue.isBoolean() && metaValue.booleanValue());
-                case FIXED -> {
-                    BigDecimal available = charge.getProperties().path("units").decimalValue();
-                    BigDecimal remaining = metaValue != null && metaValue.isNumber()
-                            ? metaValue.decimalValue()
-                            : available;
-                    Map<String, Object> fixed = new LinkedHashMap<>();
-                    fixed.put("available", available);
-                    fixed.put("remaining", remaining);
-                    metrics.put(metricCode, fixed);
+            chargesByCode.put(normalizeMetricCode(charge.getBillableMetric().getCode()), charge);
+        }
+        Map<String, Object> metrics = new LinkedHashMap<>();
+        JsonNode meta = membership.getMeta();
+        if (meta != null && meta.isObject()) {
+            List<String> metricCodes = new ArrayList<>();
+            meta.fieldNames().forEachRemaining(metricCodes::add);
+            for (String rawCode : metricCodes) {
+                String metricCode = normalizeMetricCode(rawCode);
+                JsonNode metaValue = meta.get(rawCode);
+                Charge charge = chargesByCode.get(metricCode);
+                if (charge == null) {
+                    charge = findCharge(projectId, metricCode);
                 }
-                case VOLUME_BASED -> {
-                    BigDecimal used = membership.getUsage().path(metricCode).isNumber()
-                            ? membership.getUsage().path(metricCode).decimalValue()
-                            : MoneyUtils.zero();
-                    Map<String, Object> volume = new LinkedHashMap<>();
-                    volume.put("used", used);
-                    volume.put("properties", metaValue);
-                    metrics.put(metricCode, volume);
+                if (charge == null) {
+                    continue;
+                }
+                BigDecimal used = readUsedUnits(membership.getUsage(), metricCode);
+                switch (charge.getChargeModel()) {
+                    case BINARY -> metrics.put(
+                            metricCode,
+                            metaValue != null && metaValue.isBoolean() && metaValue.booleanValue()
+                    );
+                    case FIXED -> {
+                        BigDecimal allocated = metaValue != null && metaValue.isNumber()
+                                ? metaValue.decimalValue()
+                                : charge.getProperties().path("units").decimalValue();
+                        BigDecimal available = MoneyUtils.max(BigDecimal.ZERO, allocated.subtract(used));
+                        Map<String, Object> fixed = new LinkedHashMap<>();
+                        fixed.put("allocated", MoneyUtils.scale(allocated));
+                        fixed.put("used", used);
+                        fixed.put("available", MoneyUtils.scale(available));
+                        fixed.put("remaining", MoneyUtils.scale(available));
+                        metrics.put(metricCode, fixed);
+                    }
+                    case VOLUME_BASED -> {
+                        Map<String, Object> volume = new LinkedHashMap<>();
+                        volume.put("used", used);
+                        volume.put("properties", metaValue);
+                        metrics.put(metricCode, volume);
+                    }
                 }
             }
         }
@@ -177,18 +200,29 @@ public class MembershipService {
 
     @Transactional(readOnly = true)
     public ActiveMetricContext requireActiveMetricContext(UUID projectId, UUID userId, String metricCode) {
+        String normalizedCode = normalizeMetricCode(metricCode);
         Membership membership = membershipRepository
                 .findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("No active membership found for user."));
+        JsonNode meta = membership.getMeta();
+        if (meta == null || !meta.isObject() || !meta.has(normalizedCode)) {
+            throw new ResourceNotFoundException(
+                    "Billable metric '" + normalizedCode + "' is not purchased in the user's active membership."
+            );
+        }
         Plan plan = requirePlan(projectId, membership.getPlanId());
         for (Charge charge : plan.getCharges()) {
-            if (charge.getBillableMetric().getCode().equals(metricCode)) {
+            if (normalizeMetricCode(charge.getBillableMetric().getCode()).equals(normalizedCode)) {
                 return new ActiveMetricContext(membership, plan, charge, charge.getBillableMetric());
             }
         }
-        throw new ResourceNotFoundException(
-                "Billable metric '" + metricCode + "' is not part of the user's active membership."
-        );
+        Charge addonCharge = findCharge(projectId, normalizedCode);
+        if (addonCharge == null) {
+            throw new ResourceNotFoundException(
+                    "Billable metric '" + normalizedCode + "' is not part of the user's active membership."
+            );
+        }
+        return new ActiveMetricContext(membership, plan, addonCharge, addonCharge.getBillableMetric());
     }
 
     @Transactional(readOnly = true)
@@ -201,6 +235,59 @@ public class MembershipService {
         Plan plan = requirePlan(projectId, membership.getPlanId());
         User user = userRepository.getByIdAndProjectId(membership.getUserId(), projectId);
         return toResponse(membership, plan, user);
+    }
+
+    @Transactional
+    public Membership applyAddon(UUID projectId, UUID userId, Plan addonPlan) {
+        if (addonPlan.getCharges().isEmpty()) {
+            throw new ValidationException("Add-on plan must include at least one charge.");
+        }
+        Membership membership = membershipRepository.findActiveForUpdate(projectId, userId)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No active membership found for user: " + userId
+                ));
+        ObjectNode meta = copyObject(membership.getMeta());
+        ObjectNode usage = copyObject(membership.getUsage());
+        for (Charge charge : addonPlan.getCharges()) {
+            String metricCode = normalizeMetricCode(charge.getBillableMetric().getCode());
+            switch (charge.getChargeModel()) {
+                case FIXED -> {
+                    BigDecimal addedUnits = charge.getProperties().path("units").decimalValue();
+                    if (addedUnits.signum() <= 0) {
+                        throw new ValidationException(
+                                "FIXED add-on metric must grant positive units: " + metricCode
+                        );
+                    }
+                    BigDecimal currentUnits = meta.has(metricCode) && meta.get(metricCode).isNumber()
+                            ? meta.get(metricCode).decimalValue()
+                            : BigDecimal.ZERO;
+                    meta.set(
+                            metricCode,
+                            JsonNodeFactory.instance.numberNode(MoneyUtils.scale(currentUnits.add(addedUnits)))
+                    );
+                    if (!usage.has(metricCode)) {
+                        usage.set(metricCode, JsonNodeFactory.instance.numberNode(MoneyUtils.zero()));
+                    }
+                }
+                case BINARY -> {
+                    JsonNode available = charge.getProperties().get("available");
+                    if (available == null || !available.isBoolean() || !available.booleanValue()) {
+                        throw new ValidationException(
+                                "BINARY add-on metric must have available=true: " + metricCode
+                        );
+                    }
+                    meta.set(metricCode, JsonNodeFactory.instance.booleanNode(true));
+                }
+                case VOLUME_BASED -> throw new ValidationException(
+                        "VOLUME_BASED metrics cannot be purchased as add-ons."
+                );
+            }
+        }
+        membership.setMeta(meta);
+        membership.setUsage(usage);
+        return membershipRepository.save(membership);
     }
 
     @Transactional
@@ -367,6 +454,29 @@ public class MembershipService {
     private Plan requirePlan(UUID projectId, UUID planId) {
         return planRepository.findDetailedByIdAndProjectId(planId, projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + planId));
+    }
+
+    private Charge findCharge(UUID projectId, String metricCode) {
+        List<Charge> charges = chargeRepository.findAllByProjectIdAndMetricCode(projectId, metricCode);
+        return charges.isEmpty() ? null : charges.getFirst();
+    }
+
+    private BigDecimal readUsedUnits(JsonNode usage, String metricCode) {
+        JsonNode usedNode = usage == null || !usage.isObject() ? null : usage.get(metricCode);
+        return usedNode != null && usedNode.isNumber()
+                ? MoneyUtils.scale(usedNode.decimalValue())
+                : MoneyUtils.zero();
+    }
+
+    private ObjectNode copyObject(JsonNode node) {
+        if (node != null && node.isObject()) {
+            return (ObjectNode) node.deepCopy();
+        }
+        return JsonNodeFactory.instance.objectNode();
+    }
+
+    private String normalizeMetricCode(String metricCode) {
+        return metricCode == null ? "" : metricCode.trim().toUpperCase(Locale.ROOT);
     }
 
     private CancellationMode parseCancellationMode(String rawMode) {

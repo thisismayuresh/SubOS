@@ -2,6 +2,7 @@ package com.subos.checkout.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,6 +32,7 @@ import com.subos.membership.repository.MembershipRepository;
 import com.subos.membership.service.MembershipService;
 import com.subos.entity.Plan;
 import com.subos.entity.Transaction;
+import com.subos.plans.enums.PlanKind;
 import com.subos.transaction.dto.TransactionDtos.TransactionResponse;
 import com.subos.transaction.repository.TransactionRepository;
 import com.subos.transaction.enums.TransactionStatus;
@@ -116,13 +118,13 @@ public class PlanPurchaseService {
             transaction.setWalletLedgerEntryId(walletMutation.ledgerEntryId());
         }
 
-        Membership membership = membershipService.activateMembership(
-                projectId,
-                user.getId(),
-                plan,
-                null
-        );
+        boolean isAddon = plan.getPlanKind() == PlanKind.ADDON;
+        Membership membership = isAddon
+                ? membershipService.applyAddon(projectId, user.getId(), plan)
+                : membershipService.activateMembership(projectId, user.getId(), plan, null);
 
+        LocalDate issuedDate = isAddon ? LocalDate.now(clock) : membership.getMembershipDate();
+        LocalDate dueDate = isAddon ? issuedDate : membership.getExpiryDate();
         Invoice invoice = invoiceService.createInvoice(
                 projectId,
                 user.getId(),
@@ -137,12 +139,14 @@ public class PlanPurchaseService {
                         quote.taxLabel(),
                         quote.couponCode()
                 ),
-                membership.getMembershipDate(),
-                membership.getExpiryDate()
+                issuedDate,
+                dueDate
         );
 
-        membership.setInvoiceId(invoice.getId().toString());
-        membershipRepository.save(membership);
+        if (!isAddon || membership.getInvoiceId() == null) {
+            membership.setInvoiceId(invoice.getId().toString());
+            membershipRepository.save(membership);
+        }
 
         transaction.setMembershipId(membership.getId());
         transaction.setInvoiceId(invoice.getId());

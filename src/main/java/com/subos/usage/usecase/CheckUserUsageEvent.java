@@ -2,6 +2,7 @@ package com.subos.usage.usecase;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -43,6 +44,7 @@ public class CheckUserUsageEvent {
         if (!StringUtils.hasText(billableMetricCode)) {
             throw new ValidationException("billableMetricCode is required.");
         }
+        billableMetricCode = billableMetricCode.trim().toUpperCase(Locale.ROOT);
 
         User user = userRepository.getByProjectIdAndExternalId(projectId, externalId);
         ActiveMetricContext context = membershipService.requireActiveMetricContext(

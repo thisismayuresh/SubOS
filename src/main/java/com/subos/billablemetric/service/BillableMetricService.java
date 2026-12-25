@@ -1,6 +1,7 @@
 package com.subos.billablemetric.service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -116,7 +117,7 @@ public class BillableMetricService {
         if (!StringUtils.hasText(code)) {
             throw new ValidationException("Billable metric code must not be blank.");
         }
-        return code.trim();
+        return code.trim().toUpperCase(Locale.ROOT);
     }
 
     private String trimToNull(String value) {

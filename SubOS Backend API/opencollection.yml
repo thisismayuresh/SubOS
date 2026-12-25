@@ -20,7 +20,7 @@ request:
     - name: metricId
       value: 00000000-0000-0000-0000-000000000011
     - name: metricCode
-      value: api_calls
+      value: API_CALLS
     - name: planId
       value: 00000000-0000-0000-0000-000000000021
     - name: planCode

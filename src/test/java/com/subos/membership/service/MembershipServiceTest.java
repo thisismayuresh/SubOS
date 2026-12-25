@@ -1,0 +1,171 @@
+package com.subos.membership.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.subos.billablemetric.enums.ChargeModel;
+import com.subos.billablemetric.service.charge.ChargeCalculatorRegistry;
+import com.subos.common.exception.ResourceNotFoundException;
+import com.subos.entity.BillableMetric;
+import com.subos.entity.Charge;
+import com.subos.entity.Membership;
+import com.subos.entity.Plan;
+import com.subos.membership.dto.MembershipDtos.UserMetricsResponse;
+import com.subos.membership.repository.MembershipRepository;
+import com.subos.plans.repository.ChargeRepository;
+import com.subos.plans.repository.PlanRepository;
+import com.subos.user.repository.UserRepository;
+import com.subos.webhook.service.WebhookService;
+
+class MembershipServiceTest {
+
+    private MembershipRepository membershipRepository;
+    private PlanRepository planRepository;
+    private ChargeRepository chargeRepository;
+    private MembershipService membershipService;
+
+    private UUID projectId;
+    private UUID userId;
+    private UUID planId;
+    private Membership membership;
+
+    @BeforeEach
+    void setUp() {
+        membershipRepository = mock(MembershipRepository.class);
+        planRepository = mock(PlanRepository.class);
+        chargeRepository = mock(ChargeRepository.class);
+        membershipService = new MembershipService(
+                membershipRepository,
+                planRepository,
+                chargeRepository,
+                mock(UserRepository.class),
+                mock(ChargeCalculatorRegistry.class),
+                mock(WebhookService.class),
+                Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)
+        );
+
+        projectId = UUID.randomUUID();
+        userId = UUID.randomUUID();
+        planId = UUID.randomUUID();
+
+        membership = new Membership();
+        membership.setProjectId(projectId);
+        membership.setUserId(userId);
+        membership.setPlanId(planId);
+    }
+
+    @Test
+    void applyAddonMergesIntoActiveMembershipWithoutResettingUsage() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("TICKET_ENTRIES", 10);
+        meta.put("BONUS_PLAYS", false);
+        membership.setMeta(meta);
+        ObjectNode usage = JsonNodeFactory.instance.objectNode();
+        usage.put("TICKET_ENTRIES", 4);
+        membership.setUsage(usage);
+
+        Plan addonPlan = new Plan();
+        addonPlan.addCharge(charge("BET_SLIPS", ChargeModel.FIXED, "{\"units\":10}"));
+        addonPlan.addCharge(charge("LIVE_BETTING", ChargeModel.BINARY, "{\"available\":true}"));
+
+        when(membershipRepository.findActiveForUpdate(projectId, userId))
+                .thenReturn(List.of(membership));
+        when(membershipRepository.save(any(Membership.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Membership updated = membershipService.applyAddon(projectId, userId, addonPlan);
+
+        assertEquals(10, updated.getMeta().get("TICKET_ENTRIES").decimalValue().intValue());
+        assertEquals(10, updated.getMeta().get("BET_SLIPS").decimalValue().intValue());
+        assertTrue(updated.getMeta().get("LIVE_BETTING").booleanValue());
+        assertEquals(4, updated.getUsage().get("TICKET_ENTRIES").decimalValue().intValue());
+        assertEquals(0, updated.getUsage().get("BET_SLIPS").decimalValue().intValue());
+    }
+
+    @Test
+    void requireActiveMetricContextRejectsMetricMissingFromMembershipMeta() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("TICKET_ENTRIES", 10);
+        membership.setMeta(meta);
+
+        Plan plan = new Plan();
+        plan.setCode("monthly-club");
+        plan.setName("Monthly Prize Club");
+        when(membershipRepository.findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId))
+                .thenReturn(Optional.of(membership));
+        when(planRepository.findDetailedByIdAndProjectId(planId, projectId))
+                .thenReturn(Optional.of(plan));
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> membershipService.requireActiveMetricContext(projectId, userId, "LIVE_BETTING")
+        );
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void getUserMetricsComputesAvailableFromMetaMinusUsageAndResolvesAddonCharge() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("TICKET_ENTRIES", 10);
+        meta.put("BET_SLIPS", 15);
+        membership.setMeta(meta);
+        ObjectNode usage = JsonNodeFactory.instance.objectNode();
+        usage.put("TICKET_ENTRIES", 4);
+        usage.put("BET_SLIPS", 5);
+        membership.setUsage(usage);
+
+        Plan plan = new Plan();
+        plan.setCode("monthly-club");
+        plan.setName("Monthly Prize Club");
+        Charge planCharge = charge("TICKET_ENTRIES", ChargeModel.FIXED, "{\"units\":10}");
+        plan.addCharge(planCharge);
+        Charge addonCharge = charge("BET_SLIPS", ChargeModel.FIXED, "{\"units\":10}");
+
+        when(membershipRepository.findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId))
+                .thenReturn(Optional.of(membership));
+        when(planRepository.findDetailedByIdAndProjectId(planId, projectId))
+                .thenReturn(Optional.of(plan));
+        when(chargeRepository.findAllByProjectIdAndMetricCode(projectId, "BET_SLIPS"))
+                .thenReturn(List.of(addonCharge));
+
+        UserMetricsResponse response = membershipService.getUserMetrics(projectId, userId);
+
+        Map<String, Object> ticket = (Map<String, Object>) response.meta().get("TICKET_ENTRIES");
+        Map<String, Object> betSlips = (Map<String, Object>) response.meta().get("BET_SLIPS");
+        assertEquals(0, new BigDecimal("6.00").compareTo((BigDecimal) ticket.get("available")));
+        assertEquals(0, new BigDecimal("4.00").compareTo((BigDecimal) ticket.get("used")));
+        assertEquals(0, new BigDecimal("10.00").compareTo((BigDecimal) betSlips.get("available")));
+    }
+
+    private Charge charge(String code, ChargeModel model, String propertiesJson) {
+        BillableMetric metric = new BillableMetric();
+        metric.setCode(code);
+        Charge charge = new Charge();
+        charge.setBillableMetric(metric);
+        charge.setChargeModel(model);
+        try {
+            charge.setProperties(new com.fasterxml.jackson.databind.ObjectMapper().readTree(propertiesJson));
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+        return charge;
+    }
+}

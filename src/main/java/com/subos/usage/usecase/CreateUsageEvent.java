@@ -80,6 +80,7 @@ public class CreateUsageEvent {
         if (timestamp == null) {
             throw new ValidationException("timestamp is required.");
         }
+        metricCode = metricCode.trim().toUpperCase(Locale.ROOT);
 
         BigDecimal rawUnits = request.units();
         if (rawUnits == null) {
@@ -243,8 +244,12 @@ public class CreateUsageEvent {
         event.setTimestamp(timestamp);
         event.setOperation(UsageOperation.CONSUME);
         event.setUnits(eventUnits);
-        event.setUnitsUsed(usedAfter);
         event.setMetadata(metadata);
-        return UsageEventResponse.from(usageEventRepository.save(event), eventUnits, availableUnits);
+        return UsageEventResponse.from(
+                usageEventRepository.save(event),
+                usedAfter,
+                eventUnits,
+                availableUnits
+        );
     }
 }

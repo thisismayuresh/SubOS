@@ -264,16 +264,20 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 
 ### Charge model properties
 
-- `FIXED`: `{"units": 100}` or a numeric value; usage is checked against quota plus grace and remaining units are returned.
+- Billable metric codes are normalized to uppercase and enforced uppercase (`code = upper(code)`) per project.
+- `FIXED`: `{"units": 100}` or a numeric value; usage is checked against quota plus grace and remaining units are returned. Available units are always `membership.meta[metricCode] - membership.usage[metricCode]`.
 - Usage events support `CONSUME` (adds to used units), `ADD` (restores consumed credits without exceeding current used units), and `RESET` (sets used units directly). `VOLUME_BASED` recalculates the membership charge after every event. Each consume/add/reset response returns `units`, `unitsUsed`, `consumedUnits`, and computed `availableUnits`; `availableUnits` is derived from membership allocation and usage, not stored on `usage_events`.
+- Reset behavior: `RESET` stores the new used-unit total (not a delta), so resetting to `0` restores the full allocation. On activation/renewal, metrics with `resetOnRenewal=true` start at `0` used units; metrics with `resetOnRenewal=false` retain the previous used units.
 - `BINARY`: `{"available": true}`; no numeric quota, usage events are rejected.
+- Membership metrics are seeded from plan charges into `memberships.meta`. A metric absent from `memberships.meta` is treated as not purchased.
+- Individual add-ons: create a plan with `planKind: "ADDON"` and charges for the metrics being sold, then purchase it through `POST /api/v1/plans/{planIdOrCode}/buy/{externalUserId}`. The purchase merges charges into the active membership metadata without resetting existing usage: `FIXED` charges add units to the allocation, `BINARY` charges set availability to `true`, and `VOLUME_BASED` charges are rejected.
 - `VOLUME_BASED`: graduated contiguous tiers, e.g.
   `[{"firstUnit":1,"lastUnit":10,"perUnit":2},{"firstUnit":11,"lastUnit":null,"perUnit":1.5}]`
   (`first_unit`, `last_unit`, `per_unit` aliases accepted; `"∞"`/`null` means unbounded).
 
 ## Database and migrations
 
-- Flyway migrations: `src/main/resources/db/migration` (`V1__init_schema.sql` plus incremental migrations such as `V2__drop_usage_event_available_units.sql`).
+- Flyway migrations: `src/main/resources/db/migration` (`V1__init_schema.sql` plus incremental migrations such as `V2__drop_usage_event_available_units.sql` and `V3__uppercase_metric_codes_and_drop_units_used.sql`).
 - Hibernate runs with `ddl-auto: validate`; add new Flyway migrations and keep entity mappings in sync.
 - JSONB columns use Hibernate `@JdbcTypeCode(SqlTypes.JSON)`; timestamps are `Instant` in UTC.
 - Coupons use soft delete with a partial unique index `uk_coupons_project_code_active` on `(project_id, code) WHERE deleted_at IS NULL`.

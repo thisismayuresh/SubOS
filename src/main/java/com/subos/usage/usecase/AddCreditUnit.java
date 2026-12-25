@@ -73,6 +73,7 @@ public class AddCreditUnit {
         if (timestamp == null) {
             throw new ValidationException("timestamp is required.");
         }
+        metricCode = metricCode.trim().toUpperCase(Locale.ROOT);
         if (request.units() == null) {
             throw new ValidationException("Usage units are required.");
         }
@@ -184,8 +185,12 @@ public class AddCreditUnit {
         event.setTimestamp(timestamp);
         event.setOperation(UsageOperation.ADD);
         event.setUnits(eventUnits);
-        event.setUnitsUsed(usedAfter);
         event.setMetadata(metadata);
-        return UsageEventResponse.from(usageEventRepository.save(event), MoneyUtils.zero(), availableUnits);
+        return UsageEventResponse.from(
+                usageEventRepository.save(event),
+                usedAfter,
+                MoneyUtils.zero(),
+                availableUnits
+        );
     }
 }

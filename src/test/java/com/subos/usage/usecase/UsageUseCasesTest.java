@@ -48,7 +48,7 @@ class UsageUseCasesTest {
 
     private static final Instant TIMESTAMP = Instant.parse("2026-01-01T12:00:00Z");
     private static final String USER_EXTERNAL_ID = "user-1";
-    private static final String METRIC_CODE = "tokens";
+    private static final String METRIC_CODE = "TOKENS";
 
     private UsageEventRepository usageEventRepository;
     private UserRepository userRepository;
@@ -264,6 +264,26 @@ class UsageUseCasesTest {
         assertEquals(new BigDecimal("50.00"), response.unitsUsed());
         assertEquals(new BigDecimal("20.00"), response.consumedUnits());
         assertEquals(new BigDecimal("50.00"), response.availableUnits());
+    }
+
+    @Test
+    void resetFixedUsageToZeroRestoresFullAllocation() {
+        configureFixedUsage("100", "30");
+
+        UsageEventResponse response = resetUsageEvent.execute(
+                projectId,
+                new ResetUsageEventRequest(
+                        USER_EXTERNAL_ID,
+                        METRIC_CODE,
+                        TIMESTAMP,
+                        BigDecimal.ZERO,
+                        null
+                )
+        );
+
+        assertEquals(new BigDecimal("0.00"), response.unitsUsed());
+        assertEquals(new BigDecimal("0.00"), response.consumedUnits());
+        assertEquals(new BigDecimal("100.00"), response.availableUnits());
     }
 
     @Test

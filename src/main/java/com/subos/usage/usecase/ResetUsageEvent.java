@@ -80,6 +80,7 @@ public class ResetUsageEvent {
         if (timestamp == null) {
             throw new ValidationException("timestamp is required.");
         }
+        metricCode = metricCode.trim().toUpperCase(Locale.ROOT);
         if (request.resetValue() == null) {
             throw new ValidationException("Usage units are required.");
         }
@@ -217,11 +218,15 @@ public class ResetUsageEvent {
         event.setTimestamp(timestamp);
         event.setOperation(UsageOperation.RESET);
         event.setUnits(eventUnits);
-        event.setUnitsUsed(usedAfter);
         event.setMetadata(metadata);
         BigDecimal consumedUnits = usedAfter.compareTo(usedBefore) > 0
                 ? usedAfter.subtract(usedBefore)
                 : MoneyUtils.zero();
-        return UsageEventResponse.from(usageEventRepository.save(event), consumedUnits, availableUnits);
+        return UsageEventResponse.from(
+                usageEventRepository.save(event),
+                usedAfter,
+                consumedUnits,
+                availableUnits
+        );
     }
 }
