@@ -71,21 +71,7 @@ subos:
     project-header: X-Project-Id
     jwt-secret: ${SUBOS_JWT_SECRET:subos-local-dev-jwt-secret-change-me-32bytes}
     jwt-expiration: ${SUBOS_JWT_EXPIRATION:PT24H}
-  bootstrap:
-    default-project-name: ${SUBOS_BOOTSTRAP_DEFAULT_PROJECT_NAME:default}
-    default-project-currency: ${SUBOS_BOOTSTRAP_DEFAULT_PROJECT_CURRENCY:USD}
-    default-api-key: ${SUBOS_BOOTSTRAP_DEFAULT_API_KEY:subos-local-api-key}
-  referral:
-    referee-reward-units: ${SUBOS_REFERRAL_REFEREE_REWARD_UNITS:100}
-    referrer-reward-units: ${SUBOS_REFERRAL_REFERRER_REWARD_UNITS:100}
-    max-referrals-per-customer: ${SUBOS_REFERRAL_MAX_REFERRALS_PER_CUSTOMER:1000}
   betting:
-    min-stake-units: ${SUBOS_BETTING_MIN_STAKE_UNITS:1}
-    max-stake-units: ${SUBOS_BETTING_MAX_STAKE_UNITS:100000}
-    max-payout-units: ${SUBOS_BETTING_MAX_PAYOUT_UNITS:1000000}
-    max-active-bets-per-customer: ${SUBOS_BETTING_MAX_ACTIVE_BETS_PER_CUSTOMER:50}
-    min-odds: ${SUBOS_BETTING_MIN_ODDS:1.01}
-    max-odds: ${SUBOS_BETTING_MAX_ODDS:1000}
     settlement-batch-size: 200
     redis-channel: subos-betting-realtime
   jobs:

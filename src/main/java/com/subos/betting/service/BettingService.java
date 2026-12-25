@@ -43,7 +43,6 @@ import com.subos.common.exception.ValidationException;
 import com.subos.common.realtime.RealtimePublisher;
 import com.subos.common.util.MoneyUtils;
 import com.subos.config.AppProperties;
-import com.subos.config.AppProperties.Betting;
 import com.subos.entity.Customer;
 import com.subos.customer.repository.CustomerRepository;
 import com.subos.wallet.dto.WalletDtos.WalletBalanceResponse;
@@ -63,19 +62,19 @@ import com.subos.betting.repository.BetEventRepository;
 import com.subos.betting.repository.BetMarketRepository;
 import com.subos.betting.repository.BetRepository;
 import com.subos.betting.repository.BetSelectionRepository;
+import com.subos.settings.service.AppSettingsService;
+import com.subos.settings.service.AppSettingsService.BettingLimits;
 
 @Service
 public class BettingService {
 
-    private static final Betting DEFAULT_BETTING = new Betting(
+    private static final BettingLimits DEFAULT_BETTING_LIMITS = new BettingLimits(
             BigDecimal.ONE,
             new BigDecimal("100000"),
             new BigDecimal("1000000"),
             50,
             new BigDecimal("1.01"),
-            new BigDecimal("1000"),
-            200,
-            "subos-betting-realtime"
+            new BigDecimal("1000")
     );
 
     private final BetEventRepository betEventRepository;
@@ -87,6 +86,7 @@ public class BettingService {
     private final WebhookService webhookService;
     private final RealtimePublisher realtimePublisher;
     private final AppProperties appProperties;
+    private final AppSettingsService appSettingsService;
     private final Clock clock;
 
     public BettingService(
@@ -99,6 +99,7 @@ public class BettingService {
             WebhookService webhookService,
             RealtimePublisher realtimePublisher,
             AppProperties appProperties,
+            AppSettingsService appSettingsService,
             Clock clock
     ) {
         this.betEventRepository = betEventRepository;
@@ -110,6 +111,7 @@ public class BettingService {
         this.webhookService = webhookService;
         this.realtimePublisher = realtimePublisher;
         this.appProperties = appProperties;
+        this.appSettingsService = appSettingsService;
         this.clock = clock;
     }
 
@@ -300,7 +302,7 @@ public class BettingService {
             throw BettingOperationException.conflict("Selection is not available for betting.");
         }
 
-        Betting betting = effectiveBetting();
+        BettingLimits betting = effectiveBetting();
         long activeBets = betRepository.countByProjectIdAndCustomerIdAndStatus(
                 projectId,
                 customer.getId(),
@@ -480,7 +482,7 @@ public class BettingService {
                 eventId,
                 BetStatus.OPEN
         );
-        int batchSize = Math.max(1, effectiveBetting().settlementBatchSize());
+        int batchSize = Math.max(1, appProperties.betting().settlementBatchSize());
         int wonBets = 0;
         int lostBets = 0;
         int voidBets = 0;
@@ -855,7 +857,7 @@ public class BettingService {
         if (stake.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidationException("stakeUnits must be greater than zero.");
         }
-        Betting betting = effectiveBetting();
+        BettingLimits betting = effectiveBetting();
         if (stake.compareTo(betting.minStakeUnits()) < 0) {
             throw BettingOperationException.badRequest(
                     "Stake must be at least " + MoneyUtils.format(betting.minStakeUnits()) + " units."
@@ -877,7 +879,7 @@ public class BettingService {
         if (odds.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidationException("Odds must be greater than zero.");
         }
-        Betting betting = effectiveBetting();
+        BettingLimits betting = effectiveBetting();
         if (odds.compareTo(betting.minOdds()) < 0) {
             throw new ValidationException("Odds must be at least " + betting.minOdds() + ".");
         }
@@ -898,9 +900,9 @@ public class BettingService {
         return key;
     }
 
-    private Betting effectiveBetting() {
-        Betting configured = appProperties.betting();
-        return configured == null ? DEFAULT_BETTING : configured;
+    private BettingLimits effectiveBetting() {
+        BettingLimits configured = appSettingsService.betting();
+        return configured == null ? DEFAULT_BETTING_LIMITS : configured;
     }
 
     private String requireText(String value, String field) {

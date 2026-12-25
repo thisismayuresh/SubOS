@@ -62,8 +62,6 @@ class UserAuthServiceTest {
                 new AppProperties.Security("X-API-Key", "X-Project-Id", JWT_SECRET, Duration.ofHours(1)),
                 null,
                 null,
-                null,
-                null,
                 null
         );
         jwtService = new JwtService(

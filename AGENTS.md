@@ -38,7 +38,7 @@ Docker is optional for unit tests; integration/runtime verification requires Pos
 - Every mutating operation that moves wallet units or creates financial records must be transactional, lock the relevant rows, and use an idempotency key.
 - Persist monetary/betting values with explicit precision/scale; keep timestamps as `Instant` in UTC.
 - New/changed entities require a matching Flyway migration (never rely on `ddl-auto` updates; it is `validate`).
-- Use `AppProperties` for configurable limits/rewards; keep `application.yml` and `.env.example` aligned.
+- Use `AppProperties` for infrastructure config; runtime limits/rewards/bootstrap settings live in the `app_settings` table and are loaded through `AppSettingsService` (seeded by `demo_seed.sql`).
 - Reuse existing infrastructure: `RedisLockService` for distributed jobs, `RealtimePublisher` for STOMP/Redis fan-out, `OffsetPageRequest`/`PageResponse` for pagination, `WalletService` for all balance changes.
 - Never expose secrets or log API keys/tokens.
 - Add focused JUnit 5 tests for new domain logic; run `mvn -q test` before finishing.

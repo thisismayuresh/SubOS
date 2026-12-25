@@ -35,11 +35,51 @@
 --   liam.garcia@x.dummyjson.com          (Liam Garcia)
 --   mia.rodriguez@x.dummyjson.com        (Mia Rodriguez)
 --
--- Re-runnable: deletes only this demo project (cascades to its rows) before inserting.
+-- Re-runnable: refreshes app_settings and replaces only this demo project's rows.
 -- ============================================================================
 
 BEGIN;
 
+INSERT INTO app_settings (setting_key, setting_value, description, created_at, updated_at) VALUES
+    ('bootstrap.default_project_name', 'default', 'Default project name created on first startup', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('bootstrap.default_project_currency', 'USD', 'Default project currency created on first startup', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('bootstrap.default_api_key', 'subos-local-api-key', 'Default API key created on first startup', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('referral.referee_reward_units', '100', 'Wallet units credited to a referred customer', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('referral.referrer_reward_units', '100', 'Wallet units credited to the referring customer', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('referral.max_referrals_per_customer', '1000', 'Maximum successful referrals per customer', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('betting.min_stake_units', '1', 'Minimum stake per bet', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('betting.max_stake_units', '100000', 'Maximum stake per bet', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('betting.max_payout_units', '1000000', 'Maximum potential payout per bet', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('betting.max_active_bets_per_customer', '50', 'Maximum open bets per customer', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('betting.min_odds', '1.01', 'Minimum allowed decimal odds', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z'),
+    ('betting.max_odds', '1000', 'Maximum allowed decimal odds', '2026-11-15T09:00:00Z', '2026-11-15T09:00:00Z')
+ON CONFLICT (setting_key) DO UPDATE
+SET setting_value = EXCLUDED.setting_value,
+    description = EXCLUDED.description,
+    updated_at = now();
+
+DELETE FROM coupon_redemptions WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM invoices WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM transactions WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM usage_events WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM memberships WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM charges WHERE plan_id IN (SELECT id FROM plans WHERE project_id = '00000000-0000-4000-8000-000000000001');
+DELETE FROM plans WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM billable_metrics WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM referrals WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM wallet_ledger_entries WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM wallet_accounts WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM bets WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM bet_selections WHERE market_id IN (SELECT id FROM bet_markets WHERE event_id IN (SELECT id FROM bet_events WHERE project_id = '00000000-0000-4000-8000-000000000001'));
+DELETE FROM bet_markets WHERE event_id IN (SELECT id FROM bet_events WHERE project_id = '00000000-0000-4000-8000-000000000001');
+DELETE FROM bet_events WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM webhook_deliveries WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM webhook_endpoints WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM coupons WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM tax_rates WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM users WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM auth_tokens WHERE project_id = '00000000-0000-4000-8000-000000000001';
+DELETE FROM customers WHERE project_id = '00000000-0000-4000-8000-000000000001';
 DELETE FROM projects WHERE id = '00000000-0000-4000-8000-000000000001' OR name = 'subos-demo';
 
 INSERT INTO projects (id, name, legal_entity_country, currency, created_at, updated_at) VALUES
@@ -249,7 +289,7 @@ INSERT INTO wallet_ledger_entries (id, project_id, customer_id, wallet_account_i
     ('00000000-0000-4000-8930-000000000035', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8700-000000000004', '00000000-0000-4000-8800-000000000004', 'BET_STAKE_HOLD', 5.00, -5.00, 5.00, 1089.59, 5.00, 'bet:00000000-0000-4000-8530-000000000009:hold', 'BET', '00000000-0000-4000-8530-000000000009', 'Stake hold for bet 00000000-0000-4000-8530-000000000009', '{"eventId":"00000000-0000-4000-8510-000000000002","marketId":"00000000-0000-4000-8515-000000000003","selectionId":"00000000-0000-4000-8520-000000000007"}'::jsonb, '2026-12-25T09:06:00Z', '2026-12-25T09:06:00Z');
 
 INSERT INTO webhook_endpoints (id, project_id, url, description, secret, active, event_types, created_at, updated_at) VALUES
-    ('00000000-0000-4000-8960-000000000001', '00000000-0000-4000-8000-000000000001', 'https://webhook.example.com/subos-subos-demo', 'Demo webhook endpoint', 'whsec_demo_seed_do_not_use_in_production', true, '["MEMBERSHIP_PURCHASED","MEMBERSHIP_CANCELED","MEMBERSHIP_EXPIRED","REFERRAL_REWARDED","USAGE_THRESHOLD_REACHED","BET_PLACED","BET_SETTLED","BET_VOIDED"]'::jsonb, '2026-11-15T09:30:00Z', '2026-11-15T09:30:00Z');
+    ('00000000-0000-4000-8960-000000000001', '00000000-0000-4000-8000-000000000001', 'https://webhook.example.com/subos-demo', 'Demo webhook endpoint', 'whsec_demo_seed_do_not_use_in_production', true, '["MEMBERSHIP_PURCHASED","MEMBERSHIP_CANCELED","MEMBERSHIP_EXPIRED","REFERRAL_REWARDED","USAGE_THRESHOLD_REACHED","BET_PLACED","BET_SETTLED","BET_VOIDED"]'::jsonb, '2026-11-15T09:30:00Z', '2026-11-15T09:30:00Z');
 
 INSERT INTO webhook_deliveries (id, project_id, endpoint_id, event_type, payload, status, attempts, next_attempt_at, delivered_at, response_status, last_error, created_at, updated_at) VALUES
     ('00000000-0000-4000-8960-000000000002', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8960-000000000001', 'MEMBERSHIP_PURCHASED', '{"membershipId":"00000000-0000-4000-8900-000000000001","customerId":"00000000-0000-4000-8700-000000000001","planId":"00000000-0000-4000-8300-000000000002","planCode":"monthly-club","membershipDate":"2026-12-20","expiryDate":"2027-01-27","invoiceId":"00000000-0000-4000-8920-000000000001"}'::jsonb, 'SUCCESS', 1, '2026-12-20T10:00:00Z', '2026-12-20T10:00:01Z', 200, NULL, '2026-12-20T10:00:00Z', '2026-12-20T10:00:01Z'),

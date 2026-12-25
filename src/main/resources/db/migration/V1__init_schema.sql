@@ -37,6 +37,14 @@ CREATE TABLE users (
 
 CREATE INDEX idx_users_project ON users (project_id);
 
+CREATE TABLE app_settings (
+    setting_key varchar(100) PRIMARY KEY,
+    setting_value varchar(500) NOT NULL,
+    description varchar(255),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- Billable metrics and charging
 CREATE TABLE billable_metrics (
     id uuid PRIMARY KEY,

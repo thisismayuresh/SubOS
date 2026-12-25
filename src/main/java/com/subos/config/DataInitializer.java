@@ -8,13 +8,13 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import com.subos.entity.AuthToken;
 import com.subos.auth.repository.AuthTokenRepository;
-import com.subos.config.AppProperties.Bootstrap;
 import com.subos.entity.Project;
 import com.subos.project.repository.ProjectRepository;
+import com.subos.settings.service.AppSettingsService;
+import com.subos.settings.service.AppSettingsService.BootstrapSettings;
 
 @Component
 public class DataInitializer implements ApplicationRunner {
@@ -23,31 +23,25 @@ public class DataInitializer implements ApplicationRunner {
 
     private final ProjectRepository projectRepository;
     private final AuthTokenRepository authTokenRepository;
-    private final AppProperties appProperties;
+    private final AppSettingsService appSettingsService;
 
     public DataInitializer(
             ProjectRepository projectRepository,
             AuthTokenRepository authTokenRepository,
-            AppProperties appProperties
+            AppSettingsService appSettingsService
     ) {
         this.projectRepository = projectRepository;
         this.authTokenRepository = authTokenRepository;
-        this.appProperties = appProperties;
+        this.appSettingsService = appSettingsService;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        Bootstrap bootstrap = appProperties.bootstrap();
-        String projectName = bootstrap != null && StringUtils.hasText(bootstrap.defaultProjectName())
-                ? bootstrap.defaultProjectName().trim()
-                : "default";
-        String currency = bootstrap != null && StringUtils.hasText(bootstrap.defaultProjectCurrency())
-                ? normalizeCurrency(bootstrap.defaultProjectCurrency())
-                : "USD";
-        String apiKey = bootstrap != null && StringUtils.hasText(bootstrap.defaultApiKey())
-                ? bootstrap.defaultApiKey().trim()
-                : "subos-local-api-key";
+        BootstrapSettings bootstrap = appSettingsService.bootstrap();
+        String projectName = bootstrap.defaultProjectName();
+        String currency = normalizeCurrency(bootstrap.defaultProjectCurrency());
+        String apiKey = bootstrap.defaultApiKey();
 
         Project project = projectRepository.findByName(projectName).orElseGet(() -> {
             Project created = new Project();

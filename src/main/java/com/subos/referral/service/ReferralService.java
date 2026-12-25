@@ -16,7 +16,6 @@ import com.subos.common.api.PageResponse;
 import com.subos.common.exception.InvalidReferralException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.util.MoneyUtils;
-import com.subos.config.AppProperties;
 import com.subos.entity.Customer;
 import com.subos.customer.repository.CustomerRepository;
 import com.subos.customer.service.ReferralCodeGenerator;
@@ -29,6 +28,8 @@ import com.subos.webhook.service.WebhookService;
 import com.subos.entity.Referral;
 import com.subos.referral.enums.ReferralStatus;
 import com.subos.referral.repository.ReferralRepository;
+import com.subos.settings.service.AppSettingsService;
+import com.subos.settings.service.AppSettingsService.ReferralSettings;
 
 @Service
 public class ReferralService {
@@ -38,7 +39,7 @@ public class ReferralService {
     private final ReferralCodeGenerator codeGenerator;
     private final WalletService walletService;
     private final WebhookService webhookService;
-    private final AppProperties appProperties;
+    private final AppSettingsService appSettingsService;
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
@@ -48,7 +49,7 @@ public class ReferralService {
             ReferralCodeGenerator codeGenerator,
             WalletService walletService,
             WebhookService webhookService,
-            AppProperties appProperties,
+            AppSettingsService appSettingsService,
             ObjectMapper objectMapper,
             Clock clock
     ) {
@@ -57,7 +58,7 @@ public class ReferralService {
         this.codeGenerator = codeGenerator;
         this.walletService = walletService;
         this.webhookService = webhookService;
-        this.appProperties = appProperties;
+        this.appSettingsService = appSettingsService;
         this.objectMapper = objectMapper;
         this.clock = clock;
     }
@@ -82,14 +83,15 @@ public class ReferralService {
             throw new InvalidReferralException("A customer cannot be referred by the same email identity.");
         }
 
+        ReferralSettings referralSettings = appSettingsService.referral();
         long existingReferrals = referralRepository.countByProjectIdAndReferrerCustomerId(projectId, referrer.getId());
-        int maxReferrals = appProperties.referral().maxReferralsPerCustomer();
+        int maxReferrals = referralSettings.maxReferralsPerCustomer();
         if (maxReferrals <= 0 || existingReferrals >= maxReferrals) {
             throw new InvalidReferralException("This referral code has reached its maximum number of referrals.");
         }
 
-        BigDecimal refereeReward = requireReward(appProperties.referral().refereeRewardUnits(), "referee reward");
-        BigDecimal referrerReward = requireReward(appProperties.referral().referrerRewardUnits(), "referrer reward");
+        BigDecimal refereeReward = requireReward(referralSettings.refereeRewardUnits(), "referee reward");
+        BigDecimal referrerReward = requireReward(referralSettings.referrerRewardUnits(), "referrer reward");
 
         referee.setReferredByCustomerId(referrer.getId());
         customerRepository.save(referee);

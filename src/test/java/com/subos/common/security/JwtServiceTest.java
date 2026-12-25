@@ -90,8 +90,6 @@ class JwtServiceTest {
                 new AppProperties.Security("X-API-Key", "X-Project-Id", secret, expiration),
                 null,
                 null,
-                null,
-                null,
                 null
         );
     }

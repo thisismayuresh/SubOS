@@ -30,7 +30,7 @@ docker compose up -d
 mvn spring-boot:run
 ```
 
-The service starts on `http://localhost:8080`. On first startup `DataInitializer` creates the `default` project and API key `subos-local-api-key` (override with `SUBOS_BOOTSTRAP_DEFAULT_*` environment variables).
+The service starts on `http://localhost:8080`. On first startup `DataInitializer` creates the `default` project and API key `subos-local-api-key` using the `app_settings` database table (seeded by `demo_seed.sql`, with safe defaults if the table is empty).
 
 Build, test, and package:
 
@@ -103,11 +103,14 @@ Key environment variables (see `.env.example`):
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | `localhost`, `5432`, `subos`, `subos`, `subos` | PostgreSQL connection |
 | `SUBOS_JWT_SECRET`, `SUBOS_JWT_EXPIRATION` | local dev secret, `PT24H` | HMAC-SHA256 JWT signing secret (minimum 32 bytes) and access-token lifetime |
 | `REDIS_HOST`, `REDIS_PORT` | `localhost`, `6379` | Redis connection |
-| `SUBOS_BOOTSTRAP_DEFAULT_PROJECT_NAME`, `SUBOS_BOOTSTRAP_DEFAULT_PROJECT_CURRENCY`, `SUBOS_BOOTSTRAP_DEFAULT_API_KEY` | `default`, `USD`, `subos-local-api-key` | First-run project and API token |
-| `SUBOS_REFERRAL_*` | referee 100, referrer 100, max 1000 | Referral reward units and per-referrer limit |
-| `SUBOS_BETTING_*` | min stake 1, max stake 100000, max payout 1000000, 50 active bets, odds 1.01–1000 | Betting limits and validation thresholds |
 
-Typed configuration is bound in `config/AppProperties.java`; defaults are in `src/main/resources/application.yml`. Redis connect/command timeouts are both 2 seconds.
+Typed infrastructure configuration is bound in `config/AppProperties.java`; defaults are in `src/main/resources/application.yml`. Business/runtime settings are stored in the `app_settings` database table and loaded by `settings/service/AppSettingsService.java`:
+
+- `bootstrap.*` — first-run project name, currency, and API key
+- `referral.*` — referee/referrer reward units and maximum referrals per customer
+- `betting.*` — stake limits, payout cap, active-bet limit, and odds bounds
+
+The table is seeded and refreshed by `src/main/resources/db/seed/demo_seed.sql`; if a row is missing, `AppSettingsService` falls back to the defaults documented in that seed. Redis connect/command timeouts are both 2 seconds.
 
 ## Application architecture
 
@@ -116,8 +119,9 @@ Typed configuration is bound in `config/AppProperties.java`; defaults are in `sr
 The code follows package-by-feature with layer subpackages inside each domain, plus one shared `entity/` package for all JPA entities. DTOs, controllers, repositories, services, enums, and scheduled jobs are never mixed in the same folder:
 
 ```text
-com.subos.SubOS
+com.subos
 ├── config/                      # Application properties, security/realtime/Redis/webhook configuration, bootstrap initializer
+├── settings/                    # Database-backed app settings repository/service
 ├── entity/                      # Shared JPA entities (all @Entity classes across domains)
 ├── common/
 │   ├── api/                     # Pagination and API response/error models
@@ -275,7 +279,7 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 - Coupons use soft delete with a partial unique index `uk_coupons_project_code_active` on `(project_id, code) WHERE deleted_at IS NULL`.
 - Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (customers from DummyJSON, fixtures from TheSportsDB). Run it after Flyway has created the schema:
   `psql -h localhost -U subos -d subos -v ON_ERROR_STOP=1 -f src/main/resources/db/seed/demo_seed.sql`.
-  It creates the `subos-demo` project with API key `subos-demo-seed-api-key` and can be re-run safely (it only replaces that demo project).
+  It creates the `subos-demo` project with API key `subos-demo-seed-api-key`, upserts the `app_settings` runtime configuration rows, and can be re-run safely (it only replaces that demo project and refreshes app settings).
 - Seeded login accounts: one `users` row per demo customer, all with BCrypt-hashed password `Test@123` (for example `emily.johnson@x.dummyjson.com`, `michael.williams@x.dummyjson.com`, `sophia.brown@x.dummyjson.com`, and the remaining seeded customer emails). The full list is in the header of `demo_seed.sql`.
 
 ## Testing and operations

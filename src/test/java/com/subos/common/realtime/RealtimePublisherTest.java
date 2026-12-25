@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-import java.math.BigDecimal;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -31,18 +30,7 @@ class RealtimePublisherTest {
         SimpMessagingTemplate messagingTemplate = mock(SimpMessagingTemplate.class);
         AppProperties properties = new AppProperties(
                 null,
-                null,
-                null,
-                new AppProperties.Betting(
-                        BigDecimal.ONE,
-                        BigDecimal.TEN,
-                        BigDecimal.valueOf(100),
-                        5,
-                        new BigDecimal("1.01"),
-                        new BigDecimal("1000"),
-                        200,
-                        "test-betting-channel"
-                ),
+                new AppProperties.Betting(200, "test-betting-channel"),
                 null,
                 null
         );
