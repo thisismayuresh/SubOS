@@ -43,8 +43,7 @@ public class TransactionService {
             int offset,
             int limit
     ) {
-        Customer customer = customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         Page<Transaction> page = transactionRepository.findAllByProjectIdAndCustomerIdOrderByCreatedAtDesc(
                 projectId,
                 customer.getId(),

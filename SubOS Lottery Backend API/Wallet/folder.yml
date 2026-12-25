@@ -1,0 +1,11 @@
+info:
+  name: Wallet
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: Internal unit wallet replacing Stripe/Razorpay. Credit/debit require an `Idempotency-Key` header.
+  type: text/markdown

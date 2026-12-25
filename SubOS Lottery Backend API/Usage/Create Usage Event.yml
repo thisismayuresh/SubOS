@@ -1,0 +1,43 @@
+info:
+  name: Create Usage Event
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/events"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "externalId": "{{externalId}}",
+        "billableMetricCode": "{{metricCode}}",
+        "timestamp": "2026-01-01T12:00:00Z",
+        "units": 1,
+        "metadata": {
+          "source": "sample-request"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Consumes `units` for a billable metric from the customer's active membership. FIXED validates quota + grace; VOLUME_BASED recalculates charge.

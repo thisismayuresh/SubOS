@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -94,8 +93,8 @@ class UsageServiceTest {
         customer = mock(Customer.class);
         when(customer.getId()).thenReturn(customerId);
         when(customer.getExternalId()).thenReturn(CUSTOMER_EXTERNAL_ID);
-        when(customerRepository.findByProjectIdAndExternalId(projectId, CUSTOMER_EXTERNAL_ID))
-                .thenReturn(Optional.of(customer));
+        when(customerRepository.getByProjectIdAndExternalId(projectId, CUSTOMER_EXTERNAL_ID))
+                .thenReturn(customer);
 
         metaNode = JsonNodeFactory.instance.objectNode();
         usageNode = JsonNodeFactory.instance.objectNode();

@@ -99,8 +99,7 @@ public class InvoiceService {
             int offset,
             int limit
     ) {
-        Customer customer = customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         var page = invoiceRepository.findAllByProjectIdAndCustomerIdOrderByIssuedDateDescCreatedAtDesc(
                 projectId,
                 customer.getId(),

@@ -1,0 +1,46 @@
+info:
+  name: Place Bet
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/betting/bets"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: "{{$guid}}"
+  body:
+    type: json
+    data: |-
+      {
+        "externalId": "{{externalId}}",
+        "eventId": "{{eventId}}",
+        "selectionId": "{{selectionId}}",
+        "stakeUnits": 10
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+        const response = res.getBody();
+        if (response.bet && response.bet.id) {
+            bru.setCollectionVar("betId", response.bet.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Places a bet by holding stake units from the customer wallet. Optional or generated Idempotency-Key; captures `betId`.

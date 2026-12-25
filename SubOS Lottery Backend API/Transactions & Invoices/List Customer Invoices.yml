@@ -1,0 +1,36 @@
+info:
+  name: List Customer Invoices
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/invoices/customers/{{externalId}}?offset=0&limit=20"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+  params:
+    - name: offset
+      value: "0"
+      type: query
+    - name: limit
+      value: "20"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Paginated invoices for a customer.

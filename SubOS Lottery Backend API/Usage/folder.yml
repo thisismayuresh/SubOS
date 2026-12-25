@@ -1,0 +1,11 @@
+info:
+  name: Usage
+  type: folder
+  seq: 11
+
+request:
+  auth: inherit
+
+docs:
+  content: "Usage credits: consume, add/restore credits, reset, and quota checks against active membership."
+  type: text/markdown

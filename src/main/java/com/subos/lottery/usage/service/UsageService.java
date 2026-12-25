@@ -119,7 +119,7 @@ public class UsageService {
             BigDecimal requestedUnits
     ) {
         validateUsageIdentity(externalId, billableMetricCode);
-        Customer customer = requireCustomer(projectId, externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         ActiveMetricContext context = membershipService.requireActiveMetricContext(
                 projectId,
                 customer.getId(),
@@ -170,7 +170,7 @@ public class UsageService {
     ) {
         validateEvent(timestamp, externalId, metricCode, units);
         BigDecimal eventUnits = MoneyUtils.scale(units);
-        Customer customer = requireCustomer(projectId, externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         Membership membership = lockActiveMembership(projectId, customer.getId(), externalId);
         ActiveMetricContext context = membershipService.requireActiveMetricContext(
                 projectId,
@@ -567,11 +567,6 @@ public class UsageService {
 
     private ValidationException unsupportedChargeModel(ChargeModel chargeModel) {
         return new ValidationException("Unsupported charge model: " + chargeModel);
-    }
-
-    private Customer requireCustomer(UUID projectId, String externalId) {
-        return customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
     }
 
     private record UsageChange(

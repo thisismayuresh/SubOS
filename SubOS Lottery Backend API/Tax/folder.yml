@@ -1,0 +1,11 @@
+info:
+  name: Tax
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit
+
+docs:
+  content: Tax rate configuration per currency.
+  type: text/markdown

@@ -63,10 +63,7 @@ public class PricingService {
             String planIdOrCode,
             String couponCode
     ) {
-        Customer customer = customerRepository.findByProjectIdAndExternalId(projectId, externalCustomerId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Customer not found: " + externalCustomerId
-                ));
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalCustomerId);
         Plan plan = resolvePlan(projectId, planIdOrCode);
         return buildQuote(projectId, customer.getId(), plan, couponCode, false);
     }

@@ -15,7 +15,6 @@ import com.subos.lottery.common.api.PageResponse;
 import com.subos.lottery.common.security.ApiPrincipal;
 import com.subos.lottery.entity.Customer;
 import com.subos.lottery.customer.repository.CustomerRepository;
-import com.subos.lottery.common.exception.ResourceNotFoundException;
 import com.subos.lottery.wallet.dto.WalletDtos.CreditWalletRequest;
 import com.subos.lottery.wallet.dto.WalletDtos.DebitWalletRequest;
 import com.subos.lottery.wallet.dto.WalletDtos.WalletBalanceResponse;
@@ -43,7 +42,7 @@ public class WalletController {
             @AuthenticationPrincipal ApiPrincipal principal,
             @PathVariable String externalId
     ) {
-        Customer customer = requireCustomer(principal.projectId(), externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.getBalance(principal.projectId(), customer.getId());
     }
 
@@ -54,7 +53,7 @@ public class WalletController {
             @RequestHeader("Idempotency-Key") String idempotencyKey,
             @Valid @RequestBody CreditWalletRequest request
     ) {
-        Customer customer = requireCustomer(principal.projectId(), externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.credit(
                 principal.projectId(),
                 customer.getId(),
@@ -75,7 +74,7 @@ public class WalletController {
             @RequestHeader("Idempotency-Key") String idempotencyKey,
             @Valid @RequestBody DebitWalletRequest request
     ) {
-        Customer customer = requireCustomer(principal.projectId(), externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.debit(
                 principal.projectId(),
                 customer.getId(),
@@ -96,12 +95,8 @@ public class WalletController {
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        Customer customer = requireCustomer(principal.projectId(), externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(principal.projectId(), externalId);
         return walletService.getLedger(principal.projectId(), customer.getId(), offset, limit);
     }
-
-    private Customer requireCustomer(java.util.UUID projectId, String externalId) {
-        return customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
     }
 }

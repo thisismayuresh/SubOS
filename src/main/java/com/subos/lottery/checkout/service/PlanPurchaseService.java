@@ -83,13 +83,10 @@ public class PlanPurchaseService {
             String rawIdempotencyKey
     ) {
         String idempotencyKey = normalizeIdempotencyKey(rawIdempotencyKey);
-        Customer customer = customerRepository.findByProjectIdAndExternalIdForUpdate(
-                        projectId,
-                        externalCustomerId
-                )
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Customer not found: " + externalCustomerId
-                ));
+        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(
+                projectId,
+                externalCustomerId
+        );
 
         Optional<Transaction> replayTransaction = transactionRepository
                 .findByProjectIdAndIdempotencyKey(projectId, idempotencyKey);

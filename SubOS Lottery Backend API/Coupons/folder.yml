@@ -1,0 +1,11 @@
+info:
+  name: Coupons
+  type: folder
+  seq: 9
+
+request:
+  auth: inherit
+
+docs:
+  content: Coupon management, activation status, and coupon validation against a plan.
+  type: text/markdown

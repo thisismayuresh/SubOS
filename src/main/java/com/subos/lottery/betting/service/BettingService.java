@@ -264,8 +264,7 @@ public class BettingService {
         BigDecimal stake = normalizeStake(request.stakeUnits());
         String externalId = requireText(request.externalId(), "externalId");
 
-        Customer customer = customerRepository.findByProjectIdAndExternalIdForUpdate(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
 
         Optional<Bet> existingBet = betRepository.findByProjectIdAndIdempotencyKey(projectId, idempotencyKey);
         if (existingBet.isPresent()) {
@@ -393,8 +392,7 @@ public class BettingService {
             int offset,
             int limit
     ) {
-        Customer customer = customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         Page<Bet> page = betRepository.findAllByProjectIdAndCustomerId(
                 projectId,
                 customer.getId(),

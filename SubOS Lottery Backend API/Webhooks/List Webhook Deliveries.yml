@@ -1,0 +1,41 @@
+info:
+  name: List Webhook Deliveries
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/webhooks/deliveries?offset=0&limit=20"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+  params:
+    - name: offset
+      value: "0"
+      type: query
+    - name: limit
+      value: "20"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+        const page = res.getBody();
+        const deliveries = page.items || page;
+        if (Array.isArray(deliveries) && deliveries.length > 0) {
+            bru.setCollectionVar("webhookDeliveryId", deliveries[0].id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Paginated webhook delivery history. Captures the first delivery ID if present.

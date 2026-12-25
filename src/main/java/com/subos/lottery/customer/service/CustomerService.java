@@ -154,7 +154,7 @@ public class CustomerService {
 
     @Transactional(readOnly = true)
     public CustomerResponse get(UUID projectId, String externalId) {
-        return toResponse(requireCustomer(projectId, externalId));
+        return toResponse(customerRepository.getByProjectIdAndExternalId(projectId, externalId));
     }
 
     @Transactional
@@ -162,8 +162,7 @@ public class CustomerService {
         if (request.name() == null && request.email() == null && request.address() == null) {
             throw new ValidationException("At least one of name, email or address must be provided.");
         }
-        Customer customer = customerRepository.findByProjectIdAndExternalIdForUpdate(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
 
         if (request.email() != null) {
             String email = normalizeEmail(request.email());
@@ -184,8 +183,7 @@ public class CustomerService {
 
     @Transactional
     public void delete(UUID projectId, String externalId) {
-        Customer customer = customerRepository.findByProjectIdAndExternalIdForUpdate(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer customer = customerRepository.getByProjectIdAndExternalIdForUpdate(projectId, externalId);
         if (membershipRepository.existsByProjectIdAndCustomerIdAndActiveTrue(projectId, customer.getId())) {
             throw new ConflictException("Cannot delete a customer with an active membership.");
         }
@@ -194,11 +192,6 @@ public class CustomerService {
             throw new ConflictException("Cannot delete a customer with a non-zero wallet balance.");
         }
         customerRepository.delete(customer);
-    }
-
-    public Customer requireCustomer(UUID projectId, String externalId) {
-        return customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
     }
 
     private CustomerResponse toResponse(Customer customer) {

@@ -65,8 +65,7 @@ public class ReferralService {
     @Transactional
     public ReferralResponse applyReferral(UUID projectId, UUID refereeCustomerId, String rawReferralCode) {
         String referralCode = codeGenerator.normalize(rawReferralCode);
-        Customer referee = customerRepository.findByIdAndProjectIdForUpdate(refereeCustomerId, projectId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + refereeCustomerId));
+        Customer referee = customerRepository.getByIdAndProjectIdForUpdate(refereeCustomerId, projectId);
 
         if (referee.getReferredByCustomerId() != null
                 || referralRepository.existsByProjectIdAndRefereeCustomerId(projectId, referee.getId())) {
@@ -151,11 +150,10 @@ public class ReferralService {
 
     @Transactional
     public ReferralResponse applyReferralByExternalId(UUID projectId, ApplyReferralRequest request) {
-        Customer referee = customerRepository
-                .findByProjectIdAndExternalId(projectId, request.externalId().trim())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Customer not found: " + request.externalId()
-                ));
+        Customer referee = customerRepository.getByProjectIdAndExternalId(
+                projectId,
+                request.externalId().trim()
+        );
         return applyReferral(projectId, referee.getId(), request.referralCode());
     }
 
@@ -166,8 +164,7 @@ public class ReferralService {
             int offset,
             int limit
     ) {
-        Customer referrer = customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
+        Customer referrer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         var page = referralRepository.findAllByProjectIdAndReferrerCustomerIdOrderByCreatedAtDesc(
                 projectId,
                 referrer.getId(),

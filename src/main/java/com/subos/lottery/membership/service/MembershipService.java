@@ -121,7 +121,7 @@ public class MembershipService {
 
     @Transactional(readOnly = true)
     public MembershipResponse getActiveSubscription(UUID projectId, String externalId) {
-        Customer customer = requireCustomer(projectId, externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         Membership membership = membershipRepository
                 .findFirstByProjectIdAndCustomerIdAndActiveTrueOrderBySortOrderDesc(projectId, customer.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -133,7 +133,7 @@ public class MembershipService {
 
     @Transactional(readOnly = true)
     public CustomerMetricsResponse getCustomerMetrics(UUID projectId, String externalId) {
-        Customer customer = requireCustomer(projectId, externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         Membership membership = membershipRepository
                 .findFirstByProjectIdAndCustomerIdAndActiveTrueOrderBySortOrderDesc(projectId, customer.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -199,17 +199,14 @@ public class MembershipService {
             throw new ResourceNotFoundException("Membership not found: " + membershipId);
         }
         Plan plan = requirePlan(projectId, membership.getPlanId());
-        Customer customer = customerRepository.findByIdAndProjectId(membership.getCustomerId(), projectId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Customer not found: " + membership.getCustomerId()
-                ));
+        Customer customer = customerRepository.getByIdAndProjectId(membership.getCustomerId(), projectId);
         return toResponse(membership, plan, customer);
     }
 
     @Transactional
     public MembershipResponse cancelSubscription(UUID projectId, String externalId, String rawCancellationMode) {
         CancellationMode cancellationMode = parseCancellationMode(rawCancellationMode);
-        Customer customer = requireCustomer(projectId, externalId);
+        Customer customer = customerRepository.getByProjectIdAndExternalId(projectId, externalId);
         List<Membership> activeMemberships = membershipRepository.findActiveForUpdate(projectId, customer.getId());
         Membership membership = activeMemberships.stream()
                 .findFirst()
@@ -370,11 +367,6 @@ public class MembershipService {
     private Plan requirePlan(UUID projectId, UUID planId) {
         return planRepository.findDetailedByIdAndProjectId(planId, projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + planId));
-    }
-
-    private Customer requireCustomer(UUID projectId, String externalId) {
-        return customerRepository.findByProjectIdAndExternalId(projectId, externalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + externalId));
     }
 
     private CancellationMode parseCancellationMode(String rawMode) {
