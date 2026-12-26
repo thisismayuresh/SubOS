@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SubOS is subscription infrastructure for modern SaaS and AI products: plans, usage metering, AI token billing, wallets, invoices, receipts and payment links with your own gateway keys.">
+  <meta name="theme-color" content="#F2EEE4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SubOS — Subscription infrastructure that keeps up">
+  <meta property="og:description" content="Plans, usage metering, AI token billing, wallets, invoices and payment links with your own gateway keys. Open-source core, managed cloud coming soon.">
+  <meta name="twitter:card" content="summary">
+  <title>SubOS — Subscription infrastructure that keeps up</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23171814'/%3E%3Cpath d='M9 10h10a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h8' fill='none' stroke='%23F2EEE4' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='23' r='2.2' fill='%23D6532B'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/manrope-400-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body class="bg-paper font-sans text-ink antialiased">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="absolute h-0 w-0 overflow-hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9H6a2 2 0 0 1-2-2V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h11"/><path d="M16 13h.01"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5M12 17h7"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M13 10l2 2"/></symbol>
+  </svg>
+
+  <div class="border-b border-ink bg-ink text-paper">
+    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-5 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.11em]">
+      <span class="h-1.5 w-1.5 rounded-full bg-rust"></span>
+      <span>AI token metering is built into the core</span>
+      <a class="text-butter underline decoration-butter/50 underline-offset-4 transition-colors hover:text-white" href="#ai-billing">See how it works</a>
+    </div>
+  </div>
+
+  <header id="site-header" class="sticky top-0 z-50 border-b border-ink/15 bg-paper/90 backdrop-blur-md transition-shadow duration-300">
+    <div class="mx-auto flex h-[70px] max-w-[1200px] items-center justify-between px-5 md:px-8">
+      <a class="flex items-center gap-2.5" href="#top" aria-label="SubOS home">
+        <svg class="h-8 w-8" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="5" fill="#171814"/>
+          <path d="M9 10h10a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h8" fill="none" stroke="#F2EEE4" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="23" cy="23" r="2.2" fill="#D6532B"/>
+        </svg>
+        <span class="text-[21px] font-extrabold tracking-[-0.045em]">Sub<span class="text-rust">OS</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-[13px] font-semibold md:flex" aria-label="Primary navigation">
+        <a class="nav-link" href="#product">Platform</a>
+        <a class="nav-link" href="#why">Why SubOS</a>
+        <a class="nav-link" href="#ai-billing">AI billing</a>
+        <a class="nav-link" href="#docs">Docs</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+      </nav>
+
+      <div class="hidden items-center gap-3 md:flex">
+        <a class="arrow-link inline-flex items-center gap-2 rounded-[4px] border border-ink bg-ink px-4 py-2.5 text-[12px] font-bold text-paper transition-colors hover:bg-moss" href="#waitlist">
+          Get early access
+          <svg class="arrow h-3.5 w-3.5" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+        </a>
+      </div>
+
+      <button id="menu-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-[4px] border border-ink/20 md:hidden" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg id="menu-icon-open" class="h-5 w-5" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg id="menu-icon-close" class="hidden h-5 w-5" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden border-t border-ink/15 bg-paper md:hidden">
+      <nav class="mx-auto flex max-w-[1200px] flex-col px-5 py-4" aria-label="Mobile navigation">
+        <a class="border-b border-ink/10 py-3 text-sm font-bold" href="#product">Platform</a>
+        <a class="border-b border-ink/10 py-3 text-sm font-bold" href="#why">Why SubOS</a>
+        <a class="border-b border-ink/10 py-3 text-sm font-bold" href="#ai-billing">AI billing</a>
+        <a class="border-b border-ink/10 py-3 text-sm font-bold" href="#docs">Docs</a>
+        <a class="border-b border-ink/10 py-3 text-sm font-bold" href="#pricing">Pricing</a>
+        <a class="mt-4 inline-flex items-center justify-center gap-2 rounded-[4px] bg-ink px-4 py-3 text-sm font-bold text-paper" href="#waitlist">
+          Get early access
+          <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="relative overflow-hidden border-b border-ink/15">
+      <div class="paper-grid absolute inset-0" aria-hidden="true"></div>
+      <div class="relative mx-auto grid grid-cols-1 max-w-[1200px] gap-16 px-5 pb-24 pt-14 md:px-8 md:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:pb-28 lg:pt-24">
+        <div data-reveal>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] uppercase tracking-[0.13em] text-muted">
+            <span>Subscription infrastructure</span>
+            <span class="h-px w-6 bg-ink/25"></span>
+            <span class="text-rust">Open-source core</span>
+          </div>
+
+          <h1 class="mt-6 font-serif text-[clamp(3.75rem,7.4vw,6.7rem)] font-normal leading-[0.89] tracking-[-0.045em]">
+            Billing that<br>keeps up with<br><span class="italic text-rust">what you ship.</span>
+          </h1>
+
+          <p class="mt-7 max-w-[570px] text-[17px] leading-[1.75] text-muted md:text-[18px]">
+            SubOS is one operating system for subscriptions, usage, wallets, invoices and AI token billing. Bring your own payment keys, self-host the open-source core, or let us run it for you.
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a class="inline-flex items-center justify-center gap-2 rounded-[4px] border border-ink bg-ink px-5 py-3.5 text-[13px] font-bold text-paper transition-colors hover:bg-moss" href="#waitlist">
+              Get early access
+              <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </a>
+            <a class="inline-flex items-center justify-center gap-2 rounded-[4px] border border-ink/25 bg-card/60 px-5 py-3.5 text-[13px] font-bold transition-colors hover:border-ink hover:bg-card" href="#docs">
+              Explore the docs
+              <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+            <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Self-hostable core</span>
+            <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Bring your own keys</span>
+            <span class="inline-flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-moss" aria-hidden="true"><use href="#i-check"/></svg>React SDK incoming</span>
+          </div>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-[570px]" data-reveal style="--delay:120ms">
+          <div class="absolute -right-5 -top-7 z-20 hidden rotate-2 items-center gap-2 rounded-[4px] border border-ink bg-butter px-3 py-2 font-mono text-[9px] font-medium uppercase tracking-[0.1em] shadow-hard sm:flex">
+            <svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-chip"/></svg>
+            AI token billing included
+          </div>
+
+          <div class="relative z-10 overflow-hidden rounded-[8px] border border-ink bg-card shadow-moss">
+            <div class="flex items-center justify-between border-b border-ink bg-ink px-4 py-2.5 text-paper/70">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-2 w-2 rounded-full bg-rust"></span>
+                <span class="h-2 w-2 rounded-full bg-butter"></span>
+                <span class="h-2 w-2 rounded-full bg-sage"></span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.04em] text-paper/55">
+                <svg class="h-2.5 w-2.5" aria-hidden="true"><use href="#i-lock"/></svg>
+                app.subos.dev/overview
+              </div>
+              <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-paper/35">Live</span>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Project / Acme Labs</p>
+                  <h2 class="mt-1 text-lg font-extrabold tracking-[-0.03em]">Overview</h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-[4px] border border-ink/15 bg-paper/70 px-2.5 py-1.5 font-mono text-[9px] text-muted">
+                  Last 30 days
+                  <svg class="h-2.5 w-2.5" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                </span>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="rounded-[5px] border border-ink/12 bg-paper/70 p-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Net revenue</span>
+                    <span class="font-mono text-[9px] font-medium text-moss">+12.4%</span>
+                  </div>
+                  <p class="mt-1.5 text-[21px] font-extrabold tracking-[-0.045em] sm:text-[24px]">$48,290</p>
+                  <p class="mt-0.5 text-[10px] text-muted">vs. previous period</p>
+                </div>
+                <div class="rounded-[5px] border border-ink/12 bg-paper/70 p-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Active subs</span>
+                    <span class="font-mono text-[9px] font-medium text-moss">+38</span>
+                  </div>
+                  <p class="mt-1.5 text-[21px] font-extrabold tracking-[-0.045em] sm:text-[24px]">1,284</p>
+                  <p class="mt-0.5 text-[10px] text-muted">this month</p>
+                </div>
+              </div>
+
+              <div class="mt-3 rounded-[5px] border border-ink/12 bg-paper/60 p-3.5 sm:p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold">Revenue</span>
+                  <span class="font-mono text-[9px] text-muted">Jan — Jun 2026</span>
+                </div>
+                <svg class="mt-3 h-auto w-full" viewBox="0 0 480 150" role="img" aria-label="Revenue trending upward across six months">
+                  <defs>
+                    <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#D6532B" stop-opacity=".24"/>
+                      <stop offset="100%" stop-color="#D6532B" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="#171814" stroke-opacity=".09" stroke-dasharray="3 5">
+                    <line x1="0" y1="28" x2="480" y2="28"/>
+                    <line x1="0" y1="74" x2="480" y2="74"/>
+                    <line x1="0" y1="120" x2="480" y2="120"/>
+                  </g>
+                  <path d="M0 124 C35 118 55 104 92 108 C130 113 145 82 190 90 C232 97 254 61 294 69 C336 77 364 42 402 48 C430 52 456 25 480 22 L480 146 L0 146 Z" fill="url(#chart-fill)"/>
+                  <path class="chart-line" d="M0 124 C35 118 55 104 92 108 C130 113 145 82 190 90 C232 97 254 61 294 69 C336 77 364 42 402 48 C430 52 456 25 480 22" fill="none" stroke="#D6532B" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="402" y1="28" x2="402" y2="132" stroke="#171814" stroke-opacity=".16" stroke-dasharray="3 4"/>
+                  <circle cx="402" cy="48" r="5" fill="#FBF8F1" stroke="#D6532B" stroke-width="2.5"/>
+                  <circle cx="480" cy="22" r="4" fill="#D6532B"/>
+                </svg>
+                <div class="mt-1 flex justify-between font-mono text-[8px] uppercase tracking-[0.06em] text-muted/75">
+                  <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+                </div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+                <div class="rounded-[5px] border border-ink bg-ink p-3.5 text-paper">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[8px] uppercase tracking-[0.1em] text-paper/55">AI usage</span>
+                    <span class="rounded-[3px] bg-butter px-1.5 py-0.5 font-mono text-[8px] font-medium uppercase tracking-[0.06em] text-ink">Metered</span>
+                  </div>
+                  <div class="mt-2 flex items-baseline gap-1.5">
+                    <span class="text-[23px] font-extrabold tracking-[-0.045em]">8.4M</span>
+                    <span class="text-[10px] text-paper/50">tokens</span>
+                  </div>
+                  <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-paper/15">
+                    <div class="flex h-full w-[78%]">
+                      <div class="h-full w-[34%] bg-sage"></div>
+                      <div class="h-full flex-1 bg-rust"></div>
+                    </div>
+                  </div>
+                  <div class="mt-2 flex justify-between text-[9px] text-paper/45">
+                    <span>Free allowance</span>
+                    <span>Paid tiers</span>
+                  </div>
+                </div>
+
+                <div class="rounded-[5px] border border-ink/12 bg-paper/40 p-3.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Recent activity</span>
+                    <span class="text-[10px] tracking-[0.15em] text-muted" aria-hidden="true">···</span>
+                  </div>
+                  <ul class="mt-2.5 space-y-2 text-[10px]">
+                    <li class="flex items-center justify-between gap-2">
+                      <span class="flex min-w-0 items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-moss"></span><span class="truncate">Pro plan · Razorpay</span></span>
+                      <span class="shrink-0 font-mono">+$49.00</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-2">
+                      <span class="flex min-w-0 items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-rust"></span><span class="truncate">Output tokens · 42k</span></span>
+                      <span class="shrink-0 font-mono">$0.082</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-2">
+                      <span class="flex min-w-0 items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-butter"></span><span class="truncate">Invoice #1042 sent</span></span>
+                      <span class="shrink-0 font-mono text-muted">Paid</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="absolute -bottom-20 -left-3 z-20 hidden w-[205px] -rotate-2 rounded-[4px] border border-ink bg-paper p-3 shadow-hard sm:block">
+            <div class="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
+              <span>Charge returned</span>
+              <svg class="h-3.5 w-3.5 text-moss" aria-hidden="true"><use href="#i-check"/></svg>
+            </div>
+            <p class="mt-1 font-mono text-[21px] font-medium tracking-[-0.04em]">0.008400</p>
+            <p class="mt-0.5 text-[9px] text-muted">4,200 paid tokens · tier 2</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-b border-ink/15 bg-paper2/70" aria-label="Supported payment gateways">
+      <div class="mx-auto flex max-w-[1200px] flex-col gap-5 px-5 py-7 md:flex-row md:items-center md:justify-between md:px-8">
+        <div>
+          <p class="font-mono text-[9px] uppercase tracking-[0.13em] text-rust">Bring your own gateway keys</p>
+          <p class="mt-1 text-[14px] font-bold tracking-[-0.01em]">Your merchant accounts. Your settlement. Our billing logic.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="gateway-chip"><span class="h-1.5 w-1.5 rounded-full bg-rust"></span><span class="font-extrabold tracking-[-0.04em]">stripe</span></span>
+          <span class="gateway-chip"><span class="h-1.5 w-1.5 rounded-full bg-moss"></span><span class="font-bold tracking-[-0.02em]">Razorpay</span></span>
+          <span class="gateway-chip"><span class="h-1.5 w-1.5 rounded-full bg-butter"></span><span class="font-extrabold tracking-[-0.05em]">paytm</span></span>
+          <span class="rounded-[4px] border border-dashed border-ink/30 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">More adapters in progress</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="border-b border-ink/15 bg-card">
+      <div class="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div class="lg:col-span-5" data-reveal>
+            <p class="section-label">01 / Why SubOS</p>
+            <h2 class="mt-5 font-serif text-[clamp(3rem,4.8vw,4.7rem)] font-normal leading-[0.98] tracking-[-0.035em]">
+              Your billing stack is held together by <span class="italic text-rust">browser tabs.</span>
+            </h2>
+            <p class="mt-6 max-w-[460px] text-[16px] leading-[1.75] text-muted">
+              Subscriptions live in one tool, usage in logs, invoices in a folder, and AI costs in someone’s spreadsheet. The product moves fast; the money trail doesn’t.
+            </p>
+            <div class="mt-8 border-l-2 border-rust bg-paper/70 py-4 pl-4 pr-5">
+              <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-rust">The real cost</p>
+              <p class="mt-1.5 max-w-[360px] text-[14px] font-bold leading-relaxed">The invoice you lose isn’t the problem. It’s the hours — and the trust — you burn reconciling it.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <article class="border-t border-ink/15 py-7 first:border-t-0 first:pt-0" data-reveal>
+              <div class="grid gap-3 sm:grid-cols-[52px_1fr]">
+                <span class="font-mono text-[11px] text-rust">01</span>
+                <div>
+                  <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 sm:flex-nowrap">
+                    <h3 class="text-[21px] font-extrabold tracking-[-0.03em]">Plans in one tool. Usage in another.</h3>
+                    <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Tool sprawl</span>
+                  </div>
+                  <p class="mt-2 max-w-[570px] text-[15px] leading-relaxed text-muted">Plans sit in your payment tool, usage sits in logs, and invoices sit in a spreadsheet. Month-end becomes a reconciliation project instead of a report.</p>
+                  <p class="mt-3 flex items-start gap-2 text-[13px] font-bold text-moss"><svg class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="#i-check"/></svg>Plans, usage, wallets and invoices share one ledger.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="border-t border-ink/15 py-7" data-reveal>
+              <div class="grid gap-3 sm:grid-cols-[52px_1fr]">
+                <span class="font-mono text-[11px] text-rust">02</span>
+                <div>
+                  <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 sm:flex-nowrap">
+                    <h3 class="text-[21px] font-extrabold tracking-[-0.03em]">Flat plans weren’t built for token economics.</h3>
+                    <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Pricing whiplash</span>
+                  </div>
+                  <p class="mt-2 max-w-[570px] text-[15px] leading-relaxed text-muted">AI costs shift with every prompt, cache hit and model choice. Repricing your product should be a configuration change — not another billing sprint.</p>
+                  <p class="mt-3 flex items-start gap-2 text-[13px] font-bold text-moss"><svg class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="#i-check"/></svg>Free allowances and per-token tiers are config, not code.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="border-t border-ink/15 py-7" data-reveal>
+              <div class="grid gap-3 sm:grid-cols-[52px_1fr]">
+                <span class="font-mono text-[11px] text-rust">03</span>
+                <div>
+                  <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 sm:flex-nowrap">
+                    <h3 class="text-[21px] font-extrabold tracking-[-0.03em]">Every new market adds another integration.</h3>
+                    <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Gateway lock-in</span>
+                  </div>
+                  <p class="mt-2 max-w-[570px] text-[15px] leading-relaxed text-muted">Stripe for global. Razorpay for India. Paytm for the customer who asked. Suddenly your team owns three checkout flows and three webhook pipelines.</p>
+                  <p class="mt-3 flex items-start gap-2 text-[13px] font-bold text-moss"><svg class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="#i-check"/></svg>Bring your own keys and add adapters without rewriting billing.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="border-t border-ink/15 py-7" data-reveal>
+              <div class="grid gap-3 sm:grid-cols-[52px_1fr]">
+                <span class="font-mono text-[11px] text-rust">04</span>
+                <div>
+                  <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5 sm:flex-nowrap">
+                    <h3 class="text-[21px] font-extrabold tracking-[-0.03em]">Every receipt request becomes a ticket.</h3>
+                    <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Support tax</span>
+                  </div>
+                  <p class="mt-2 max-w-[570px] text-[15px] leading-relaxed text-muted">Customers ask for invoices, finance asks for revenue, and you’re exporting CSVs to answer both. The billing record and the answer should live together.</p>
+                  <p class="mt-3 flex items-start gap-2 text-[13px] font-bold text-moss"><svg class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="#i-check"/></svg>Invoices, receipts and revenue views come from the same events.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" class="border-b border-ink/15 bg-paper">
+      <div class="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal>
+          <div>
+            <p class="section-label">02 / The platform</p>
+            <h2 class="mt-5 max-w-[720px] font-serif text-[clamp(3rem,5vw,4.9rem)] font-normal leading-[0.97] tracking-[-0.035em]">
+              Everything between checkout and <span class="whitespace-nowrap italic text-rust">month-end.</span>
+            </h2>
+          </div>
+          <p class="max-w-[400px] text-[15px] leading-[1.75] text-muted lg:pb-1">
+            SubOS replaces the spreadsheet-to-webhook relay with one configurable billing core. Use the API directly, or plug in the React admin SDK as it ships.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <article class="feature-card lg:col-span-7" data-reveal>
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex h-9 w-9 items-center justify-center rounded-[4px] border border-ink/15 bg-paper">
+                <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-layers"/></svg>
+              </div>
+              <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Subscriptions</span>
+            </div>
+            <h3 class="mt-5 max-w-[430px] text-[26px] font-extrabold leading-tight tracking-[-0.04em]">Plans, entitlements and add-ons — without the rules living in your app.</h3>
+            <p class="mt-3 max-w-[540px] text-[15px] leading-relaxed text-muted">Create recurring plans, add-ons and coupons. Gate features and quotas per membership, and let SubOS keep track of what each customer can use.</p>
+
+            <div class="mt-7 grid grid-cols-3 gap-2 sm:gap-3">
+              <div class="rounded-[5px] border border-ink/15 bg-paper/60 p-3">
+                <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Starter</p>
+                <p class="mt-2 text-lg font-extrabold tracking-[-0.04em]">$19</p>
+                <p class="mt-1 text-[10px] text-muted">per month</p>
+              </div>
+              <div class="rounded-[5px] border border-ink bg-ink p-3 text-paper">
+                <div class="flex items-center justify-between gap-1">
+                  <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-paper/55">Pro</p>
+                  <span class="h-1.5 w-1.5 rounded-full bg-rust"></span>
+                </div>
+                <p class="mt-2 text-lg font-extrabold tracking-[-0.04em]">$49</p>
+                <p class="mt-1 text-[10px] text-paper/50">active · monthly</p>
+              </div>
+              <div class="rounded-[5px] border border-ink/15 bg-paper/60 p-3">
+                <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Scale</p>
+                <p class="mt-2 text-lg font-extrabold tracking-[-0.04em]">$99</p>
+                <p class="mt-1 text-[10px] text-muted">per month</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="relative overflow-hidden rounded-[8px] border border-ink bg-ink p-7 text-paper md:p-8 lg:col-span-5" data-reveal style="--delay:80ms">
+            <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full border border-paper/10" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full border border-paper/10" aria-hidden="true"></div>
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex h-9 w-9 items-center justify-center rounded-[4px] border border-paper/20 bg-paper/5 text-butter">
+                <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-chip"/></svg>
+              </div>
+              <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-butter">AI-ready</span>
+            </div>
+            <h3 class="mt-5 max-w-[340px] text-[27px] font-extrabold leading-tight tracking-[-0.04em]">AI token metering, not guesswork.</h3>
+            <p class="mt-3 max-w-[390px] text-[15px] leading-relaxed text-paper/60">Meter input and output tokens as usage. Set free allowances and graduated per-token tiers. Get the calculated charge back in the same API call.</p>
+
+            <div class="mt-7 rounded-[6px] border border-paper/15 bg-[#1F211C] p-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-paper/50">AI_OUTPUT_TOKENS</span>
+                <span class="font-mono text-[9px] text-sage">5,200 units</span>
+              </div>
+              <div class="mt-3 flex items-end justify-between gap-3 border-t border-paper/10 pt-3">
+                <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-paper/50">Charge</span>
+                <span class="font-mono text-[22px] font-medium tracking-[-0.04em] text-butter">0.008400</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card lg:col-span-4" data-reveal>
+            <div class="flex items-center justify-between">
+              <div class="flex h-9 w-9 items-center justify-center rounded-[4px] border border-ink/15 bg-paper">
+                <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-link"/></svg>
+              </div>
+              <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Checkout</span>
+            </div>
+            <h3 class="mt-5 text-[21px] font-extrabold leading-tight tracking-[-0.035em]">Payment links &amp; one-time billing.</h3>
+            <p class="mt-2 text-[14px] leading-relaxed text-muted">Send a link, collect a one-off payment, and attach it to the same customer record. No custom checkout flow required.</p>
+            <div class="mt-6 rounded-[5px] border border-ink/15 bg-paper/65 p-3">
+              <p class="flex items-center gap-2 font-mono text-[9px] text-muted"><svg class="h-3.5 w-3.5 text-moss" aria-hidden="true"><use href="#i-lock"/></svg>subos.dev/pay/4f2a</p>
+              <div class="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
+                <span class="text-[12px] font-bold">One-time charge</span>
+                <span class="font-mono text-[13px] font-medium">$49.00</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card lg:col-span-4" data-reveal style="--delay:60ms">
+            <div class="flex items-center justify-between">
+              <div class="flex h-9 w-9 items-center justify-center rounded-[4px] border border-ink/15 bg-paper">
+                <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-receipt"/></svg>
+              </div>
+              <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Finance</span>
+            </div>
+            <h3 class="mt-5 text-[21px] font-extrabold leading-tight tracking-[-0.035em]">Invoices &amp; receipts from the same ledger.</h3>
+            <p class="mt-2 text-[14px] leading-relaxed text-muted">Give customers a clean paper trail and finance a number they can tie back to real billing events.</p>
+            <div class="mt-6 rounded-[5px] border border-ink/15 bg-paper/65 p-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[9px] text-muted">INV-1042</span>
+                <span class="rounded-[3px] bg-moss px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.07em] text-paper">Paid</span>
+              </div>
+              <div class="mt-2.5 space-y-1.5 border-t border-ink/10 pt-2.5 text-[10px] text-muted">
+                <p class="flex justify-between gap-2"><span>Pro plan</span><span class="font-mono text-ink">$49.00</span></p>
+                <p class="flex justify-between gap-2"><span>Output tokens</span><span class="font-mono text-ink">$0.08</span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card lg:col-span-4" data-reveal style="--delay:120ms">
+            <div class="flex items-center justify-between">
+              <div class="flex h-9 w-9 items-center justify-center rounded-[4px] border border-ink/15 bg-paper">
+                <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-wallet"/></svg>
+              </div>
+              <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Money movement</span>
+            </div>
+            <h3 class="mt-5 text-[21px] font-extrabold leading-tight tracking-[-0.035em]">Wallets, credits and refunds that add up.</h3>
+            <p class="mt-2 text-[14px] leading-relaxed text-muted">Let customers prepay, spend down a balance and receive credits. Every movement is transactional, locked and idempotent.</p>
+            <div class="mt-6 rounded-[5px] border border-ink/15 bg-paper/65 p-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Wallet balance</span>
+                <span class="text-[10px] font-bold text-moss">Active</span>
+              </div>
+              <p class="mt-1.5 text-[24px] font-extrabold tracking-[-0.045em]">$124.00</p>
+              <div class="mt-2 flex gap-1.5 font-mono text-[8px] uppercase tracking-[0.06em]">
+                <span class="rounded-[3px] bg-sage/70 px-1.5 py-0.5">+ $20.00 credit</span>
+                <span class="rounded-[3px] bg-paper px-1.5 py-0.5 text-muted">− $0.08 usage</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card overflow-hidden bg-[#EAE0CC] lg:col-span-12" data-reveal>
+            <div class="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+              <div>
+                <div class="flex items-center gap-3">
+                  <div class="flex h-9 w-9 items-center justify-center rounded-[4px] border border-ink/15 bg-paper">
+                    <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-chart"/></svg>
+                  </div>
+                  <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Operator view</span>
+                </div>
+                <h3 class="mt-5 max-w-[420px] text-[28px] font-extrabold leading-tight tracking-[-0.04em]">Revenue, usage and token spend in one clear view.</h3>
+                <p class="mt-3 max-w-[480px] text-[15px] leading-relaxed text-muted">See active memberships, revenue by plan, wallet liability and metered usage without exporting CSVs from three systems. The number your team argues about is already on the dashboard.</p>
+                <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                  <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-rust"></span>MRR &amp; revenue</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-moss"></span>Usage by metric</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-butter"></span>AI token cost</span>
+                </div>
+              </div>
+
+              <div class="rounded-[6px] border border-ink bg-card shadow-hard">
+                <div class="flex items-center justify-between border-b border-ink/15 px-4 py-3">
+                  <span class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">This month</span>
+                  <span class="font-mono text-[9px] text-moss">+18.2%</span>
+                </div>
+                <div class="grid grid-cols-3 divide-x divide-ink/10 border-b border-ink/10">
+                  <div class="p-4">
+                    <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">MRR</p>
+                    <p class="mt-1.5 text-[19px] font-extrabold tracking-[-0.045em]">$48.2k</p>
+                  </div>
+                  <div class="p-4">
+                    <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Members</p>
+                    <p class="mt-1.5 text-[19px] font-extrabold tracking-[-0.045em]">1,284</p>
+                  </div>
+                  <div class="p-4">
+                    <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">AI cost</p>
+                    <p class="mt-1.5 text-[19px] font-extrabold tracking-[-0.045em]">$142</p>
+                  </div>
+                </div>
+                <div class="p-4">
+                  <div class="flex h-28 items-end gap-2.5">
+                    <div class="w-full rounded-t-[2px] bg-sage" style="height:35%"></div>
+                    <div class="w-full rounded-t-[2px] bg-sage" style="height:48%"></div>
+                    <div class="w-full rounded-t-[2px] bg-sage" style="height:42%"></div>
+                    <div class="w-full rounded-t-[2px] bg-moss" style="height:61%"></div>
+                    <div class="w-full rounded-t-[2px] bg-moss" style="height:70%"></div>
+                    <div class="w-full rounded-t-[2px] bg-rust" style="height:88%"></div>
+                  </div>
+                  <div class="mt-2 flex justify-between font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
+                    <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-billing" class="relative overflow-hidden border-b border-ink bg-ink text-paper">
+      <div class="dark-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+      <div class="relative mx-auto grid grid-cols-1 max-w-[1200px] gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div class="lg:col-span-6" data-reveal>
+          <p class="font-mono text-[10px] uppercase tracking-[0.13em] text-butter">03 / AI token billing</p>
+          <h2 class="mt-5 max-w-[560px] font-serif text-[clamp(3.1rem,5.2vw,5rem)] font-normal leading-[0.94] tracking-[-0.04em]">
+            Tokens in.<br>A defensible <span class="italic text-butter">charge</span> out.
+          </h2>
+          <p class="mt-6 max-w-[520px] text-[16px] leading-[1.75] text-paper/65">
+            AI usage moves in tokens, not seats. SubOS turns provider token counts into billable usage with free allowances, graduated per-token rates and six-decimal precision — then returns the charge so your product and finance see the same number.
+          </p>
+
+          <ol class="mt-9 border-t border-paper/15">
+            <li class="grid grid-cols-[34px_1fr] gap-4 border-b border-paper/15 py-4">
+              <span class="font-mono text-[10px] text-rust">01</span>
+              <div>
+                <h3 class="text-[15px] font-bold">Meter the real thing</h3>
+                <p class="mt-1 max-w-[430px] text-[13px] leading-relaxed text-paper/55">Send input, output or cached token counts as usage. Keep them separate or combine them — it’s a metric config.</p>
+              </div>
+            </li>
+            <li class="grid grid-cols-[34px_1fr] gap-4 border-b border-paper/15 py-4">
+              <span class="font-mono text-[10px] text-rust">02</span>
+              <div>
+                <h3 class="text-[15px] font-bold">Set the pricing</h3>
+                <p class="mt-1 max-w-[430px] text-[13px] leading-relaxed text-paper/55">Start with a free allowance, then step through paid tiers. Six-decimal <span class="font-mono text-[12px] text-paper/75">BigDecimal</span> math, no floating-point surprises.</p>
+              </div>
+            </li>
+            <li class="grid grid-cols-[34px_1fr] gap-4 border-b border-paper/15 py-4">
+              <span class="font-mono text-[10px] text-rust">03</span>
+              <div>
+                <h3 class="text-[15px] font-bold">Return the charge</h3>
+                <p class="mt-1 max-w-[430px] text-[13px] leading-relaxed text-paper/55">Every usage API response includes the calculated charge. No second pricing job, no mystery at invoice time.</p>
+              </div>
+            </li>
+          </ol>
+
+          <a class="arrow-link mt-7 inline-flex items-center gap-2 text-[13px] font-bold text-butter" href="#docs" data-doc-jump="usage">
+            Read the metering guide
+            <svg class="arrow h-4 w-4" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+
+        <div class="relative lg:col-span-6" data-reveal style="--delay:120ms">
+          <div class="relative overflow-hidden rounded-[8px] border border-paper/20 bg-[#1E201B] shadow-[8px_8px_0_0_rgba(242,238,228,0.08)]">
+            <div class="flex items-center justify-between border-b border-paper/10 px-4 py-3">
+              <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-paper/45">usage-event.http</span>
+              <span class="font-mono text-[9px] text-sage">201 Created</span>
+            </div>
+            <pre class="overflow-x-auto p-5 font-mono text-[11px] leading-[1.85] text-paper/80 sm:text-[12px]"><code><span class="text-butter">POST</span> /api/v1/events
+<span class="text-paper/35">X-API-Key:</span> $SUBOS_API_KEY
+
+{
+  <span class="text-sage">"externalId"</span>: <span class="text-paper/60">"usr_8f2c"</span>,
+  <span class="text-sage">"billableMetricCode"</span>: <span class="text-paper/60">"AI_OUTPUT_TOKENS"</span>,
+  <span class="text-sage">"timestamp"</span>: <span class="text-paper/60">"2026-12-26T10:15:00Z"</span>,
+  <span class="text-sage">"units"</span>: <span class="text-butter">5200</span>
+}
+
+<span class="text-paper/35">// response</span>
+{
+  <span class="text-sage">"units"</span>: <span class="text-butter">5200</span>,
+  <span class="text-sage">"charge"</span>: <span class="text-butter">0.008400</span>
+}</code></pre>
+          </div>
+
+          <div class="relative mt-7 border border-ink bg-butter p-4 text-ink shadow-hard sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-mono text-[9px] font-medium uppercase tracking-[0.11em]">How 5,200 tokens became 0.008400</p>
+              <span class="font-mono text-[9px] uppercase tracking-[0.08em] text-ink/55">Graduated tiers</span>
+            </div>
+            <div class="mt-4 space-y-2 border-t border-ink/20 pt-4 font-mono text-[11px]">
+              <p class="flex items-center justify-between gap-3"><span>1,000 tokens × 0</span><span>0.000000</span></p>
+              <p class="flex items-center justify-between gap-3"><span>4,200 tokens × 0.000002</span><span>0.008400</span></p>
+              <p class="flex items-center justify-between gap-3 border-t border-ink/20 pt-2 font-medium"><span>Total charge</span><span>0.008400</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sdk" class="border-b border-ink/15 bg-card">
+      <div class="mx-auto grid grid-cols-1 max-w-[1200px] gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div class="lg:col-span-5" data-reveal>
+          <p class="section-label">04 / React admin SDK</p>
+          <div class="mt-4 inline-flex items-center gap-2 rounded-[4px] border border-ink/20 bg-paper px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+            <span class="h-1.5 w-1.5 rounded-full bg-rust"></span>
+            In development
+          </div>
+          <h2 class="mt-5 font-serif text-[clamp(3rem,4.7vw,4.6rem)] font-normal leading-[0.97] tracking-[-0.035em]">
+            Your billing back office, <span class="italic text-rust">in your back office.</span>
+          </h2>
+          <p class="mt-6 max-w-[470px] text-[16px] leading-[1.75] text-muted">
+            Drop SubOS components into the admin panel you already use. Assign plans, inspect revenue and watch AI usage accrue without building another internal tool.
+          </p>
+          <ul class="mt-7 space-y-3 text-[14px]">
+            <li class="flex items-start gap-2.5"><svg class="mt-0.5 h-4 w-4 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg><span><strong class="font-bold">Assign plans</strong> and manage memberships from your own customer screen.</span></li>
+            <li class="flex items-start gap-2.5"><svg class="mt-0.5 h-4 w-4 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg><span><strong class="font-bold">See revenue</strong> and active subscriptions without switching tools.</span></li>
+            <li class="flex items-start gap-2.5"><svg class="mt-0.5 h-4 w-4 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg><span><strong class="font-bold">Track AI runs</strong>, token usage and accrued charges per customer.</span></li>
+          </ul>
+          <a class="arrow-link mt-7 inline-flex items-center gap-2 text-[13px] font-bold" href="#waitlist">
+            Join the SDK waitlist
+            <svg class="arrow h-4 w-4" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+
+        <div class="relative lg:col-span-7" data-reveal style="--delay:100ms">
+          <div class="relative ml-auto max-w-[660px]">
+            <div class="absolute -bottom-4 -right-4 h-full w-full rounded-[8px] border border-ink bg-butter" aria-hidden="true"></div>
+            <div class="relative overflow-hidden rounded-[8px] border border-ink bg-paper shadow-soft">
+              <div class="flex items-center justify-between gap-3 border-b border-ink bg-moss px-4 py-3 text-paper">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-[3px] bg-paper/15 font-mono text-[8px]">A</span>
+                  <span class="text-[12px] font-bold">Acme Admin</span>
+                  <span class="font-mono text-[9px] text-paper/45">/ Billing</span>
+                </div>
+                <span class="rounded-[3px] border border-paper/20 bg-paper/10 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-paper/70">SDK preview</span>
+              </div>
+
+              <div class="p-4 sm:p-5">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Revenue overview</p>
+                    <p class="mt-1 text-[25px] font-extrabold tracking-[-0.045em]">$48,290.00</p>
+                  </div>
+                  <span class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-1.5 font-mono text-[9px] text-muted">This month</span>
+                </div>
+
+                <div class="mt-4 grid grid-cols-3 gap-2 border-y border-ink/10 py-3">
+                  <div>
+                    <p class="font-mono text-[8px] uppercase tracking-[0.08em] text-muted">Active</p>
+                    <p class="mt-1 text-[16px] font-extrabold tracking-[-0.04em]">1,284</p>
+                  </div>
+                  <div>
+                    <p class="font-mono text-[8px] uppercase tracking-[0.08em] text-muted">AI tokens</p>
+                    <p class="mt-1 text-[16px] font-extrabold tracking-[-0.04em]">8.4M</p>
+                  </div>
+                  <div>
+                    <p class="font-mono text-[8px] uppercase tracking-[0.08em] text-muted">Charges</p>
+                    <p class="mt-1 text-[16px] font-extrabold tracking-[-0.04em]">$142.80</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 overflow-x-auto">
+                  <table class="w-full min-w-[540px] text-left text-[12px]">
+                    <thead>
+                      <tr class="font-mono text-[8px] uppercase tracking-[0.09em] text-muted">
+                        <th class="pb-2 font-medium">Customer</th>
+                        <th class="pb-2 font-medium">Plan</th>
+                        <th class="pb-2 font-medium">AI tokens</th>
+                        <th class="pb-2 font-medium">MRR</th>
+                        <th class="pb-2 text-right font-medium">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-ink/10 border-t border-ink/10">
+                      <tr>
+                        <td class="py-3 pr-3 font-bold">Acme Labs</td>
+                        <td class="py-3 pr-3"><span class="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/15 bg-ink px-2 py-1 font-mono text-[9px] text-paper">Pro <svg class="h-2.5 w-2.5" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></td>
+                        <td class="py-3 pr-3 font-mono text-[11px]">8.4M</td>
+                        <td class="py-3 pr-3 font-mono text-[11px]">$480</td>
+                        <td class="py-3 text-right"><span class="inline-block rounded-[3px] border border-ink/20 px-2 py-1 font-mono text-[9px]">Change</span></td>
+                      </tr>
+                      <tr>
+                        <td class="py-3 pr-3 font-bold">Northstar</td>
+                        <td class="py-3 pr-3"><span class="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/15 bg-paper px-2 py-1 font-mono text-[9px]">Scale <svg class="h-2.5 w-2.5" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></td>
+                        <td class="py-3 pr-3 font-mono text-[11px]">12.1M</td>
+                        <td class="py-3 pr-3 font-mono text-[11px]">$1,290</td>
+                        <td class="py-3 text-right"><span class="inline-block rounded-[3px] border border-ink/20 px-2 py-1 font-mono text-[9px]">Change</span></td>
+                      </tr>
+                      <tr>
+                        <td class="py-3 pr-3 font-bold">Paperplane</td>
+                        <td class="py-3 pr-3"><span class="inline-flex items-center gap-1.5 rounded-[3px] border border-ink/15 bg-paper px-2 py-1 font-mono text-[9px]">Starter <svg class="h-2.5 w-2.5" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></td>
+                        <td class="py-3 pr-3 font-mono text-[11px]">2.7M</td>
+                        <td class="py-3 pr-3 font-mono text-[11px]">$147</td>
+                        <td class="py-3 text-right"><span class="inline-block rounded-[3px] border border-ink/20 px-2 py-1 font-mono text-[9px]">Change</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2 font-mono text-[8px] uppercase tracking-[0.07em] text-muted">
+                  <span class="rounded-[3px] border border-ink/15 px-2 py-1">&lt;RevenueOverview /&gt;</span>
+                  <span class="rounded-[3px] border border-ink/15 px-2 py-1">&lt;PlanPicker /&gt;</span>
+                  <span class="rounded-[3px] border border-ink/15 px-2 py-1">&lt;UsageMeter /&gt;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="open-source" class="border-b border-ink/15 bg-paper">
+      <div class="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+          <div class="lg:col-span-5" data-reveal>
+            <p class="section-label">05 / Deploy your way</p>
+            <h2 class="mt-5 font-serif text-[clamp(3rem,4.8vw,4.7rem)] font-normal leading-[0.97] tracking-[-0.035em]">
+              Open source at the core. <span class="italic text-rust">Managed when you want it.</span>
+            </h2>
+            <p class="mt-6 max-w-[480px] text-[16px] leading-[1.75] text-muted">
+              Run SubOS yourself with Docker Compose, PostgreSQL and Redis. Keep customer data in your VPC, bring your own payment credentials, and inspect every path that touches money. Prefer not to operate it? The managed cloud is on the way.
+            </p>
+
+            <div class="mt-8 grid gap-3 sm:grid-cols-2">
+              <div class="rounded-[6px] border border-ink/15 bg-card p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Self-hosted</span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-moss"></span>
+                </div>
+                <p class="mt-2 text-[17px] font-extrabold tracking-[-0.03em]">Free core</p>
+                <p class="mt-1 text-[12px] leading-relaxed text-muted">Your infra, your keys, no per-user fee on your own servers.</p>
+              </div>
+              <div class="rounded-[6px] border border-ink bg-moss p-4 text-paper">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-paper/60">Managed cloud</span>
+                  <span class="h-1.5 w-1.5 rounded-full bg-butter"></span>
+                </div>
+                <p class="mt-2 text-[17px] font-extrabold tracking-[-0.03em]">Pricing soon</p>
+                <p class="mt-1 text-[12px] leading-relaxed text-paper/60">Zero ops and automatic upgrades. Planned usage-based pricing.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7" data-reveal style="--delay:100ms">
+            <div class="overflow-hidden rounded-[8px] border border-ink bg-ink text-paper shadow-[8px_8px_0_0_#D6532B]">
+              <div class="flex items-center justify-between border-b border-paper/10 px-4 py-3">
+                <div class="flex items-center gap-1.5" aria-hidden="true">
+                  <span class="h-2 w-2 rounded-full bg-rust"></span>
+                  <span class="h-2 w-2 rounded-full bg-butter"></span>
+                  <span class="h-2 w-2 rounded-full bg-sage"></span>
+                </div>
+                <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-paper/40">Local setup</span>
+                <span class="font-mono text-[9px] text-paper/30">bash</span>
+              </div>
+              <div class="overflow-x-auto p-5 font-mono text-[11px] leading-[1.95] sm:p-6 sm:text-[12px]">
+                <p><span class="text-butter">$</span> <span class="text-paper/90">cp .env.example .env</span></p>
+                <p><span class="text-butter">$</span> <span class="text-paper/90">docker compose up -d</span></p>
+                <p class="text-paper/35">[+] Running 2/2</p>
+                <p><span class="text-sage">✔</span> <span class="text-paper/75">postgres</span> <span class="text-paper/35">healthy · :5432</span></p>
+                <p><span class="text-sage">✔</span> <span class="text-paper/75">redis</span> <span class="text-paper/35">healthy · :6379</span></p>
+                <p class="mt-3"><span class="text-butter">$</span> <span class="text-paper/90">mvn spring-boot:run</span></p>
+                <p><span class="text-paper/35">→</span> <span class="text-paper/75">API ready at</span> <span class="text-butter underline decoration-butter/40 underline-offset-4">localhost:8080</span></p>
+                <p><span class="text-paper/35">→</span> <span class="text-paper/75">Swagger UI at</span> <span class="text-paper/75">/swagger-ui.html</span></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-paper/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.08em] text-paper/40 sm:px-6">
+                <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3 text-sage" aria-hidden="true"><use href="#i-check"/></svg>PostgreSQL 17</span>
+                <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3 text-sage" aria-hidden="true"><use href="#i-check"/></svg>Redis 7</span>
+                <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3 text-sage" aria-hidden="true"><use href="#i-check"/></svg>Docker Compose</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="border-b border-ink/15 bg-paper2">
+      <div class="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end" data-reveal>
+          <div class="lg:col-span-7">
+            <p class="section-label">06 / Pricing</p>
+            <h2 class="mt-5 max-w-[680px] font-serif text-[clamp(3rem,5vw,4.9rem)] font-normal leading-[0.97] tracking-[-0.035em]">
+              Pricing that follows <span class="italic text-rust">what you actually run.</span>
+            </h2>
+          </div>
+          <p class="max-w-[420px] text-[15px] leading-[1.75] text-muted lg:col-span-5 lg:pb-1">
+            Final cloud tiers are being finalized. Early-access teams get predictable pricing tied to active users and metered usage — not a surprise invoice.
+          </p>
+        </div>
+
+        <div class="mt-8 flex flex-col gap-2 border border-ink/20 bg-card px-4 py-3.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted sm:flex-row sm:items-center sm:justify-between" data-reveal>
+          <span class="flex items-center gap-2.5"><span class="h-2 w-2 shrink-0 rounded-full bg-rust"></span>Pricing update — final cloud tiers are coming soon</span>
+          <span class="text-muted/70">Early-access pricing reserved for waitlist teams</span>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <article class="flex flex-col rounded-[8px] border border-ink/20 bg-card p-6 md:p-7" data-reveal>
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-[17px] font-extrabold tracking-[-0.03em]">Open source</h3>
+              <span class="rounded-[3px] border border-ink/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.09em] text-muted">Self-hosted</span>
+            </div>
+            <div class="mt-6 flex items-baseline gap-2">
+              <span class="font-serif text-[3.3rem] leading-none tracking-[-0.04em]">$0</span>
+              <span class="text-[12px] text-muted">forever, on your infra</span>
+            </div>
+            <p class="mt-4 text-[14px] leading-relaxed text-muted">Run the core yourself. Keep your data, your keys and your margin.</p>
+            <ul class="mt-6 space-y-3 border-t border-ink/10 pt-5 text-[13px]">
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Core APIs for plans, usage, wallets and invoices</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Self-host with Docker, PostgreSQL and Redis</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Bring your own gateway credentials</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>No per-user fee on your own infrastructure</li>
+            </ul>
+            <div class="mt-auto pt-7">
+              <a class="inline-flex w-full items-center justify-center gap-2 rounded-[4px] border border-ink/30 px-4 py-3 text-[12px] font-bold transition-colors hover:border-ink hover:bg-paper" href="#docs">
+                Read the docs
+                <svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="relative flex flex-col rounded-[8px] border border-ink bg-ink p-6 text-paper shadow-[6px_6px_0_0_#EDCE6E] md:p-7" data-reveal style="--delay:70ms">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-[17px] font-extrabold tracking-[-0.03em]">Cloud</h3>
+              <span class="rounded-[3px] bg-butter px-2 py-1 font-mono text-[8px] font-medium uppercase tracking-[0.09em] text-ink">Coming soon</span>
+            </div>
+            <div class="mt-6">
+              <p class="font-serif text-[2.65rem] leading-none tracking-[-0.04em]">Per active user</p>
+              <p class="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-paper/50">+ metered usage · billed monthly</p>
+            </div>
+            <p class="mt-4 text-[14px] leading-relaxed text-paper/60">The managed version for teams that want billing handled, not hosted.</p>
+            <ul class="mt-6 space-y-3 border-t border-paper/15 pt-5 text-[13px]">
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-butter" aria-hidden="true"><use href="#i-check"/></svg>Everything in Open source, managed for you</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-butter" aria-hidden="true"><use href="#i-check"/></svg>Usage-based pricing: active users + metered usage</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-butter" aria-hidden="true"><use href="#i-check"/></svg>Hosted dashboard and React admin SDK</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-butter" aria-hidden="true"><use href="#i-check"/></svg>Stripe, Razorpay, Paytm adapters + more in progress</li>
+            </ul>
+            <div class="mt-auto pt-7">
+              <a class="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-butter px-4 py-3 text-[12px] font-bold text-ink transition-colors hover:bg-paper" href="#waitlist">
+                Join early access
+                <svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="flex flex-col rounded-[8px] border border-ink/20 bg-card p-6 md:p-7" data-reveal style="--delay:140ms">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-[17px] font-extrabold tracking-[-0.03em]">Scale</h3>
+              <span class="rounded-[3px] border border-ink/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.09em] text-muted">Custom</span>
+            </div>
+            <div class="mt-6">
+              <p class="font-serif text-[3rem] leading-none tracking-[-0.04em]">Let’s talk.</p>
+            </div>
+            <p class="mt-4 text-[14px] leading-relaxed text-muted">For teams with procurement, migration or custom gateway needs.</p>
+            <ul class="mt-6 space-y-3 border-t border-ink/10 pt-5 text-[13px]">
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Volume pricing for active users and usage</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Custom gateway adapter onboarding</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Migration help from your current billing stack</li>
+              <li class="flex items-start gap-2"><svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" aria-hidden="true"><use href="#i-check"/></svg>Priority access to new billing modules</li>
+            </ul>
+            <div class="mt-auto pt-7">
+              <a class="inline-flex w-full items-center justify-center gap-2 rounded-[4px] border border-ink/30 px-4 py-3 text-[12px] font-bold transition-colors hover:border-ink hover:bg-paper" href="#waitlist">
+                Talk to us
+                <svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+        <p class="mt-5 text-center font-mono text-[9px] uppercase tracking-[0.08em] text-muted/80" data-reveal>No credit card required for early access · Final features and limits published before cloud billing starts</p>
+      </div>
+    </section>
+
+    <section id="docs" class="border-b border-ink/15 bg-card">
+      <div class="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+          <div class="lg:col-span-5" data-reveal>
+            <p class="section-label">07 / Documentation</p>
+            <h2 class="mt-5 font-serif text-[clamp(3rem,4.7vw,4.6rem)] font-normal leading-[0.97] tracking-[-0.035em]">
+              Read the docs. <span class="italic text-rust">Then ship the billing.</span>
+            </h2>
+            <p class="mt-6 max-w-[440px] text-[16px] leading-[1.75] text-muted">
+              Short, practical examples for the things you’ll actually do: boot the API locally, meter usage, calculate AI token charges, and self-host the core.
+            </p>
+
+            <div class="mt-8 border-t border-ink/15">
+              <a class="doc-resource group" href="#docs-code" data-doc-jump="quickstart">
+                <span class="font-mono text-[9px] text-rust">01</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[14px] font-bold">Quickstart</span>
+                  <span class="mt-0.5 block text-[12px] text-muted">Local API in two commands</span>
+                </span>
+                <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+              <a class="doc-resource group" href="#docs-code" data-doc-jump="usage">
+                <span class="font-mono text-[9px] text-rust">02</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[14px] font-bold">Metering &amp; AI tokens</span>
+                  <span class="mt-0.5 block text-[12px] text-muted">FIXED, BINARY and VOLUME_BASED charges</span>
+                </span>
+                <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+              <a class="doc-resource group" href="#docs-code" data-doc-jump="react">
+                <span class="font-mono text-[9px] text-rust">03</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[14px] font-bold">React admin SDK</span>
+                  <span class="mt-0.5 block text-[12px] text-muted">Preview API for revenue, plans and usage</span>
+                </span>
+                <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+              <a class="doc-resource group" href="#open-source">
+                <span class="font-mono text-[9px] text-rust">04</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[14px] font-bold">Self-hosting</span>
+                  <span class="mt-0.5 block text-[12px] text-muted">Docker Compose, PostgreSQL, Redis</span>
+                </span>
+                <svg class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div id="docs-code" class="lg:col-span-7" data-reveal style="--delay:100ms">
+            <div class="overflow-hidden rounded-[8px] border border-ink bg-ink text-paper shadow-[8px_8px_0_0_#2F4A3C]">
+              <div class="flex flex-col border-b border-paper/10 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap gap-1 p-2" role="tablist" aria-label="Documentation examples">
+                  <button class="doc-tab" type="button" role="tab" id="tab-quickstart" aria-controls="panel-quickstart" aria-selected="true" data-doc-tab="quickstart">Quickstart</button>
+                  <button class="doc-tab" type="button" role="tab" id="tab-usage" aria-controls="panel-usage" aria-selected="false" data-doc-tab="usage">Meter usage</button>
+                  <button class="doc-tab" type="button" role="tab" id="tab-react" aria-controls="panel-react" aria-selected="false" data-doc-tab="react">React SDK · soon</button>
+                </div>
+                <span class="hidden pr-4 font-mono text-[9px] uppercase tracking-[0.1em] text-paper/35 sm:block">Developer preview</span>
+              </div>
+
+              <div class="doc-panel" data-doc-panel="quickstart" role="tabpanel" id="panel-quickstart" aria-labelledby="tab-quickstart">
+                <pre class="overflow-x-auto p-5 font-mono text-[11px] leading-[1.9] text-paper/80 sm:p-6 sm:text-[12px]"><code><span class="text-paper/35"># 1. Start PostgreSQL + Redis</span>
+<span class="text-butter">cp</span> .env.example .env
+<span class="text-butter">docker</span> compose up -d
+
+<span class="text-paper/35"># 2. Boot the Spring Boot API</span>
+<span class="text-butter">mvn</span> spring-boot:run
+
+<span class="text-paper/35"># API</span>      http://localhost:8080
+<span class="text-paper/35"># Swagger</span>  http://localhost:8080/swagger-ui.html</code></pre>
+              </div>
+
+              <div class="doc-panel" data-doc-panel="usage" role="tabpanel" id="panel-usage" aria-labelledby="tab-usage" hidden>
+                <pre class="overflow-x-auto p-5 font-mono text-[11px] leading-[1.85] text-paper/80 sm:p-6 sm:text-[12px]"><code><span class="text-butter">curl</span> -X POST http://localhost:8080/api/v1/events \
+  -H <span class="text-sage">"X-API-Key: $SUBOS_API_KEY"</span> \
+  -H <span class="text-sage">"Content-Type: application/json"</span> \
+  -d <span class="text-sage">'{
+    "externalId": "usr_8f2c",
+    "billableMetricCode": "AI_OUTPUT_TOKENS",
+    "timestamp": "2026-12-26T10:15:00Z",
+    "units": 5200
+  }'</span>
+
+<span class="text-paper/35"># → 201 Created</span>
+<span class="text-paper/35"># → "charge": 0.008400</span></code></pre>
+              </div>
+
+              <div class="doc-panel" data-doc-panel="react" role="tabpanel" id="panel-react" aria-labelledby="tab-react" hidden>
+                <div class="border-b border-paper/10 px-5 py-2.5 font-mono text-[9px] uppercase tracking-[0.09em] text-butter sm:px-6">Preview API · package in development</div>
+                <pre class="overflow-x-auto p-5 font-mono text-[11px] leading-[1.85] text-paper/80 sm:p-6 sm:text-[12px]"><code><span class="text-butter">npm</span> install @subos/react
+
+<span class="text-butter">import</span> { PlanPicker, RevenueOverview, UsageMeter } <span class="text-butter">from</span> <span class="text-sage">"@subos/react"</span>;
+
+<span class="text-butter">export function</span> BillingAdmin({ projectId }) {
+  <span class="text-butter">return</span> (
+    &lt;section&gt;
+      &lt;RevenueOverview projectId={projectId} /&gt;
+      &lt;UsageMeter projectId={projectId} metric=<span class="text-sage">"AI_OUTPUT_TOKENS"</span> /&gt;
+      &lt;PlanPicker projectId={projectId} /&gt;
+    &lt;/section&gt;
+  );
+}</code></pre>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-paper/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.08em] text-paper/35 sm:px-6">
+                <span>REST · Webhooks · WebSocket/STOMP</span>
+                <span>Java 25 · Spring Boot 3.5</span>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-[8px] border border-ink/15 bg-paper/70 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Also in the API</p>
+                <p class="font-mono text-[9px] text-muted/70">One ledger · one auth model</p>
+              </div>
+              <ul class="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold leading-none">
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Customers &amp; projects</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Coupons</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Tax rates</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Referral credits</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Wallet ledger</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Webhook retries</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Invoices</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Bulk cancellations</li>
+                <li class="rounded-[4px] border border-ink/15 bg-card px-2.5 py-2">Realtime updates</li>
+              </ul>
+              <p class="mt-4 text-[12px] leading-relaxed text-muted">Customers, coupons, taxes, referrals and webhook retries post to the same transactional ledger as plans and usage.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="border-b border-ink/15 bg-paper">
+      <div class="mx-auto grid grid-cols-1 max-w-[1200px] gap-10 px-5 py-20 md:px-8 md:py-24 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-4" data-reveal>
+          <p class="section-label">08 / Straight answers</p>
+          <h2 class="mt-5 font-serif text-[clamp(2.9rem,4.3vw,4.2rem)] font-normal leading-[0.98] tracking-[-0.035em]">
+            The questions <span class="italic text-rust">before the call.</span>
+          </h2>
+          <p class="mt-5 max-w-[320px] text-[14px] leading-relaxed text-muted">Still curious? The waitlist gets product notes as modules and pricing go live.</p>
+        </div>
+
+        <div class="lg:col-span-8" data-reveal>
+          <div class="border-t border-ink/15">
+            <details class="faq-item border-b border-ink/15" open>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5">
+                <span class="text-[16px] font-extrabold tracking-[-0.02em]">Do I have to use your payment gateway?</span>
+                <span class="faq-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-ink/20 transition-transform duration-200" aria-hidden="true"><svg class="h-3 w-3"><use href="#i-chevron-down"/></svg></span>
+              </summary>
+              <p class="max-w-[620px] pb-5 text-[14px] leading-relaxed text-muted">No. SubOS is built around bring-your-own gateway credentials, so merchant accounts and settlement stay yours. The gateway layer is designed for Stripe, Razorpay and Paytm adapters, with more adapters in progress.</p>
+            </details>
+
+            <details class="faq-item border-b border-ink/15">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5">
+                <span class="text-[16px] font-extrabold tracking-[-0.02em]">Is the core really self-hostable?</span>
+                <span class="faq-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-ink/20 transition-transform duration-200" aria-hidden="true"><svg class="h-3 w-3"><use href="#i-chevron-down"/></svg></span>
+              </summary>
+              <p class="max-w-[620px] pb-5 text-[14px] leading-relaxed text-muted">Yes. The open-source core runs on your infrastructure with PostgreSQL and Redis. Keep customer data in your own environment, use your own payment credentials, and audit the code that moves money. Managed cloud is there when you would rather not operate it.</p>
+            </details>
+
+            <details class="faq-item border-b border-ink/15">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5">
+                <span class="text-[16px] font-extrabold tracking-[-0.02em]">How does AI token billing actually work?</span>
+                <span class="faq-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-ink/20 transition-transform duration-200" aria-hidden="true"><svg class="h-3 w-3"><use href="#i-chevron-down"/></svg></span>
+              </summary>
+              <p class="max-w-[620px] pb-5 text-[14px] leading-relaxed text-muted">Send token counts as usage events against a billable metric such as <span class="font-mono text-[12px]">AI_OUTPUT_TOKENS</span>. Configure a free allowance and graduated per-token tiers. SubOS applies the tier rules with six-decimal precision, stores the charge, and returns it in the usage API response.</p>
+            </details>
+
+            <details class="faq-item border-b border-ink/15">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5">
+                <span class="text-[16px] font-extrabold tracking-[-0.02em]">What about invoices, receipts and one-time payments?</span>
+                <span class="faq-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-ink/20 transition-transform duration-200" aria-hidden="true"><svg class="h-3 w-3"><use href="#i-chevron-down"/></svg></span>
+              </summary>
+              <p class="max-w-[620px] pb-5 text-[14px] leading-relaxed text-muted">Invoices, receipts, payment links and charges are generated from the same billing and ledger records. That keeps the customer’s history, support answers and finance view pointed at the same truth instead of three exports.</p>
+            </details>
+
+            <details class="faq-item border-b border-ink/15">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5">
+                <span class="text-[16px] font-extrabold tracking-[-0.02em]">When will managed pricing and the React SDK be available?</span>
+                <span class="faq-plus flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-ink/20 transition-transform duration-200" aria-hidden="true"><svg class="h-3 w-3"><use href="#i-chevron-down"/></svg></span>
+              </summary>
+              <p class="max-w-[620px] pb-5 text-[14px] leading-relaxed text-muted">Both are in progress. Managed pricing is being finalized around active users and metered usage. The React SDK will ship components for assigning plans, viewing revenue and tracking AI usage inside your admin panel. Join the waitlist for early access and launch updates.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="relative overflow-hidden border-b border-ink bg-moss2 text-paper">
+      <div class="dark-grid pointer-events-none absolute inset-0 opacity-50" aria-hidden="true"></div>
+      <div class="relative mx-auto grid grid-cols-1 max-w-[1200px] gap-12 px-5 py-20 md:px-8 md:py-24 lg:grid-cols-12 lg:items-end lg:gap-16">
+        <div class="lg:col-span-7" data-reveal>
+          <p class="font-mono text-[10px] uppercase tracking-[0.13em] text-butter">Early access / 2026</p>
+          <h2 class="mt-5 max-w-[680px] font-serif text-[clamp(3.3rem,6vw,5.8rem)] font-normal leading-[0.9] tracking-[-0.04em]">
+            Stop stitching <span class="italic text-butter">billing</span> together.
+          </h2>
+          <p class="mt-6 max-w-[520px] text-[16px] leading-[1.75] text-paper/65">
+            Be first to try managed SubOS, the React admin SDK and new gateway adapters. Tell us what you’re building and where billing hurts today.
+          </p>
+          <div class="mt-7 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] uppercase tracking-[0.1em] text-paper/45">
+            <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3 text-butter" aria-hidden="true"><use href="#i-check"/></svg>Early-access pricing</span>
+            <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3 text-butter" aria-hidden="true"><use href="#i-check"/></svg>SDK previews</span>
+            <span class="inline-flex items-center gap-1.5"><svg class="h-3 w-3 text-butter" aria-hidden="true"><use href="#i-check"/></svg>Gateway updates</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5" data-reveal style="--delay:100ms">
+          <form id="waitlist-form" class="rounded-[8px] border border-ink bg-paper p-5 text-ink shadow-bright sm:p-6" data-endpoint="" novalidate>
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-[13px] font-extrabold tracking-[-0.01em]" for="waitlist-email">Request early access</label>
+              <span class="font-mono text-[8px] uppercase tracking-[0.09em] text-muted">No spam</span>
+            </div>
+            <input id="waitlist-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@company.com" class="mt-3 w-full rounded-[4px] border border-ink/25 bg-card px-3.5 py-3 text-[14px] outline-none transition-colors placeholder:text-muted/50 focus:border-ink">
+            <button class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-[4px] border border-ink bg-ink px-4 py-3.5 text-[13px] font-bold text-paper transition-colors hover:bg-moss" type="submit">
+              Join the waitlist
+              <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </button>
+            <p id="waitlist-status" class="mt-3 min-h-[18px] text-[12px] leading-relaxed" role="status" aria-live="polite"></p>
+            <p class="mt-2 text-[10px] leading-relaxed text-muted">By joining, you agree to receive product and launch updates. Unsubscribe anytime.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-paper">
+    <div class="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-14">
+      <div class="grid gap-10 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
+        <div>
+          <a class="flex items-center gap-2.5" href="#top" aria-label="SubOS home">
+            <svg class="h-8 w-8" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="5" fill="#171814"/>
+              <path d="M9 10h10a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h8" fill="none" stroke="#F2EEE4" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="23" cy="23" r="2.2" fill="#D6532B"/>
+            </svg>
+            <span class="text-[21px] font-extrabold tracking-[-0.045em]">Sub<span class="text-rust">OS</span></span>
+          </a>
+          <p class="mt-4 max-w-[300px] text-[13px] leading-relaxed text-muted">Subscription infrastructure for modern SaaS and AI products. Open-source core, managed cloud coming soon.</p>
+          <p class="mt-5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted/75">Java 25 · Spring Boot 3.5 · PostgreSQL · Redis</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Product</p>
+          <ul class="mt-4 space-y-2.5 text-[13px] font-semibold">
+            <li><a class="footer-link" href="#product">Platform</a></li>
+            <li><a class="footer-link" href="#ai-billing">AI token billing</a></li>
+            <li><a class="footer-link" href="#sdk">React admin SDK</a></li>
+            <li><a class="footer-link" href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="font-mono text-[9px] uppercase tracking-[0.11em] text-muted">Developers</p>
+          <ul class="mt-4 space-y-2.5 text-[13px] font-semibold">
+            <li><a class="footer-link" href="#docs">Documentation</a></li>
+            <li><a class="footer-link" href="#open-source">Self-hosting</a></li>
+            <li><a class="footer-link" href="https://github.com/thisismayuresh/SubOS" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a class="footer-link" href="#waitlist">Early access</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col gap-3 border-t border-ink/15 pt-6 font-mono text-[9px] uppercase tracking-[0.08em] text-muted/80 sm:flex-row sm:items-center sm:justify-between">
+        <p>© <span id="year">2026</span> SubOS. Built for builders who care where the money goes.</p>
+        <p class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-moss"></span>Open-source core · Managed cloud coming soon</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

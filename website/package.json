@@ -1,0 +1,11 @@
+{
+  "name": "subos-website",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./tailwind.source.css -o ./styles.css --minify",
+    "watch:css": "tailwindcss -i ./tailwind.source.css -o ./styles.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}
