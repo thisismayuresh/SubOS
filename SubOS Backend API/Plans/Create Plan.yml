@@ -66,4 +66,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Creates a recurring plan with a FIXED charge. Requires a valid `metricId` from Create Billable Metric. Captures `planId`, `planCode`, and `planIdOrCode`.
+docs: Creates a recurring plan with a FIXED charge. `properties.units` accepts a non-negative number or `unlimited`. Requires a valid `metricId` from Create Billable Metric. Captures `planId`, `planCode`, and `planIdOrCode`.

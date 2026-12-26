@@ -27,7 +27,7 @@ public class RedisConfig {
         );
         container.addMessageListener(
                 realtimeMessageListener,
-                new ChannelTopic(appProperties.betting().redisChannel())
+                new ChannelTopic(appProperties.realtime().redisChannel())
         );
         return container;
     }

@@ -32,6 +32,19 @@ class ChargeCalculatorTest {
     }
 
     @Test
+    void fixedChargeSupportsUnlimitedUnits() throws Exception {
+        JsonNode normalized = fixedCalculator.normalizeProperties(
+                objectMapper.readTree("{\"units\":\"UNLIMITED\"}"));
+        assertEquals("unlimited", normalized.get("units").asText());
+        assertEquals("unlimited", fixedCalculator.initialMeta(normalized).asText());
+        assertTrue(fixedCalculator.availableUnits(normalized.get("units"), new BigDecimal("100")).isEmpty());
+        assertEquals("unlimited",
+                fixedCalculator.normalizeProperties(objectMapper.readTree("\"unlimited\"")).get("units").asText());
+        assertThrows(ValidationException.class,
+                () -> fixedCalculator.normalizeProperties(objectMapper.readTree("{\"units\":\"forever\"}")));
+    }
+
+    @Test
     void fixedChargeRejectsNegativeOrMissingUnits() throws Exception {
         assertThrows(ValidationException.class,
                 () -> fixedCalculator.normalizeProperties(objectMapper.readTree("{\"units\":-1}")));
@@ -61,19 +74,40 @@ class ChargeCalculatorTest {
         JsonNode normalized = volumeCalculator.normalizeProperties(tiers);
         JsonNode meta = volumeCalculator.initialMeta(normalized);
 
-        assertEquals(new BigDecimal("0.00"),
+        assertEquals(new BigDecimal("0.000000"),
                 volumeCalculator.calculateCharge(meta, BigDecimal.ZERO));
-        assertEquals(new BigDecimal("20.00"),
+        assertEquals(new BigDecimal("20.000000"),
                 volumeCalculator.calculateCharge(meta, new BigDecimal("10")));
-        assertEquals(new BigDecimal("35.00"),
+        assertEquals(new BigDecimal("35.000000"),
                 volumeCalculator.calculateCharge(meta, new BigDecimal("20")));
-        assertEquals(new BigDecimal("40.00"),
+        assertEquals(new BigDecimal("40.000000"),
                 volumeCalculator.calculateCharge(meta, new BigDecimal("40")));
 
         List<UsageChargeLine> lines = volumeCalculator.calculateChargeLines(meta, new BigDecimal("15"));
         assertEquals(2, lines.size());
-        assertEquals(new BigDecimal("20.00"), lines.getFirst().total());
-        assertEquals(new BigDecimal("7.50"), lines.getLast().total());
+        assertEquals(new BigDecimal("20.000000"), lines.getFirst().total());
+        assertEquals(new BigDecimal("7.500000"), lines.getLast().total());
+    }
+
+    @Test
+    void volumeChargeSupportsFreeTierBeforePaidTiers() throws Exception {
+        JsonNode tiers = objectMapper.readTree("""
+                [
+                  {"firstUnit":1,"lastUnit":10,"perUnit":0},
+                  {"firstUnit":11,"lastUnit":100,"perUnit":0.001},
+                  {"firstUnit":101,"lastUnit":null,"perUnit":0.002}
+                ]
+                """);
+        JsonNode meta = volumeCalculator.initialMeta(volumeCalculator.normalizeProperties(tiers));
+
+        assertEquals(new BigDecimal("0.000000"),
+                volumeCalculator.calculateCharge(meta, new BigDecimal("10")));
+        assertEquals(new BigDecimal("0.001000"),
+                volumeCalculator.calculateCharge(meta, new BigDecimal("11")));
+        assertEquals(new BigDecimal("0.090000"),
+                volumeCalculator.calculateCharge(meta, new BigDecimal("100")));
+        assertEquals(new BigDecimal("0.092000"),
+                volumeCalculator.calculateCharge(meta, new BigDecimal("101")));
     }
 
     @Test
@@ -106,7 +140,7 @@ class ChargeCalculatorTest {
                         .put("firstUnit", 1)
                         .put("perUnit", 3));
         JsonNode normalized = volumeCalculator.normalizeProperties(tiers);
-        assertEquals(new BigDecimal("9.00"),
+        assertEquals(new BigDecimal("9.000000"),
                 volumeCalculator.calculateCharge(normalized.get("tiers"), new BigDecimal("3")));
     }
 }

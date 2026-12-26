@@ -78,16 +78,18 @@ class MembershipServiceTest {
     @Test
     void applyAddonMergesIntoActiveMembershipWithoutResettingUsage() {
         ObjectNode meta = JsonNodeFactory.instance.objectNode();
-        meta.put("TICKET_ENTRIES", 10);
-        meta.put("BONUS_PLAYS", false);
+        meta.put("CREDITS", 10);
         membership.setMeta(meta);
         ObjectNode usage = JsonNodeFactory.instance.objectNode();
-        usage.put("TICKET_ENTRIES", 4);
+        usage.put("CREDITS", 4);
         membership.setUsage(usage);
 
         Plan addonPlan = new Plan();
-        addonPlan.addCharge(charge("BET_SLIPS", ChargeModel.FIXED, "{\"units\":10}"));
-        addonPlan.addCharge(charge("LIVE_BETTING", ChargeModel.BINARY, "{\"available\":true}"));
+        addonPlan.setCode("credits-50");
+        addonPlan.setName("50 Credits");
+        addonPlan.addCharge(charge("CREDITS", ChargeModel.FIXED, "{\"units\":10}"));
+        addonPlan.addCharge(charge("BONUS_CREDITS", ChargeModel.FIXED, "{\"units\":5}"));
+        addonPlan.addCharge(charge("API_CALLS", ChargeModel.BINARY, "{\"available\":true}"));
 
         when(membershipRepository.findActiveForUpdate(projectId, userId))
                 .thenReturn(List.of(membership));
@@ -96,22 +98,102 @@ class MembershipServiceTest {
 
         Membership updated = membershipService.applyAddon(projectId, userId, addonPlan);
 
-        assertEquals(10, updated.getMeta().get("TICKET_ENTRIES").decimalValue().intValue());
-        assertEquals(10, updated.getMeta().get("BET_SLIPS").decimalValue().intValue());
-        assertTrue(updated.getMeta().get("LIVE_BETTING").booleanValue());
-        assertEquals(4, updated.getUsage().get("TICKET_ENTRIES").decimalValue().intValue());
-        assertEquals(0, updated.getUsage().get("BET_SLIPS").decimalValue().intValue());
+        assertEquals(20, updated.getMeta().get("CREDITS").decimalValue().intValue());
+        assertEquals(5, updated.getMeta().get("BONUS_CREDITS").decimalValue().intValue());
+        assertTrue(updated.getMeta().get("API_CALLS").booleanValue());
+        assertEquals(4, updated.getUsage().get("CREDITS").decimalValue().intValue());
+        assertEquals(0, updated.getUsage().get("BONUS_CREDITS").decimalValue().intValue());
+    }
+
+    @Test
+    void applyAddonCanGrantUnlimitedMetric() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("CREDITS", 10);
+        membership.setMeta(meta);
+        ObjectNode usage = JsonNodeFactory.instance.objectNode();
+        usage.put("CREDITS", 4);
+        membership.setUsage(usage);
+
+        Plan addonPlan = new Plan();
+        addonPlan.setCode("unlimited-credits");
+        addonPlan.setName("Unlimited Credits");
+        addonPlan.addCharge(charge("CREDITS", ChargeModel.FIXED, "{\"units\":\"unlimited\"}"));
+
+        when(membershipRepository.findActiveForUpdate(projectId, userId))
+                .thenReturn(List.of(membership));
+        when(membershipRepository.save(any(Membership.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Membership updated = membershipService.applyAddon(projectId, userId, addonPlan);
+
+        assertEquals("unlimited", updated.getMeta().get("CREDITS").asText());
+        assertEquals(4, updated.getUsage().get("CREDITS").decimalValue().intValue());
+    }
+
+    @Test
+    void applyFiniteAddonKeepsExistingUnlimitedMetric() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("CREDITS", "unlimited");
+        membership.setMeta(meta);
+
+        Plan addonPlan = new Plan();
+        addonPlan.setCode("credits-50");
+        addonPlan.setName("50 Credits");
+        addonPlan.addCharge(charge("CREDITS", ChargeModel.FIXED, "{\"units\":50}"));
+
+        when(membershipRepository.findActiveForUpdate(projectId, userId))
+                .thenReturn(List.of(membership));
+        when(membershipRepository.save(any(Membership.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Membership updated = membershipService.applyAddon(projectId, userId, addonPlan);
+
+        assertEquals("unlimited", updated.getMeta().get("CREDITS").asText());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void getUserMetricsReportsUnlimitedFixedMetric() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("UNLIMITED_CREDITS", "unlimited");
+        membership.setMeta(meta);
+        ObjectNode usage = JsonNodeFactory.instance.objectNode();
+        usage.put("UNLIMITED_CREDITS", 150);
+        membership.setUsage(usage);
+
+        Plan plan = new Plan();
+        plan.setCode("unlimited-monthly");
+        plan.setName("Unlimited Monthly");
+        plan.addCharge(charge("UNLIMITED_CREDITS", ChargeModel.FIXED, "{\"units\":\"unlimited\"}"));
+
+        when(membershipRepository.findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId))
+                .thenReturn(Optional.of(membership));
+        when(planRepository.findDetailedByIdAndProjectId(planId, projectId))
+                .thenReturn(Optional.of(plan));
+
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(user.getExternalId()).thenReturn("user-1");
+        when(userRepository.getByProjectIdAndExternalId(projectId, "user-1")).thenReturn(user);
+
+        UserMetricsResponse response = membershipService.getUserMetrics(projectId, "user-1");
+
+        Map<String, Object> metric = (Map<String, Object>) response.meta().get("UNLIMITED_CREDITS");
+        assertEquals("unlimited", metric.get("allocated"));
+        assertEquals("unlimited", metric.get("available"));
+        assertEquals("unlimited", metric.get("remaining"));
+        assertEquals(0, new BigDecimal("150.00").compareTo((BigDecimal) metric.get("used")));
     }
 
     @Test
     void requireActiveMetricContextRejectsMetricMissingFromMembershipMeta() {
         ObjectNode meta = JsonNodeFactory.instance.objectNode();
-        meta.put("TICKET_ENTRIES", 10);
+        meta.put("CREDITS", 10);
         membership.setMeta(meta);
 
         Plan plan = new Plan();
-        plan.setCode("monthly-club");
-        plan.setName("Monthly Prize Club");
+        plan.setCode("starter-monthly");
+        plan.setName("Starter Monthly");
         when(membershipRepository.findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId))
                 .thenReturn(Optional.of(membership));
         when(planRepository.findDetailedByIdAndProjectId(planId, projectId))
@@ -119,7 +201,7 @@ class MembershipServiceTest {
 
         assertThrows(
                 ResourceNotFoundException.class,
-                () -> membershipService.requireActiveMetricContext(projectId, userId, "LIVE_BETTING")
+                () -> membershipService.requireActiveMetricContext(projectId, userId, "BONUS_CREDITS")
         );
     }
 
@@ -127,26 +209,26 @@ class MembershipServiceTest {
     @SuppressWarnings("unchecked")
     void getUserMetricsComputesAvailableFromMetaMinusUsageAndResolvesAddonCharge() {
         ObjectNode meta = JsonNodeFactory.instance.objectNode();
-        meta.put("TICKET_ENTRIES", 10);
-        meta.put("BET_SLIPS", 15);
+        meta.put("CREDITS", 10);
+        meta.put("BONUS_CREDITS", 15);
         membership.setMeta(meta);
         ObjectNode usage = JsonNodeFactory.instance.objectNode();
-        usage.put("TICKET_ENTRIES", 4);
-        usage.put("BET_SLIPS", 5);
+        usage.put("CREDITS", 4);
+        usage.put("BONUS_CREDITS", 5);
         membership.setUsage(usage);
 
         Plan plan = new Plan();
-        plan.setCode("monthly-club");
-        plan.setName("Monthly Prize Club");
-        Charge planCharge = charge("TICKET_ENTRIES", ChargeModel.FIXED, "{\"units\":10}");
+        plan.setCode("starter-monthly");
+        plan.setName("Starter Monthly");
+        Charge planCharge = charge("CREDITS", ChargeModel.FIXED, "{\"units\":10}");
         plan.addCharge(planCharge);
-        Charge addonCharge = charge("BET_SLIPS", ChargeModel.FIXED, "{\"units\":10}");
+        Charge addonCharge = charge("BONUS_CREDITS", ChargeModel.FIXED, "{\"units\":10}");
 
         when(membershipRepository.findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId))
                 .thenReturn(Optional.of(membership));
         when(planRepository.findDetailedByIdAndProjectId(planId, projectId))
                 .thenReturn(Optional.of(plan));
-        when(chargeRepository.findAllByProjectIdAndMetricCode(projectId, "BET_SLIPS"))
+        when(chargeRepository.findAllByProjectIdAndMetricCode(projectId, "BONUS_CREDITS"))
                 .thenReturn(List.of(addonCharge));
 
         User user = mock(User.class);
@@ -156,11 +238,11 @@ class MembershipServiceTest {
 
         UserMetricsResponse response = membershipService.getUserMetrics(projectId, "user-1");
 
-        Map<String, Object> ticket = (Map<String, Object>) response.meta().get("TICKET_ENTRIES");
-        Map<String, Object> betSlips = (Map<String, Object>) response.meta().get("BET_SLIPS");
-        assertEquals(0, new BigDecimal("6.00").compareTo((BigDecimal) ticket.get("available")));
-        assertEquals(0, new BigDecimal("4.00").compareTo((BigDecimal) ticket.get("used")));
-        assertEquals(0, new BigDecimal("10.00").compareTo((BigDecimal) betSlips.get("available")));
+        Map<String, Object> credits = (Map<String, Object>) response.meta().get("CREDITS");
+        Map<String, Object> bonusCredits = (Map<String, Object>) response.meta().get("BONUS_CREDITS");
+        assertEquals(0, new BigDecimal("6.00").compareTo((BigDecimal) credits.get("available")));
+        assertEquals(0, new BigDecimal("4.00").compareTo((BigDecimal) credits.get("used")));
+        assertEquals(0, new BigDecimal("10.00").compareTo((BigDecimal) bonusCredits.get("available")));
     }
 
     private Charge charge(String code, ChargeModel model, String propertiesJson) {

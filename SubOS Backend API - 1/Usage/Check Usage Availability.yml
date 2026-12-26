@@ -38,4 +38,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Checks whether the user can consume optional `units` for a metric.
+docs: Checks whether the user can consume optional `units` for a metric and returns the current cumulative `charge` (`0` for non-usage-based metrics).

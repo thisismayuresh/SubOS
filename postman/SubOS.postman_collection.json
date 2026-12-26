@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "07b162e3-924c-5467-a8ee-863fc4250f3d",
     "name": "SubOS Backend API",
-    "description": "Complete Postman collection for the SubOS Backend (all `/api/v1` REST endpoints).\n\n## Authentication\nEvery request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.\n\n## Optional project header\n`X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.\n\n## Quick flow\n1. Run `Projects -> List Projects` to capture the active project ID.\n2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).\n3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.\n4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).\n5. Run `Users -> Create User` (captures `externalId`).\n6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.\n7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.\n\n## Usage events\n`POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability.\n\n## Swagger\nInteractive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.",
+    "description": "Complete Postman collection for the SubOS Backend (all `/api/v1` REST endpoints).\n\n## Authentication\nEvery request requires the `X-API-Key` header. The collection variable `apiKey` defaults to the local bootstrap key `subos-local-api-key`.\n\n## Optional project header\n`X-Project-Id` may be sent when it must match the API key's project; it must equal the token's project UUID. It is omitted by default.\n\n## Quick flow\n1. Run `Projects -> List Projects` to capture the active project ID.\n2. Run `Billable Metrics -> Create Billable Metric` (captures `metricId`).\n3. Run `Tax -> Create Tax Rate`, `Coupons -> Create Coupon` if needed.\n4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).\n5. Run `Users -> Create User` (captures `externalId`).\n6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.\n7. Use `Usage` and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.\n\n## Usage events\n`POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability; all usage responses include cumulative `charge`.\n\n## Swagger\nInteractive docs: `{{baseUrl}}/swagger-ui.html`; OpenAPI JSON: `{{baseUrl}}/v3/api-docs`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1148,10 +1148,10 @@
                 "plans"
               ]
             },
-            "description": "Creates a recurring plan with a FIXED charge. Requires a valid `metricId` from Create Billable Metric. Captures `planId`, `planCode`, and `planIdOrCode`.",
+            "description": "Creates a recurring plan with a FIXED charge. `properties.units` accepts a non-negative number or `unlimited`. Requires a valid `metricId` from Create Billable Metric. Captures `planId`, `planCode`, and `planIdOrCode`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Basic Monthly\",\n  \"code\": \"{{planCode}}\",\n  \"currency\": \"USD\",\n  \"fixedCost\": 100,\n  \"paymentMode\": \"RECURRING\",\n  \"interval\": \"MONTHLY\",\n  \"intervalCount\": 1,\n  \"trialDays\": 0,\n  \"dueDays\": 0,\n  \"successRedirectUrl\": \"https://example.com/success\",\n  \"isDefault\": false,\n  \"planKind\": \"MEMBERSHIP\",\n  \"entriesPerPurchase\": 0,\n  \"meta\": {},\n  \"charges\": [\n    {\n      \"billableMetricId\": \"{{metricId}}\",\n      \"chargeModel\": \"FIXED\",\n      \"properties\": {\n        \"units\": 100\n      },\n      \"gracePercentage\": 10\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Basic Monthly\",\n  \"code\": \"{{planCode}}\",\n  \"currency\": \"USD\",\n  \"fixedCost\": 100,\n  \"paymentMode\": \"RECURRING\",\n  \"interval\": \"MONTHLY\",\n  \"intervalCount\": 1,\n  \"trialDays\": 0,\n  \"dueDays\": 0,\n  \"successRedirectUrl\": \"https://example.com/success\",\n  \"isDefault\": false,\n  \"planKind\": \"MEMBERSHIP\",\n  \"meta\": {},\n  \"charges\": [\n    {\n      \"billableMetricId\": \"{{metricId}}\",\n      \"chargeModel\": \"FIXED\",\n      \"properties\": {\n        \"units\": 100\n      },\n      \"gracePercentage\": 10\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1600,7 +1600,7 @@
                 "metrics"
               ]
             },
-            "description": "Returns current membership metric state and remaining units."
+            "description": "Returns current membership metric state and remaining units; unlimited FIXED metrics report allocated, available, and remaining as `unlimited`."
           },
           "response": []
         },
@@ -2309,7 +2309,7 @@
                 "events"
               ]
             },
-            "description": "Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace; VOLUME_BASED recalculates charge.",
+            "description": "Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace unless the metric is unlimited; VOLUME_BASED recalculates the cumulative `charge` returned in the response (6-decimal precision).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"units\": 1,\n  \"metadata\": {\n    \"source\": \"sample-request\"\n  }\n}",
@@ -2366,7 +2366,7 @@
                 "add"
               ]
             },
-            "description": "Adds credits by restoring previously consumed units for a metric. Cannot exceed currently used units; VOLUME_BASED recalculates charge.",
+            "description": "Adds credits by restoring previously consumed units for a metric. Cannot exceed currently used units; VOLUME_BASED recalculates the cumulative `charge` returned in the response.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"units\": 1,\n  \"metadata\": {\n    \"reason\": \"manual-credit\"\n  }\n}",
@@ -2420,7 +2420,7 @@
                 "reset"
               ]
             },
-            "description": "Resets usage for a metric to `resetValue` (for FIXED metrics must stay within allowed quota).",
+            "description": "Resets usage for a metric to `resetValue` (for FIXED metrics must stay within allowed quota). VOLUME_BASED recalculates the cumulative `charge` returned in the response.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"resetValue\": 0,\n  \"metadata\": {\n    \"reason\": \"manual-reset\"\n  }\n}",
@@ -2722,540 +2722,6 @@
       ]
     },
     {
-      "name": "Betting",
-      "description": "Betting events, markets, selections, odds, bet placement, settlement, and cancellation. Real-time updates publish over STOMP `/ws`.",
-      "item": [
-        {
-          "name": "Create Betting Event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});",
-                  "const event = pm.response.json();",
-                  "if (event.id) {",
-                  "    pm.collectionVariables.set(\"eventId\", event.id);",
-                  "}",
-                  "if (event.markets && event.markets.length > 0) {",
-                  "    pm.collectionVariables.set(\"marketId\", event.markets[0].id);",
-                  "    if (event.markets[0].selections && event.markets[0].selections.length > 0) {",
-                  "        pm.collectionVariables.set(\"selectionId\", event.markets[0].selections[0].id);",
-                  "    }",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events"
-              ]
-            },
-            "description": "Creates an OPEN betting event with markets and selections. Captures `eventId`, `marketId`, and first `selectionId`.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Sample Match\",\n  \"description\": \"Sample betting event\",\n  \"startsAt\": \"2030-01-01T12:00:00Z\",\n  \"markets\": [\n    {\n      \"name\": \"Match Winner\",\n      \"selections\": [\n        {\n          \"name\": \"Home\",\n          \"odds\": 2.1\n        },\n        {\n          \"name\": \"Draw\",\n          \"odds\": 3.4\n        },\n        {\n          \"name\": \"Away\",\n          \"odds\": 3.2\n        }\n      ]\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List Betting Events",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events?offset=0&limit=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events"
-              ],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "OPEN",
-                  "description": "Optional status filter",
-                  "disabled": true
-                },
-                {
-                  "key": "offset",
-                  "value": "0"
-                },
-                {
-                  "key": "limit",
-                  "value": "20"
-                }
-              ]
-            },
-            "description": "Paginated betting events with optional status filter (`OPEN`, `SUSPENDED`, `CLOSED`, `SETTLED`, `CANCELLED`)."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Betting Event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events/{{eventId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events",
-                "{{eventId}}"
-              ]
-            },
-            "description": "Gets a betting event with markets and selections."
-          },
-          "response": []
-        },
-        {
-          "name": "Update Betting Event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events/{{eventId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events",
-                "{{eventId}}"
-              ]
-            },
-            "description": "Updates event name, description, start time, or status.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Sample Match Updated\",\n  \"description\": \"Updated description\",\n  \"status\": \"OPEN\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update Selection Odds",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events/{{eventId}}/selections/{{selectionId}}/odds",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events",
-                "{{eventId}}",
-                "selections",
-                "{{selectionId}}",
-                "odds"
-              ]
-            },
-            "description": "Updates odds for a selection in an open event.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"odds\": 1.95\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Settle Betting Event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events/{{eventId}}/settle",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events",
-                "{{eventId}}",
-                "settle"
-              ]
-            },
-            "description": "Settles an event using a map of selectionId -> result (`WON`, `LOST`, `VOID`, `PENDING`). Use keys for the selections you want to settle.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"{{selectionId}}\": \"WON\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Cancel Betting Event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/events/{{eventId}}/cancel",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "events",
-                "{{eventId}}",
-                "cancel"
-              ]
-            },
-            "description": "Cancels an open event and releases open bet holds."
-          },
-          "response": []
-        },
-        {
-          "name": "Place Bet",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});",
-                  "const response = pm.response.json();",
-                  "if (response.bet && response.bet.id) {",
-                  "    pm.collectionVariables.set(\"betId\", response.bet.id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "{{$guid}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/bets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "bets"
-              ]
-            },
-            "description": "Places a bet by holding stake units from the user wallet. Optional or generated Idempotency-Key; captures `betId`.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"selectionId\": \"{{selectionId}}\",\n  \"stakeUnits\": 10\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get Bet",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/bets/{{betId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "bets",
-                "{{betId}}"
-              ]
-            },
-            "description": "Gets a bet by ID."
-          },
-          "response": []
-        },
-        {
-          "name": "List User Bets",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 2xx\", function () {",
-                  "    pm.response.to.be.success;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/betting/users/{{externalId}}/bets?offset=0&limit=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "betting",
-                "users",
-                "{{externalId}}",
-                "bets"
-              ],
-              "query": [
-                {
-                  "key": "offset",
-                  "value": "0"
-                },
-                {
-                  "key": "limit",
-                  "value": "20"
-                }
-              ]
-            },
-            "description": "Paginated bet list for a user (alias: `/api/v1/betting/bets/user/{externalId}`)."
-          },
-          "response": []
-        }
-      ]
-    },
-    {
       "name": "Webhooks",
       "description": "Webhook endpoint management, delivery listing, and redelivery.",
       "item": [
@@ -3309,7 +2775,7 @@
             "description": "Registers a webhook endpoint. Returns endpoint details and signing secret; captures `webhookEndpointId` and `webhookSecret`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"url\": \"https://example.com/webhooks/subos\",\n  \"description\": \"Sample webhook endpoint\",\n  \"eventTypes\": [\n    \"BET_PLACED\",\n    \"BET_SETTLED\",\n    \"MEMBERSHIP_PURCHASED\"\n  ],\n  \"active\": true\n}",
+              "raw": "{\n  \"url\": \"https://example.com/webhooks/subos\",\n  \"description\": \"Sample webhook endpoint\",\n  \"eventTypes\": [\n    \"MEMBERSHIP_PURCHASED\",\n    \"MEMBERSHIP_CANCELED\",\n    \"REFERRAL_REWARDED\"\n  ],\n  \"active\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3442,7 +2908,7 @@
             "description": "Updates webhook URL, description, event types, or active state.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"url\": \"https://example.com/webhooks/subos\",\n  \"description\": \"Updated webhook endpoint\",\n  \"eventTypes\": [\n    \"BET_PLACED\",\n    \"BET_SETTLED\"\n  ],\n  \"active\": true\n}",
+              "raw": "{\n  \"url\": \"https://example.com/webhooks/subos\",\n  \"description\": \"Updated webhook endpoint\",\n  \"eventTypes\": [\n    \"MEMBERSHIP_PURCHASED\",\n    \"USAGE_THRESHOLD_REACHED\"\n  ],\n  \"active\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3640,12 +3106,12 @@
     },
     {
       "key": "planCode",
-      "value": "basic-monthly",
+      "value": "starter-monthly",
       "type": "string"
     },
     {
       "key": "planIdOrCode",
-      "value": "basic-monthly",
+      "value": "starter-monthly",
       "type": "string"
     },
     {
@@ -3660,32 +3126,12 @@
     },
     {
       "key": "couponCode",
-      "value": "WELCOME5",
+      "value": "WELCOME10",
       "type": "string"
     },
     {
       "key": "taxId",
       "value": "00000000-0000-0000-0000-000000000031",
-      "type": "string"
-    },
-    {
-      "key": "eventId",
-      "value": "00000000-0000-0000-0000-000000000041",
-      "type": "string"
-    },
-    {
-      "key": "marketId",
-      "value": "00000000-0000-0000-0000-000000000042",
-      "type": "string"
-    },
-    {
-      "key": "selectionId",
-      "value": "00000000-0000-0000-0000-000000000043",
-      "type": "string"
-    },
-    {
-      "key": "betId",
-      "value": "00000000-0000-0000-0000-000000000051",
       "type": "string"
     },
     {

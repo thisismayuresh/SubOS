@@ -30,7 +30,7 @@ class RealtimePublisherTest {
         SimpMessagingTemplate messagingTemplate = mock(SimpMessagingTemplate.class);
         AppProperties properties = new AppProperties(
                 null,
-                new AppProperties.Betting(200, "test-betting-channel"),
+                new AppProperties.Realtime("test-realtime-channel"),
                 null,
                 null
         );
@@ -41,10 +41,10 @@ class RealtimePublisherTest {
                 properties
         );
 
-        publisher.publish("/topic/betting/events", Map.of("eventId", "event-1"));
+        publisher.publish("/topic/events", Map.of("eventId", "event-1"));
 
         ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(messagingTemplate).convertAndSend(eq("/topic/betting/events"), payloadCaptor.capture());
+        verify(messagingTemplate).convertAndSend(eq("/topic/events"), payloadCaptor.capture());
         JsonNode payload = (JsonNode) payloadCaptor.getValue();
         assertEquals("event-1", payload.get("eventId").asText());
     }

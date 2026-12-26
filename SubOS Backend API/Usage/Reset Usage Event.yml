@@ -40,4 +40,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Resets usage for a metric to `resetValue` (for FIXED metrics must stay within allowed quota).
+docs: Resets usage for a metric to `resetValue` (for FIXED metrics must stay within allowed quota). VOLUME_BASED recalculates the cumulative `charge` returned in the response.

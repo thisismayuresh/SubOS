@@ -21,8 +21,12 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import com.subos.webhook.enums.DeliveryStatus;
 import com.subos.webhook.enums.WebhookEventType;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "webhook_deliveries",
         indexes = {
@@ -68,88 +72,4 @@ public class WebhookDelivery extends AuditableEntity {
 
     @Column(name = "last_error", length = 1000)
     private String lastError;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getEndpointId() {
-        return endpointId;
-    }
-
-    public void setEndpointId(UUID endpointId) {
-        this.endpointId = endpointId;
-    }
-
-    public WebhookEventType getEventType() {
-        return eventType;
-    }
-
-    public void setEventType(WebhookEventType eventType) {
-        this.eventType = eventType;
-    }
-
-    public JsonNode getPayload() {
-        return payload;
-    }
-
-    public void setPayload(JsonNode payload) {
-        this.payload = payload;
-    }
-
-    public DeliveryStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(DeliveryStatus status) {
-        this.status = status;
-    }
-
-    public int getAttempts() {
-        return attempts;
-    }
-
-    public void setAttempts(int attempts) {
-        this.attempts = attempts;
-    }
-
-    public Instant getNextAttemptAt() {
-        return nextAttemptAt;
-    }
-
-    public void setNextAttemptAt(Instant nextAttemptAt) {
-        this.nextAttemptAt = nextAttemptAt;
-    }
-
-    public Instant getDeliveredAt() {
-        return deliveredAt;
-    }
-
-    public void setDeliveredAt(Instant deliveredAt) {
-        this.deliveredAt = deliveredAt;
-    }
-
-    public Integer getResponseStatus() {
-        return responseStatus;
-    }
-
-    public void setResponseStatus(Integer responseStatus) {
-        this.responseStatus = responseStatus;
-    }
-
-    public String getLastError() {
-        return lastError;
-    }
-
-    public void setLastError(String lastError) {
-        this.lastError = lastError;
-    }
 }

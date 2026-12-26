@@ -26,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Returns current membership metric state and remaining units.
+docs: Returns current membership metric state and remaining units; unlimited FIXED metrics report allocated, available, and remaining as `unlimited`.

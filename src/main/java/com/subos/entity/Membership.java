@@ -19,8 +19,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "memberships",
         indexes = {
@@ -61,7 +65,7 @@ public class Membership extends AuditableEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder = 0;
 
-    @Column(name = "charge", nullable = false, precision = 19, scale = 2)
+    @Column(name = "charge", nullable = false, precision = 19, scale = 6)
     private BigDecimal charge = BigDecimal.ZERO;
 
     @JdbcTypeCode(SqlTypes.JSON)
@@ -81,124 +85,4 @@ public class Membership extends AuditableEntity {
     @Version
     @Column(name = "version", nullable = false)
     private long version;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
-
-    public UUID getPlanId() {
-        return planId;
-    }
-
-    public void setPlanId(UUID planId) {
-        this.planId = planId;
-    }
-
-    public String getSubscriptionId() {
-        return subscriptionId;
-    }
-
-    public void setSubscriptionId(String subscriptionId) {
-        this.subscriptionId = subscriptionId;
-    }
-
-    public LocalDate getMembershipDate() {
-        return membershipDate;
-    }
-
-    public void setMembershipDate(LocalDate membershipDate) {
-        this.membershipDate = membershipDate;
-    }
-
-    public LocalDate getExpiryDate() {
-        return expiryDate;
-    }
-
-    public void setExpiryDate(LocalDate expiryDate) {
-        this.expiryDate = expiryDate;
-    }
-
-    public LocalDate getCanceledOn() {
-        return canceledOn;
-    }
-
-    public void setCanceledOn(LocalDate canceledOn) {
-        this.canceledOn = canceledOn;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public int getSortOrder() {
-        return sortOrder;
-    }
-
-    public void setSortOrder(int sortOrder) {
-        this.sortOrder = sortOrder;
-    }
-
-    public BigDecimal getCharge() {
-        return charge;
-    }
-
-    public void setCharge(BigDecimal charge) {
-        this.charge = charge;
-    }
-
-    public JsonNode getMeta() {
-        return meta;
-    }
-
-    public void setMeta(JsonNode meta) {
-        this.meta = meta;
-    }
-
-    public JsonNode getUsage() {
-        return usage;
-    }
-
-    public void setUsage(JsonNode usage) {
-        this.usage = usage;
-    }
-
-    public String getInvoiceId() {
-        return invoiceId;
-    }
-
-    public void setInvoiceId(String invoiceId) {
-        this.invoiceId = invoiceId;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
-
-    public long getVersion() {
-        return version;
-    }
 }
