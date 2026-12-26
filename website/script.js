@@ -44,6 +44,74 @@
   const revealItems = Array.from(document.querySelectorAll('[data-reveal]'));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const progressBar = document.getElementById('scroll-progress');
+  let progressTicking = false;
+
+  const updateProgress = () => {
+    if (progressBar) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
+    progressTicking = false;
+  };
+
+  const requestProgress = () => {
+    if (!progressTicking) {
+      progressTicking = true;
+      requestAnimationFrame(updateProgress);
+    }
+  };
+
+  updateProgress();
+  window.addEventListener('scroll', requestProgress, { passive: true });
+  window.addEventListener('resize', requestProgress);
+
+  const formatCount = (value, element) => {
+    const decimals = Number(element.dataset.countDecimals || 0);
+    const prefix = element.dataset.countPrefix || '';
+    const suffix = element.dataset.countSuffix || '';
+    const number = Number(value).toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+    return `${prefix}${number}${suffix}`;
+  };
+
+  const animateCounts = (scope) => {
+    if (reduceMotion) {
+      return;
+    }
+
+    scope.querySelectorAll('[data-count]').forEach((element) => {
+      if (element.dataset.counted) {
+        return;
+      }
+      element.dataset.counted = 'true';
+
+      const target = Number(element.dataset.count);
+      if (!Number.isFinite(target)) {
+        return;
+      }
+
+      const duration = 900;
+      const start = performance.now();
+
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = formatCount(target * eased, element);
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          element.textContent = formatCount(target, element);
+        }
+      };
+
+      requestAnimationFrame(tick);
+    });
+  };
+
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealItems.forEach((item) => item.classList.add('is-visible'));
   } else {
@@ -51,12 +119,49 @@
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
+          animateCounts(entry.target);
           observer.unobserve(entry.target);
         }
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
 
     revealItems.forEach((item) => observer.observe(item));
+  }
+
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll('.feature-card').forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.removeProperty('--mx');
+        card.style.removeProperty('--my');
+      });
+    });
+  }
+
+  const heroSection = document.getElementById('top');
+  const floaters = Array.from(document.querySelectorAll('#top [data-float]'));
+
+  if (heroSection && floaters.length && finePointer && !reduceMotion) {
+    heroSection.addEventListener('pointermove', (event) => {
+      const rect = heroSection.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      floaters.forEach((element) => {
+        const depth = Number(element.dataset.float) || 0;
+        element.style.translate = `${(x * depth).toFixed(2)}px ${(y * depth).toFixed(2)}px`;
+      });
+    });
+    heroSection.addEventListener('pointerleave', () => {
+      floaters.forEach((element) => {
+        element.style.translate = '0px 0px';
+      });
+    });
   }
 
   const tabButtons = Array.from(document.querySelectorAll('[data-doc-tab]'));
