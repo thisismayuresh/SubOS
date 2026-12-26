@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "subos")
 public record AppProperties(
         Security security,
-        Betting betting,
+        Realtime realtime,
         Jobs jobs,
         Webhook webhook
 ) {
@@ -20,13 +20,10 @@ public record AppProperties(
     ) {
     }
 
-    public record Betting(
-            int settlementBatchSize,
-            String redisChannel
-    ) {
+    public record Realtime(String redisChannel) {
     }
 
-    public record Jobs(String membershipLifecycleCron, String bettingEventSchedulerCron) {
+    public record Jobs(String membershipLifecycleCron) {
     }
 
     public record Webhook(Duration connectTimeout, Duration readTimeout, boolean enabled) {

@@ -64,7 +64,7 @@ public class PlanService {
         }
 
         validatePlanSettings(request.paymentMode(), request.interval(), request.fixedCost(),
-                request.intervalCount(), request.trialDays(), request.dueDays(), request.entriesPerPurchase());
+                request.intervalCount(), request.trialDays(), request.dueDays());
 
         Plan plan = new Plan();
         plan.setProjectId(projectId);
@@ -81,7 +81,6 @@ public class PlanService {
         plan.setDefault(Boolean.TRUE.equals(request.isDefault()));
         plan.setSortOrder((int) planRepository.countByProjectId(projectId));
         plan.setPlanKind(request.planKind() == null ? PlanKind.MEMBERSHIP : request.planKind());
-        plan.setEntriesPerPurchase(request.entriesPerPurchase() == null ? 0 : request.entriesPerPurchase());
         plan.setMeta(request.meta() == null ? JsonNodeFactory.instance.objectNode() : request.meta().deepCopy());
 
         attachNewCharges(projectId, plan, request.charges());
@@ -193,9 +192,6 @@ public class PlanService {
         if (request.planKind() != null) {
             plan.setPlanKind(request.planKind());
         }
-        if (request.entriesPerPurchase() != null) {
-            plan.setEntriesPerPurchase(request.entriesPerPurchase());
-        }
         if (request.meta() != null) {
             plan.setMeta(request.meta().deepCopy());
         }
@@ -214,8 +210,7 @@ public class PlanService {
                 plan.getFixedCost(),
                 plan.getIntervalCount(),
                 plan.getTrialDays(),
-                plan.getDueDays(),
-                plan.getEntriesPerPurchase()
+                plan.getDueDays()
         );
     }
 
@@ -311,8 +306,7 @@ public class PlanService {
             BigDecimal fixedCost,
             int intervalCount,
             Integer trialDays,
-            int dueDays,
-            int entriesPerPurchase
+            int dueDays
     ) {
         if (interval == null) {
             throw new ValidationException("Plan interval is required (WEEKLY, MONTHLY or YEARLY).");
@@ -328,9 +322,6 @@ public class PlanService {
         }
         if (dueDays < 0) {
             throw new ValidationException("Plan dueDays must be zero or greater.");
-        }
-        if (entriesPerPurchase < 0) {
-            throw new ValidationException("Plan entriesPerPurchase must be zero or greater.");
         }
         if (paymentMode == null) {
             throw new ValidationException("Plan paymentMode is required.");

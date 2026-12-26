@@ -21,8 +21,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import com.subos.usage.enums.UsageOperation;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "usage_events",
         indexes = {
@@ -61,72 +65,4 @@ public class UsageEvent extends AuditableEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "metadata", nullable = false, columnDefinition = "jsonb")
     private JsonNode metadata = JsonNodeFactory.instance.objectNode();
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
-
-    public UUID getBillableMetricId() {
-        return billableMetricId;
-    }
-
-    public void setBillableMetricId(UUID billableMetricId) {
-        this.billableMetricId = billableMetricId;
-    }
-
-    public UUID getMembershipId() {
-        return membershipId;
-    }
-
-    public void setMembershipId(UUID membershipId) {
-        this.membershipId = membershipId;
-    }
-
-    public Instant getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(Instant timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    public UsageOperation getOperation() {
-        return operation;
-    }
-
-    public void setOperation(UsageOperation operation) {
-        this.operation = operation;
-    }
-
-    public BigDecimal getUnits() {
-        return units;
-    }
-
-    public void setUnits(BigDecimal units) {
-        this.units = units;
-    }
-
-    public JsonNode getMetadata() {
-        return metadata;
-    }
-
-    public void setMetadata(JsonNode metadata) {
-        this.metadata = metadata;
-    }
 }

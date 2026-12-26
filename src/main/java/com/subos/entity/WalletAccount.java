@@ -13,8 +13,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "wallet_accounts",
         uniqueConstraints = @UniqueConstraint(
@@ -43,44 +47,4 @@ public class WalletAccount extends AuditableEntity {
     @Version
     @Column(name = "version", nullable = false)
     private long version;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
-
-    public BigDecimal getAvailableUnits() {
-        return availableUnits;
-    }
-
-    public void setAvailableUnits(BigDecimal availableUnits) {
-        this.availableUnits = availableUnits;
-    }
-
-    public BigDecimal getHeldUnits() {
-        return heldUnits;
-    }
-
-    public void setHeldUnits(BigDecimal heldUnits) {
-        this.heldUnits = heldUnits;
-    }
-
-    public long getVersion() {
-        return version;
-    }
 }

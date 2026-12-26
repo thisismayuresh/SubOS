@@ -10,13 +10,6 @@ public final class AppSettingKeys {
     public static final String REFERRAL_REFERRER_REWARD_UNITS = "referral.referrer_reward_units";
     public static final String REFERRAL_MAX_REFERRALS_PER_USER = "referral.max_referrals_per_user";
 
-    public static final String BETTING_MIN_STAKE_UNITS = "betting.min_stake_units";
-    public static final String BETTING_MAX_STAKE_UNITS = "betting.max_stake_units";
-    public static final String BETTING_MAX_PAYOUT_UNITS = "betting.max_payout_units";
-    public static final String BETTING_MAX_ACTIVE_BETS_PER_USER = "betting.max_active_bets_per_user";
-    public static final String BETTING_MIN_ODDS = "betting.min_odds";
-    public static final String BETTING_MAX_ODDS = "betting.max_odds";
-
     private AppSettingKeys() {
     }
 }
