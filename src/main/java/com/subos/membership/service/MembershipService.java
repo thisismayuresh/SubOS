@@ -99,7 +99,7 @@ public class MembershipService {
         membership.setExpiryDate(calculateExpiryDate(today, plan, true));
         membership.setActive(true);
         membership.setSortOrder(nextSortOrder);
-        membership.setCharge(MoneyUtils.zero());
+        membership.setCharge(MoneyUtils.zeroUsageCharge());
         membership.setInvoiceId(invoiceId);
         membership.setCurrency(plan.getCurrency());
         initializeMetaAndUsage(

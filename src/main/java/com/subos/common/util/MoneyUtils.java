@@ -6,6 +6,7 @@ import java.math.RoundingMode;
 public final class MoneyUtils {
 
     public static final int SCALE = 2;
+    public static final int USAGE_CHARGE_SCALE = 6;
     public static final RoundingMode ROUNDING = RoundingMode.HALF_UP;
 
     private MoneyUtils() {
@@ -18,12 +19,23 @@ public final class MoneyUtils {
         return value.setScale(SCALE, ROUNDING);
     }
 
+    public static BigDecimal scaleUsageCharge(BigDecimal value) {
+        if (value == null) {
+            return zeroUsageCharge();
+        }
+        return value.setScale(USAGE_CHARGE_SCALE, ROUNDING);
+    }
+
     public static BigDecimal scaledOrNull(BigDecimal value) {
         return value == null ? null : scale(value);
     }
 
     public static BigDecimal zero() {
         return BigDecimal.ZERO.setScale(SCALE, ROUNDING);
+    }
+
+    public static BigDecimal zeroUsageCharge() {
+        return BigDecimal.ZERO.setScale(USAGE_CHARGE_SCALE, ROUNDING);
     }
 
     public static BigDecimal requireNonNegative(BigDecimal value, String fieldName) {

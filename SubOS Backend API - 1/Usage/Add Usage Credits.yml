@@ -43,4 +43,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Adds credits by restoring previously consumed units for a metric. Cannot exceed currently used units; VOLUME_BASED recalculates charge.
+docs: Adds credits by restoring previously consumed units for a metric. Cannot exceed currently used units; VOLUME_BASED recalculates the cumulative `charge` returned in the response.

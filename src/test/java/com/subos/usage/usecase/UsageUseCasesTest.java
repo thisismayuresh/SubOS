@@ -102,7 +102,7 @@ class UsageUseCasesTest {
                 calculatorRegistry,
                 webhookService
         );
-        checkUserUsageEvent = new CheckUserUsageEvent(userRepository, membershipService);
+        checkUserUsageEvent = new CheckUserUsageEvent(userRepository, membershipService, calculatorRegistry);
 
         projectId = UUID.randomUUID();
         userId = UUID.randomUUID();
@@ -396,7 +396,55 @@ class UsageUseCasesTest {
         assertEquals(new BigDecimal("15.00"), response.unitsUsed());
         assertEquals(new BigDecimal("0.00"), response.consumedUnits());
         assertNull(response.availableUnits());
-        verify(membership).setCharge(new BigDecimal("27.50"));
+        assertEquals(new BigDecimal("27.500000"), response.charge());
+        verify(membership).setCharge(new BigDecimal("27.500000"));
+    }
+
+    @Test
+    void consumeVolumeUsageTriggersPaidTierAfterFreeUnitsAndReturnsCharge() {
+        when(charge.getChargeModel()).thenReturn(ChargeModel.VOLUME_BASED);
+        metaNode.set(METRIC_CODE, volumeTiers());
+        usageNode.set(METRIC_CODE, JsonNodeFactory.instance.numberNode(new BigDecimal("10")));
+        when(calculatorRegistry.require(ChargeModel.VOLUME_BASED))
+                .thenReturn(new VolumeBasedChargeCalculator());
+
+        UsageEventResponse response = createUsageEvent.execute(
+                projectId,
+                new CreateUsageEventRequest(
+                        USER_EXTERNAL_ID,
+                        METRIC_CODE,
+                        TIMESTAMP,
+                        BigDecimal.ONE,
+                        null
+                )
+        );
+
+        assertEquals(new BigDecimal("11.00"), response.unitsUsed());
+        assertEquals(new BigDecimal("1.00"), response.consumedUnits());
+        assertNull(response.availableUnits());
+        assertEquals(new BigDecimal("0.001000"), response.charge());
+        verify(membership).setCharge(new BigDecimal("0.001000"));
+    }
+
+    @Test
+    void checkVolumeUsageReturnsCurrentCharge() {
+        when(charge.getChargeModel()).thenReturn(ChargeModel.VOLUME_BASED);
+        metaNode.set(METRIC_CODE, volumeTiers());
+        usageNode.set(METRIC_CODE, JsonNodeFactory.instance.numberNode(new BigDecimal("25")));
+        when(calculatorRegistry.require(ChargeModel.VOLUME_BASED))
+                .thenReturn(new VolumeBasedChargeCalculator());
+
+        UsageCheckResponse response = checkUserUsageEvent.execute(
+                projectId,
+                USER_EXTERNAL_ID,
+                METRIC_CODE,
+                BigDecimal.ONE
+        );
+
+        assertEquals(true, response.available());
+        assertEquals(new BigDecimal("25.00"), response.usedUnits());
+        assertNull(response.availableUnits());
+        assertEquals(new BigDecimal("0.015000"), response.charge());
     }
 
     @Test
@@ -413,6 +461,23 @@ class UsageUseCasesTest {
         assertEquals(true, response.available());
         assertEquals(new BigDecimal("105.00"), response.usedUnits());
         assertEquals(new BigDecimal("5.00"), response.availableUnits());
+    }
+
+    private ArrayNode volumeTiers() {
+        ArrayNode tiers = JsonNodeFactory.instance.arrayNode();
+        ObjectNode freeTier = tiers.addObject();
+        freeTier.put("firstUnit", 1);
+        freeTier.put("lastUnit", 10);
+        freeTier.put("perUnit", 0);
+        ObjectNode paidTier = tiers.addObject();
+        paidTier.put("firstUnit", 11);
+        paidTier.put("lastUnit", 100);
+        paidTier.put("perUnit", 0.001);
+        ObjectNode upperPaidTier = tiers.addObject();
+        upperPaidTier.put("firstUnit", 101);
+        upperPaidTier.putNull("lastUnit");
+        upperPaidTier.put("perUnit", 0.002);
+        return tiers;
     }
 
     private void configureFixedUsage(String allocated, String used) {

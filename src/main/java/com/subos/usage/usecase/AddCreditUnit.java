@@ -125,6 +125,7 @@ public class AddCreditUnit {
         ChargeModel chargeModel = context.charge().getChargeModel();
         BigDecimal usedAfter = usedBefore;
         Object availableUnits = null;
+        BigDecimal charge = MoneyUtils.zeroUsageCharge();
 
         switch (chargeModel) {
             case FIXED -> {
@@ -179,8 +180,10 @@ public class AddCreditUnit {
                 usedAfter = usedBefore.subtract(eventUnits);
                 usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
                 ChargeCalculator calculator = calculatorRegistry.require(ChargeModel.VOLUME_BASED);
-                BigDecimal charge = calculator.calculateCharge(metaNode.get(metricCode), usedAfter);
-                membership.setCharge(MoneyUtils.scale(charge));
+                charge = MoneyUtils.scaleUsageCharge(
+                        calculator.calculateCharge(metaNode.get(metricCode), usedAfter)
+                );
+                membership.setCharge(charge);
             }
             case BINARY -> throw new ValidationException("BINARY billable metrics do not accept usage events.");
             default -> throw new ValidationException("Unsupported charge model: " + chargeModel);
@@ -203,7 +206,8 @@ public class AddCreditUnit {
                 usageEventRepository.save(event),
                 usedAfter,
                 MoneyUtils.zero(),
-                availableUnits
+                availableUnits,
+                charge
         );
     }
 }

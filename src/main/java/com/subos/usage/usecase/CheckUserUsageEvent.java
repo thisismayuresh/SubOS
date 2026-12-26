@@ -11,6 +11,8 @@ import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.subos.billablemetric.enums.ChargeModel;
+import com.subos.billablemetric.service.charge.ChargeCalculator;
+import com.subos.billablemetric.service.charge.ChargeCalculatorRegistry;
 import com.subos.billablemetric.service.charge.FixedChargeCalculator;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
@@ -26,10 +28,16 @@ public class CheckUserUsageEvent {
 
     private final UserRepository userRepository;
     private final MembershipService membershipService;
+    private final ChargeCalculatorRegistry calculatorRegistry;
 
-    public CheckUserUsageEvent(UserRepository userRepository, MembershipService membershipService) {
+    public CheckUserUsageEvent(
+            UserRepository userRepository,
+            MembershipService membershipService,
+            ChargeCalculatorRegistry calculatorRegistry
+    ) {
         this.userRepository = userRepository;
         this.membershipService = membershipService;
+        this.calculatorRegistry = calculatorRegistry;
     }
 
     @Transactional(readOnly = true)
@@ -74,7 +82,14 @@ public class CheckUserUsageEvent {
                 boolean available = metaValue != null
                         && metaValue.isBoolean()
                         && metaValue.booleanValue();
-                return new UsageCheckResponse(billableMetricCode, available, requested, null, null);
+                return new UsageCheckResponse(
+                        billableMetricCode,
+                        available,
+                        requested,
+                        null,
+                        null,
+                        MoneyUtils.zeroUsageCharge()
+                );
             }
             case FIXED -> {
                 if (FixedChargeCalculator.isUnlimited(metaValue)) {
@@ -84,7 +99,8 @@ public class CheckUserUsageEvent {
                             available,
                             requested,
                             FixedChargeCalculator.UNLIMITED,
-                            usedUnits
+                            usedUnits,
+                            MoneyUtils.zeroUsageCharge()
                     );
                 }
                 if (metaValue == null || !metaValue.isNumber()) {
@@ -125,12 +141,24 @@ public class CheckUserUsageEvent {
                         available,
                         requested,
                         availableUnits,
-                        usedUnits
+                        usedUnits,
+                        MoneyUtils.zeroUsageCharge()
                 );
             }
             case VOLUME_BASED -> {
                 boolean available = requested == null || requested.signum() >= 0;
-                return new UsageCheckResponse(billableMetricCode, available, requested, null, usedUnits);
+                ChargeCalculator calculator = calculatorRegistry.require(ChargeModel.VOLUME_BASED);
+                BigDecimal charge = MoneyUtils.scaleUsageCharge(
+                        calculator.calculateCharge(metaValue, usedUnits)
+                );
+                return new UsageCheckResponse(
+                        billableMetricCode,
+                        available,
+                        requested,
+                        null,
+                        usedUnits,
+                        charge
+                );
             }
             default -> throw new ValidationException("Unsupported charge model: " + chargeModel);
         }

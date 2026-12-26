@@ -67,7 +67,7 @@ public final class VolumeBasedChargeCalculator implements ChargeCalculator {
         for (UsageChargeLine line : lines) {
             total = total.add(line.total());
         }
-        return MoneyUtils.scale(total);
+        return MoneyUtils.scaleUsageCharge(total);
     }
 
     @Override
@@ -95,7 +95,7 @@ public final class VolumeBasedChargeCalculator implements ChargeCalculator {
                     .add(BigDecimal.ONE);
             String unitPriceText = tier.perUnit().stripTrailingZeros().toPlainString();
             BigDecimal unitPrice = new BigDecimal(unitPriceText);
-            BigDecimal total = MoneyUtils.scale(quantity.multiply(tier.perUnit()));
+            BigDecimal total = MoneyUtils.scaleUsageCharge(quantity.multiply(tier.perUnit()));
             lines.add(new UsageChargeLine(
                     tier.firstUnit(),
                     effectiveUpperBound,

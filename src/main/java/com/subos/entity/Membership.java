@@ -65,7 +65,7 @@ public class Membership extends AuditableEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder = 0;
 
-    @Column(name = "charge", nullable = false, precision = 19, scale = 2)
+    @Column(name = "charge", nullable = false, precision = 19, scale = 6)
     private BigDecimal charge = BigDecimal.ZERO;
 
     @JdbcTypeCode(SqlTypes.JSON)
