@@ -17,8 +17,12 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import com.subos.referral.enums.ReferralStatus;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "referrals",
         uniqueConstraints = {
@@ -65,72 +69,4 @@ public class Referral extends AuditableEntity {
 
     @Column(name = "rewarded_at")
     private Instant rewardedAt;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getReferrerUserId() {
-        return referrerUserId;
-    }
-
-    public void setReferrerUserId(UUID referrerUserId) {
-        this.referrerUserId = referrerUserId;
-    }
-
-    public UUID getRefereeUserId() {
-        return refereeUserId;
-    }
-
-    public void setRefereeUserId(UUID refereeUserId) {
-        this.refereeUserId = refereeUserId;
-    }
-
-    public String getReferralCode() {
-        return referralCode;
-    }
-
-    public void setReferralCode(String referralCode) {
-        this.referralCode = referralCode;
-    }
-
-    public BigDecimal getRefereeRewardUnits() {
-        return refereeRewardUnits;
-    }
-
-    public void setRefereeRewardUnits(BigDecimal refereeRewardUnits) {
-        this.refereeRewardUnits = refereeRewardUnits;
-    }
-
-    public BigDecimal getReferrerRewardUnits() {
-        return referrerRewardUnits;
-    }
-
-    public void setReferrerRewardUnits(BigDecimal referrerRewardUnits) {
-        this.referrerRewardUnits = referrerRewardUnits;
-    }
-
-    public ReferralStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ReferralStatus status) {
-        this.status = status;
-    }
-
-    public Instant getRewardedAt() {
-        return rewardedAt;
-    }
-
-    public void setRewardedAt(Instant rewardedAt) {
-        this.rewardedAt = rewardedAt;
-    }
 }

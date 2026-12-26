@@ -46,7 +46,6 @@ public final class MembershipDtos {
             int intervalCount,
             Integer trialDays,
             int dueDays,
-            int entriesPerPurchase,
             BigDecimal planFixedCost,
             String planCurrency,
             List<ChargeSummary> charges,

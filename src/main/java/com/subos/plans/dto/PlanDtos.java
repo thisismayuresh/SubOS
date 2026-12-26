@@ -47,7 +47,6 @@ public final class PlanDtos {
             Boolean isDefault,
             @Min(1) Integer intervalCount,
             PlanKind planKind,
-            @Min(0) Integer entriesPerPurchase,
             JsonNode meta,
             @NotNull @Valid List<@Valid ChargeRequest> charges
     ) {
@@ -67,7 +66,6 @@ public final class PlanDtos {
             @Min(1) Integer intervalCount,
             @Min(0) Integer sortOrder,
             PlanKind planKind,
-            @Min(0) Integer entriesPerPurchase,
             JsonNode meta,
             @Valid List<@Valid ChargeRequest> updateCharges,
             List<UUID> removeBillableMetricIds
@@ -112,7 +110,6 @@ public final class PlanDtos {
             boolean isDefault,
             int sortOrder,
             PlanKind planKind,
-            int entriesPerPurchase,
             JsonNode meta,
             List<ChargeResponse> charges,
             Instant createdAt,
@@ -140,7 +137,6 @@ public final class PlanDtos {
                     plan.isDefault(),
                     plan.getSortOrder(),
                     plan.getPlanKind(),
-                    plan.getEntriesPerPurchase(),
                     plan.getMeta(),
                     chargeResponses,
                     plan.getCreatedAt(),

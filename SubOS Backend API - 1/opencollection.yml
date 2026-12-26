@@ -31,29 +31,21 @@ request:
     - name: metricId
       value: 00000000-0000-0000-0000-000000000011
     - name: metricCode
-      value: " TICKET_ENTRIES"
+      value: API_CALLS
     - name: planId
       value: 00000000-0000-0000-0000-000000000021
     - name: planCode
-      value: basic-monthly
+      value: starter-monthly
     - name: planIdOrCode
-      value: basic-monthly
+      value: starter-monthly
     - name: externalId
       value: NB-2026-01022
     - name: referralCode
       value: REFERRAL-CODE
     - name: couponCode
-      value: WELCOME5
+      value: WELCOME10
     - name: taxId
       value: 00000000-0000-0000-0000-000000000031
-    - name: eventId
-      value: 00000000-0000-0000-0000-000000000041
-    - name: marketId
-      value: 00000000-0000-0000-0000-000000000042
-    - name: selectionId
-      value: 00000000-0000-0000-0000-000000000043
-    - name: betId
-      value: 00000000-0000-0000-0000-000000000051
     - name: transactionId
       value: 00000000-0000-0000-0000-000000000061
     - name: membershipId
@@ -84,7 +76,7 @@ docs:
     4. Run `Plans -> Create Plan` (captures `planId`/`planIdOrCode`).
     5. Run `Users -> Create User` (captures `externalId`).
     6. Run `Wallet -> Credit Wallet`, then `Checkout & Purchase -> Purchase Plan`.
-    7. Use `Usage`, `Betting`, and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.
+    7. Use `Usage` and `Webhooks` endpoints as needed. Create scripts capture returned IDs into collection variables automatically.
 
     ## Usage events
     `POST /api/v1/events` consumes units, `POST /api/v1/events/add` restores consumed credits, `POST /api/v1/events/reset` sets used units directly, and `GET /api/v1/usage/check` checks quota availability.

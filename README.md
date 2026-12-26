@@ -1,6 +1,6 @@
 # SubOS (Java)
 
-Production-grade usage-based membership, wallet, referral, and real-time betting backend rewritten from the NestJS reference as a modular Spring Boot 3 / Java 25 service.
+Production-grade usage-based membership, wallet, referral, and billing backend rewritten from the NestJS reference as a modular Spring Boot 3 / Java 25 service.
 
 ## Technology stack
 
@@ -13,7 +13,7 @@ Production-grade usage-based membership, wallet, referral, and real-time betting
 | Schema migrations | Flyway | `src/main/resources/db/migration/V1__init_schema.sql` |
 | Cache | Caffeine | Local auth-token cache and rate-limit fallback storage |
 | Distributed coordination | Redis 7 (Lettuce) + PostgreSQL advisory locks | Distributed job locks, rate limiting, cross-instance pub/sub |
-| Real-time | Spring WebSocket STOMP + Redis pub/sub | Betting event/bet updates on `/ws` |
+| Real-time | Spring WebSocket STOMP + Redis pub/sub | STOMP client endpoint `/ws` with cross-instance fan-out support |
 | API docs | springdoc-openapi 2.8.17 | Swagger UI and OpenAPI JSON |
 | Observability | Actuator + Micrometer Prometheus | Health probes and `/actuator/prometheus` |
 | Testing | JUnit 5, Mockito, Spring Boot Test | Unit tests for pure domain logic and Redis fallbacks |
@@ -86,10 +86,10 @@ curl -X GET 'http://localhost:8080/api/v1/projects' \
 
 Import the ready-to-use collection and local environment from `postman/`:
 
-- `postman/SubOS.postman_collection.json` — all 70 REST endpoints grouped into 15 folders with request bodies, query params, auth headers, example flows, and scripts that capture created IDs into collection variables.
+- `postman/SubOS.postman_collection.json` — all REST endpoints grouped by domain with request bodies, query params, auth headers, example flows, and scripts that capture created IDs into collection variables.
 - `postman/SubOS.local.postman_environment.json` — local variables (`baseUrl`, `apiKey`, IDs, sample user/codes).
 
-Suggested order: List Projects -> Create Billable Metric -> Create Plan -> Create User -> Credit Wallet -> Purchase Plan -> Usage/Betting/Webhooks. Swagger UI remains available at `http://localhost:8080/swagger-ui.html` with either API-key authorization via `X-API-Key` or JWT authorization via `Authorization: Bearer <token>`.
+Suggested order: List Projects -> Create Billable Metric -> Create Plan -> Create User -> Credit Wallet -> Purchase Plan -> Usage/Webhooks. Swagger UI remains available at `http://localhost:8080/swagger-ui.html` with either API-key authorization via `X-API-Key` or JWT authorization via `Authorization: Bearer <token>`.
 
 All REST endpoints are under `/api/v1`, configured via `server.servlet.context-path` (`API_CONTEXT_PATH` env var). Pagination uses `offset` and `limit` query parameters and returns `{ "items": [...], "meta": { "total", "limit", "offset" } }`.
 
@@ -108,7 +108,6 @@ Typed infrastructure configuration is bound in `config/AppProperties.java`; defa
 
 - `bootstrap.*` — first-run project name, currency, and API key
 - `referral.*` — referee/referrer reward units and maximum referrals per user
-- `betting.*` — stake limits, payout cap, active-bet limit, and odds bounds
 
 The table is seeded and refreshed by `src/main/resources/db/seed/demo_seed.sql`; if a row is missing, `AppSettingsService` falls back to the defaults documented in that seed. Redis connect/command timeouts are both 2 seconds.
 
@@ -133,7 +132,6 @@ com.subos
 │   ├── security/                # API-key/JWT filters, @AuthenticatedApi interceptor, JWT service, security configuration
 │   └── util/                    # MoneyUtils
 ├── auth/                        # controller/ dto/ repository/ service/
-├── betting/                     # controller/ dto/ enums/ job/ repository/ service/
 ├── billablemetric/              # controller/ dto/ enums/ repository/ service/
 │   └── service/charge/          # Charge strategy implementations and registry
 ├── checkout/                    # controller/ dto/ service/
@@ -184,9 +182,8 @@ flowchart LR
 | `checkout`, `coupon`, `tax` | Quote calculation, coupon validation/redemption, tax resolution, idempotent plan purchases |
 | `membership` | Membership activation/renewal/cancellation/expiry, usage/meta snapshots, quota computation, bulk cancellation, lifecycle job |
 | `user`, `referral` | User lifecycle, unique referral codes, referral validation/rewards, maximum referral limits |
-| `wallet` | Per-project/user units wallet (`available_units`, `held_units`), idempotent ledger mutations, holds, settlement, release |
+| `wallet` | Per-project/user units wallet (`available_units`, `held_units`), idempotent ledger mutations |
 | `usage` | Usage events (consume/add credits/reset), quota checks, FIXED quota + grace enforcement, volume charge recalculation, threshold webhook queueing |
-| `betting` | Betting events/markets/selections, odds updates, bet placement, stake holds, settlement, cancellation/void, scheduled event closing |
 | `transaction`, `invoice` | Transaction history and invoice generation/retrieval |
 | `webhook` | Endpoint management, event queue, asynchronous delivery, retry/redelivery, delivery status tracking |
 
@@ -195,14 +192,12 @@ flowchart LR
 - Balances are whole units (`available_units`, `held_units`) mapped 1:1 to the plan currency.
 - Every mutation writes an idempotent ledger entry with a transaction and invoice record where applicable.
 - Checkout debits available units atomically under a row lock.
-- Betting holds stake units on placement, then settles win/loss or releases the hold on void/cancel.
 - All wallet writes are transactional and use unique idempotency keys.
 
 ### Concurrency, idempotency, and locking
 
-- Pessimistic row locks (`find...ForUpdate`) protect users, wallets, memberships, events, and selections from concurrent mutation.
-- Bet placement accepts an optional idempotency key (generated if omitted), unique per project.
-- Referral rewards, wallet mutations, settlements, coupon redemptions, and transactions use stable idempotency keys or unique constraints.
+- Pessimistic row locks (`find...ForUpdate`) protect users, wallets, and memberships from concurrent mutation.
+- Referral rewards, wallet mutations, coupon redemptions, and transactions use stable idempotency keys or unique constraints.
 - Scheduled jobs use `DistributedLockService.runWithLock(...)`: Redis `SET NX` with TTL normally, PostgreSQL `pg_try_advisory_xact_lock` fallback if Redis is unavailable.
 
 ### Failure handling and Redis degradation
@@ -224,8 +219,7 @@ Logging is emitted without full stack traces for expected Redis outages to avoid
 
 - WebSocket endpoint: `/ws` (STOMP), simple broker `/topic`, application prefix `/app`.
 - `CONNECT` requires a valid `X-API-Key`; authenticated principals carry project scope.
-- Betting publishes to `/topic/betting/events/{eventId}/bets`, `/topic/betting/events/{eventId}`, and `/topic/betting/events`.
-- Cross-instance fan-out uses Redis channel `subos-betting-realtime`.
+- `RealtimePublisher` fans out STOMP payloads through Redis channel `subos-realtime` (configurable via `subos.realtime.redis-channel`), with local `SimpMessagingTemplate` fallback when Redis is unavailable.
 
 ### Security
 
@@ -259,7 +253,6 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 | Usage | `POST /api/v1/events` (consume), `POST /api/v1/events/add` (restore credits), `POST /api/v1/events/reset`, `GET /api/v1/usage/check` |
 | Taxes | `POST/GET /api/v1/taxes`, `PUT/DELETE /api/v1/taxes/{taxRateId}` |
 | Transactions/Invoices | `GET /api/v1/transactions/{externalId}/history`, `GET /api/v1/transactions/by-id/{transactionId}`, `GET /api/v1/invoices/{invoiceId}`, `GET /api/v1/invoices/by-transaction/{transactionId}`, `GET /api/v1/invoices/users/{externalId}` |
-| Betting | `POST/GET/PUT /api/v1/betting/events...`, `PUT .../selections/{selectionId}/odds`, `POST .../settle`, `POST .../cancel`, `POST/GET /api/v1/betting/bets...` |
 | Webhooks | CRUD under `/api/v1/webhooks`, `GET /api/v1/webhooks/deliveries`, `POST /api/v1/webhooks/deliveries/{deliveryId}/redeliver` |
 
 ### Charge model properties
@@ -270,18 +263,18 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 - Reset behavior: `RESET` stores the new used-unit total (not a delta), so resetting to `0` restores the full allocation. On activation/renewal, metrics with `resetOnRenewal=true` start at `0` used units; metrics with `resetOnRenewal=false` retain the previous used units.
 - `BINARY`: `{"available": true}`; no numeric quota, usage events are rejected.
 - Membership metrics are seeded from plan charges into `memberships.meta`. A metric absent from `memberships.meta` is treated as not purchased.
-- Individual add-ons: create a plan with `planKind: "ADDON"` and charges for the metrics being sold, then purchase it through `POST /api/v1/plans/{planIdOrCode}/buy/{externalUserId}`. The purchase merges charges into the active membership metadata without resetting existing usage: `FIXED` charges add units to the allocation, `BINARY` charges set availability to `true`, and `VOLUME_BASED` charges are rejected.
+- Individual add-ons: create a plan with `planKind: "ADDON"` and charges for the metrics being sold, then purchase it through `POST /api/v1/plans/{planIdOrCode}/buy/{externalUserId}`. The purchase merges charges into the active membership metadata without resetting existing usage: `FIXED` charges add units to the allocation, `BINARY` charges set availability to `true`, and `VOLUME_BASED` charges are rejected. The demo seed includes a `credits-50` add-on plan granting 50 `CREDITS`.
 - `VOLUME_BASED`: graduated contiguous tiers, e.g.
   `[{"firstUnit":1,"lastUnit":10,"perUnit":2},{"firstUnit":11,"lastUnit":null,"perUnit":1.5}]`
   (`first_unit`, `last_unit`, `per_unit` aliases accepted; `"∞"`/`null` means unbounded).
 
 ## Database and migrations
 
-- Flyway migrations live in `src/main/resources/db/migration` (`V1__init_schema.sql`, `V2__drop_usage_event_available_units.sql`, `V3__uppercase_metric_codes_and_drop_units_used.sql`, `V4__add_billable_metric_type.sql`).
+- Flyway migrations live in `src/main/resources/db/migration` (`V1__init_schema.sql`, `V2__drop_usage_event_available_units.sql`, `V3__uppercase_metric_codes_and_drop_units_used.sql`, `V4__add_billable_metric_type.sql`, `V5__drop_membership_ticket_entries.sql`, `V6__remove_betting_schema_and_plan_entries.sql`).
 - Hibernate runs with `ddl-auto: validate`; add new Flyway migrations and keep entity mappings in sync.
 - JSONB columns use Hibernate `@JdbcTypeCode(SqlTypes.JSON)`; timestamps are `Instant` in UTC.
 - Coupons use soft delete with a partial unique index `uk_coupons_project_code_active` on `(project_id, code) WHERE deleted_at IS NULL`.
-- Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (base users from DummyJSON plus additional realistic demo users, fixtures from TheSportsDB). Run it after Flyway has created the schema:
+- Demo seed data: `src/main/resources/db/seed/demo_seed.sql` (22 demo users, SubOS membership/add-on plans, wallets, ledger entries, transactions, invoices, usage events, referrals, and webhooks). Run it after Flyway has created the schema:
   `psql -h localhost -U subos -d subos -v ON_ERROR_STOP=1 -f src/main/resources/db/seed/demo_seed.sql`.
   It creates the `subos-demo` project with API key `subos-demo-seed-api-key`, upserts the `app_settings` runtime configuration rows, and can be re-run safely (it only replaces that demo project and refreshes app settings).
 - Seeded login accounts: one `user_accounts` row per demo user, all with BCrypt-hashed password `Test@123` (for example `emily.johnson@x.dummyjson.com`, `michael.williams@x.dummyjson.com`, `sophia.brown@x.dummyjson.com`, and the remaining seeded user emails). The full list is in the header of `demo_seed.sql`.
@@ -289,7 +282,7 @@ All endpoints except `POST /api/v1/auth/signup` and `POST /api/v1/auth/login` re
 ## Testing and operations
 
 - Unit tests: `mvn test` (JUnit 5 + Mockito).
-- Current tests cover the three charge calculators, usage use cases, Redis rate-limiter fallback, and PostgreSQL advisory-lock fallback for background jobs.
+- Current tests cover the three charge calculators, usage use cases, membership add-ons and metrics, settings, authentication/security, Redis rate-limiter fallback, realtime local fallback, and PostgreSQL advisory-lock fallback for background jobs.
 - Runtime database integration validation against PostgreSQL requires Docker; integration tests should use Testcontainers/PostgreSQL when Docker is available.
 - Actuator endpoints: `/actuator/health` (liveness/readiness probes enabled), `/actuator/info`, `/actuator/prometheus`.
 - Logs go to stdout via `logback-spring.xml`; SQL logging is kept at WARN by default.

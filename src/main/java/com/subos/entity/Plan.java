@@ -27,8 +27,12 @@ import jakarta.persistence.UniqueConstraint;
 import com.subos.plans.enums.PaymentMode;
 import com.subos.plans.enums.PlanInterval;
 import com.subos.plans.enums.PlanKind;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "plans",
         uniqueConstraints = @UniqueConstraint(name = "uk_plans_project_code", columnNames = {"project_id", "code"})
@@ -84,9 +88,6 @@ public class Plan extends AuditableEntity {
     @Column(name = "plan_kind", nullable = false, length = 20)
     private PlanKind planKind = PlanKind.MEMBERSHIP;
 
-    @Column(name = "entries_per_purchase", nullable = false)
-    private int entriesPerPurchase = 0;
-
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "meta", nullable = false, columnDefinition = "jsonb")
     private JsonNode meta = JsonNodeFactory.instance.objectNode();
@@ -102,141 +103,5 @@ public class Plan extends AuditableEntity {
     public void removeCharge(Charge charge) {
         charges.remove(charge);
         charge.setPlan(null);
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
-
-    public BigDecimal getFixedCost() {
-        return fixedCost;
-    }
-
-    public void setFixedCost(BigDecimal fixedCost) {
-        this.fixedCost = fixedCost;
-    }
-
-    public PaymentMode getPaymentMode() {
-        return paymentMode;
-    }
-
-    public void setPaymentMode(PaymentMode paymentMode) {
-        this.paymentMode = paymentMode;
-    }
-
-    public PlanInterval getInterval() {
-        return interval;
-    }
-
-    public void setInterval(PlanInterval interval) {
-        this.interval = interval;
-    }
-
-    public int getIntervalCount() {
-        return intervalCount;
-    }
-
-    public void setIntervalCount(int intervalCount) {
-        this.intervalCount = intervalCount;
-    }
-
-    public Integer getTrialDays() {
-        return trialDays;
-    }
-
-    public void setTrialDays(Integer trialDays) {
-        this.trialDays = trialDays;
-    }
-
-    public int getDueDays() {
-        return dueDays;
-    }
-
-    public void setDueDays(int dueDays) {
-        this.dueDays = dueDays;
-    }
-
-    public String getSuccessRedirectUrl() {
-        return successRedirectUrl;
-    }
-
-    public void setSuccessRedirectUrl(String successRedirectUrl) {
-        this.successRedirectUrl = successRedirectUrl;
-    }
-
-    public boolean isDefault() {
-        return isDefault;
-    }
-
-    public void setDefault(boolean aDefault) {
-        isDefault = aDefault;
-    }
-
-    public int getSortOrder() {
-        return sortOrder;
-    }
-
-    public void setSortOrder(int sortOrder) {
-        this.sortOrder = sortOrder;
-    }
-
-    public PlanKind getPlanKind() {
-        return planKind;
-    }
-
-    public void setPlanKind(PlanKind planKind) {
-        this.planKind = planKind;
-    }
-
-    public int getEntriesPerPurchase() {
-        return entriesPerPurchase;
-    }
-
-    public void setEntriesPerPurchase(int entriesPerPurchase) {
-        this.entriesPerPurchase = entriesPerPurchase;
-    }
-
-    public JsonNode getMeta() {
-        return meta;
-    }
-
-    public void setMeta(JsonNode meta) {
-        this.meta = meta;
-    }
-
-    public List<Charge> getCharges() {
-        return charges;
     }
 }

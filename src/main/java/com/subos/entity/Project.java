@@ -10,8 +10,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "projects")
 public class Project extends AuditableEntity {
 
@@ -27,32 +31,4 @@ public class Project extends AuditableEntity {
 
     @Column(name = "currency", nullable = false, length = 3)
     private String currency = "USD";
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getLegalEntityCountry() {
-        return legalEntityCountry;
-    }
-
-    public void setLegalEntityCountry(String legalEntityCountry) {
-        this.legalEntityCountry = legalEntityCountry;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
 }

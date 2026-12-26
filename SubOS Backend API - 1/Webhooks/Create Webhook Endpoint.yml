@@ -18,9 +18,9 @@ http:
         "url": "https://example.com/webhooks/subos",
         "description": "Sample webhook endpoint",
         "eventTypes": [
-          "BET_PLACED",
-          "BET_SETTLED",
-          "MEMBERSHIP_PURCHASED"
+          "MEMBERSHIP_PURCHASED",
+          "MEMBERSHIP_CANCELED",
+          "REFERRAL_REWARDED"
         ],
         "active": true
       }
