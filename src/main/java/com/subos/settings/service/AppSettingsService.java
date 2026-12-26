@@ -33,17 +33,6 @@ public class AppSettingsService {
         );
     }
 
-    public BettingLimits betting() {
-        return new BettingLimits(
-                decimal(AppSettingKeys.BETTING_MIN_STAKE_UNITS, "1"),
-                decimal(AppSettingKeys.BETTING_MAX_STAKE_UNITS, "100000"),
-                decimal(AppSettingKeys.BETTING_MAX_PAYOUT_UNITS, "1000000"),
-                integer(AppSettingKeys.BETTING_MAX_ACTIVE_BETS_PER_USER, "50"),
-                decimal(AppSettingKeys.BETTING_MIN_ODDS, "1.01"),
-                decimal(AppSettingKeys.BETTING_MAX_ODDS, "1000")
-        );
-    }
-
     private String string(String key, String defaultValue) {
         return repository.findById(key)
                 .map(AppSetting::getSettingValue)
@@ -81,16 +70,6 @@ public class AppSettingsService {
             BigDecimal refereeRewardUnits,
             BigDecimal referrerRewardUnits,
             int maxReferralsPerUser
-    ) {
-    }
-
-    public record BettingLimits(
-            BigDecimal minStakeUnits,
-            BigDecimal maxStakeUnits,
-            BigDecimal maxPayoutUnits,
-            int maxActiveBetsPerUser,
-            BigDecimal minOdds,
-            BigDecimal maxOdds
     ) {
     }
 }

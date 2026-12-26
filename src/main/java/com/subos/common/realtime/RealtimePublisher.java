@@ -44,7 +44,7 @@ public class RealtimePublisher {
         }
 
         try {
-            redisTemplate.convertAndSend(appProperties.betting().redisChannel(), serialized);
+            redisTemplate.convertAndSend(appProperties.realtime().redisChannel(), serialized);
         } catch (DataAccessException redisException) {
             log.warn(
                     "Redis unavailable while publishing realtime update for '{}'; broadcasting locally on this instance ({}).",

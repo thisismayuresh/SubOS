@@ -21,8 +21,12 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import com.subos.wallet.enums.WalletTransactionType;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "wallet_ledger_entries",
         uniqueConstraints = @UniqueConstraint(
@@ -82,120 +86,4 @@ public class WalletLedgerEntry extends AuditableEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "metadata", nullable = false, columnDefinition = "jsonb")
     private JsonNode metadata = JsonNodeFactory.instance.objectNode();
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
-
-    public UUID getWalletAccountId() {
-        return walletAccountId;
-    }
-
-    public void setWalletAccountId(UUID walletAccountId) {
-        this.walletAccountId = walletAccountId;
-    }
-
-    public WalletTransactionType getTransactionType() {
-        return transactionType;
-    }
-
-    public void setTransactionType(WalletTransactionType transactionType) {
-        this.transactionType = transactionType;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public void setAmount(BigDecimal amount) {
-        this.amount = amount;
-    }
-
-    public BigDecimal getAvailableDelta() {
-        return availableDelta;
-    }
-
-    public void setAvailableDelta(BigDecimal availableDelta) {
-        this.availableDelta = availableDelta;
-    }
-
-    public BigDecimal getHeldDelta() {
-        return heldDelta;
-    }
-
-    public void setHeldDelta(BigDecimal heldDelta) {
-        this.heldDelta = heldDelta;
-    }
-
-    public BigDecimal getAvailableAfter() {
-        return availableAfter;
-    }
-
-    public void setAvailableAfter(BigDecimal availableAfter) {
-        this.availableAfter = availableAfter;
-    }
-
-    public BigDecimal getHeldAfter() {
-        return heldAfter;
-    }
-
-    public void setHeldAfter(BigDecimal heldAfter) {
-        this.heldAfter = heldAfter;
-    }
-
-    public String getIdempotencyKey() {
-        return idempotencyKey;
-    }
-
-    public void setIdempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-    }
-
-    public String getReferenceType() {
-        return referenceType;
-    }
-
-    public void setReferenceType(String referenceType) {
-        this.referenceType = referenceType;
-    }
-
-    public UUID getReferenceId() {
-        return referenceId;
-    }
-
-    public void setReferenceId(UUID referenceId) {
-        this.referenceId = referenceId;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public JsonNode getMetadata() {
-        return metadata;
-    }
-
-    public void setMetadata(JsonNode metadata) {
-        this.metadata = metadata;
-    }
 }

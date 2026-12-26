@@ -13,8 +13,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "coupon_redemptions",
         uniqueConstraints = @UniqueConstraint(
@@ -45,48 +49,4 @@ public class CouponRedemption extends AuditableEntity {
 
     @Column(name = "redeemed_at", nullable = false)
     private Instant redeemedAt;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public UUID getCouponId() {
-        return couponId;
-    }
-
-    public void setCouponId(UUID couponId) {
-        this.couponId = couponId;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
-
-    public UUID getTransactionId() {
-        return transactionId;
-    }
-
-    public void setTransactionId(UUID transactionId) {
-        this.transactionId = transactionId;
-    }
-
-    public Instant getRedeemedAt() {
-        return redeemedAt;
-    }
-
-    public void setRedeemedAt(Instant redeemedAt) {
-        this.redeemedAt = redeemedAt;
-    }
 }

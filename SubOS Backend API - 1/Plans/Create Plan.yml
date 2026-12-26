@@ -15,10 +15,10 @@ http:
     type: json
     data: |-
       {
-        "name": "Basic Monthly",
+        "name": "Starter Monthly",
         "code": "{{planCode}}",
         "currency": "USD",
-        "fixedCost": 100,
+        "fixedCost": 20,
         "paymentMode": "RECURRING",
         "interval": "MONTHLY",
         "intervalCount": 1,
@@ -27,7 +27,6 @@ http:
         "successRedirectUrl": "https://example.com/success",
         "isDefault": false,
         "planKind": "MEMBERSHIP",
-        "entriesPerPurchase": 0,
         "meta": {},
         "charges": [
           {

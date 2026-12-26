@@ -14,8 +14,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "billable_metrics",
         uniqueConstraints = @UniqueConstraint(
@@ -50,64 +54,4 @@ public class BillableMetric extends AuditableEntity {
 
     @Column(name = "reset_on_renewal", nullable = false)
     private boolean resetOnRenewal = true;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public ChargeModel getType() {
-        return type;
-    }
-
-    public void setType(ChargeModel type) {
-        this.type = type;
-    }
-
-    public boolean isInvoiceable() {
-        return invoiceable;
-    }
-
-    public void setInvoiceable(boolean invoiceable) {
-        this.invoiceable = invoiceable;
-    }
-
-    public String getAggregationProperty() {
-        return aggregationProperty;
-    }
-
-    public void setAggregationProperty(String aggregationProperty) {
-        this.aggregationProperty = aggregationProperty;
-    }
-
-    public boolean isResetOnRenewal() {
-        return resetOnRenewal;
-    }
-
-    public void setResetOnRenewal(boolean resetOnRenewal) {
-        this.resetOnRenewal = resetOnRenewal;
-    }
 }

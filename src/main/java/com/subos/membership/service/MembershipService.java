@@ -357,7 +357,6 @@ public class MembershipService {
                 plan.getIntervalCount(),
                 plan.getTrialDays(),
                 plan.getDueDays(),
-                plan.getEntriesPerPurchase(),
                 plan.getFixedCost(),
                 plan.getCurrency(),
                 charges,

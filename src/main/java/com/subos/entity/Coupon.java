@@ -16,8 +16,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import com.subos.coupon.enums.CouponType;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "coupons",
         indexes = {
@@ -64,96 +68,4 @@ public class Coupon extends AuditableEntity {
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(UUID projectId) {
-        this.projectId = projectId;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public CouponType getType() {
-        return type;
-    }
-
-    public void setType(CouponType type) {
-        this.type = type;
-    }
-
-    public Integer getMaxRedemptions() {
-        return maxRedemptions;
-    }
-
-    public void setMaxRedemptions(Integer maxRedemptions) {
-        this.maxRedemptions = maxRedemptions;
-    }
-
-    public BigDecimal getUnit() {
-        return unit;
-    }
-
-    public void setUnit(BigDecimal unit) {
-        this.unit = unit;
-    }
-
-    public Instant getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(Instant startDate) {
-        this.startDate = startDate;
-    }
-
-    public Instant getExpiryDate() {
-        return expiryDate;
-    }
-
-    public void setExpiryDate(Instant expiryDate) {
-        this.expiryDate = expiryDate;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public Instant getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(Instant deletedAt) {
-        this.deletedAt = deletedAt;
-    }
 }

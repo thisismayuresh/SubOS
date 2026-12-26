@@ -18,8 +18,8 @@ http:
         "url": "https://example.com/webhooks/subos",
         "description": "Updated webhook endpoint",
         "eventTypes": [
-          "BET_PLACED",
-          "BET_SETTLED"
+          "MEMBERSHIP_PURCHASED",
+          "USAGE_THRESHOLD_REACHED"
         ],
         "active": true
       }

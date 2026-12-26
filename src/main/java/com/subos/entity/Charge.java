@@ -23,8 +23,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(
         name = "charges",
         uniqueConstraints = @UniqueConstraint(
@@ -56,48 +60,4 @@ public class Charge extends AuditableEntity {
 
     @Column(name = "grace_percentage", nullable = false, precision = 5, scale = 2)
     private BigDecimal gracePercentage = BigDecimal.ZERO;
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Plan getPlan() {
-        return plan;
-    }
-
-    public void setPlan(Plan plan) {
-        this.plan = plan;
-    }
-
-    public BillableMetric getBillableMetric() {
-        return billableMetric;
-    }
-
-    public void setBillableMetric(BillableMetric billableMetric) {
-        this.billableMetric = billableMetric;
-    }
-
-    public ChargeModel getChargeModel() {
-        return chargeModel;
-    }
-
-    public void setChargeModel(ChargeModel chargeModel) {
-        this.chargeModel = chargeModel;
-    }
-
-    public JsonNode getProperties() {
-        return properties;
-    }
-
-    public void setProperties(JsonNode properties) {
-        this.properties = properties;
-    }
-
-    public BigDecimal getGracePercentage() {
-        return gracePercentage;
-    }
-
-    public void setGracePercentage(BigDecimal gracePercentage) {
-        this.gracePercentage = gracePercentage;
-    }
 }
