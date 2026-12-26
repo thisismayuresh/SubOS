@@ -40,4 +40,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace; VOLUME_BASED recalculates charge.
+docs: Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace unless the metric is unlimited; VOLUME_BASED recalculates charge.

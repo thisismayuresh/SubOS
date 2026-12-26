@@ -56,7 +56,7 @@ public final class UsageDtos {
             BigDecimal units,
             BigDecimal unitsUsed,
             BigDecimal consumedUnits,
-            BigDecimal availableUnits,
+            Object availableUnits,
             JsonNode metadata,
             Instant createdAt
     ) {
@@ -65,7 +65,7 @@ public final class UsageDtos {
                 UsageEvent event,
                 BigDecimal unitsUsed,
                 BigDecimal consumedUnits,
-                BigDecimal availableUnits
+                Object availableUnits
         ) {
             return new UsageEventResponse(
                     event.getId(),
@@ -88,7 +88,7 @@ public final class UsageDtos {
             String billableMetricCode,
             boolean available,
             BigDecimal requestedUnits,
-            BigDecimal availableUnits,
+            Object availableUnits,
             BigDecimal usedUnits
     ) {
     }

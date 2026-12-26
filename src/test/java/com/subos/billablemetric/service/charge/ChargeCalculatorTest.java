@@ -32,6 +32,19 @@ class ChargeCalculatorTest {
     }
 
     @Test
+    void fixedChargeSupportsUnlimitedUnits() throws Exception {
+        JsonNode normalized = fixedCalculator.normalizeProperties(
+                objectMapper.readTree("{\"units\":\"UNLIMITED\"}"));
+        assertEquals("unlimited", normalized.get("units").asText());
+        assertEquals("unlimited", fixedCalculator.initialMeta(normalized).asText());
+        assertTrue(fixedCalculator.availableUnits(normalized.get("units"), new BigDecimal("100")).isEmpty());
+        assertEquals("unlimited",
+                fixedCalculator.normalizeProperties(objectMapper.readTree("\"unlimited\"")).get("units").asText());
+        assertThrows(ValidationException.class,
+                () -> fixedCalculator.normalizeProperties(objectMapper.readTree("{\"units\":\"forever\"}")));
+    }
+
+    @Test
     void fixedChargeRejectsNegativeOrMissingUnits() throws Exception {
         assertThrows(ValidationException.class,
                 () -> fixedCalculator.normalizeProperties(objectMapper.readTree("{\"units\":-1}")));

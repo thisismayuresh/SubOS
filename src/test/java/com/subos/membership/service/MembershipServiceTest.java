@@ -106,6 +106,86 @@ class MembershipServiceTest {
     }
 
     @Test
+    void applyAddonCanGrantUnlimitedMetric() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("CREDITS", 10);
+        membership.setMeta(meta);
+        ObjectNode usage = JsonNodeFactory.instance.objectNode();
+        usage.put("CREDITS", 4);
+        membership.setUsage(usage);
+
+        Plan addonPlan = new Plan();
+        addonPlan.setCode("unlimited-credits");
+        addonPlan.setName("Unlimited Credits");
+        addonPlan.addCharge(charge("CREDITS", ChargeModel.FIXED, "{\"units\":\"unlimited\"}"));
+
+        when(membershipRepository.findActiveForUpdate(projectId, userId))
+                .thenReturn(List.of(membership));
+        when(membershipRepository.save(any(Membership.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Membership updated = membershipService.applyAddon(projectId, userId, addonPlan);
+
+        assertEquals("unlimited", updated.getMeta().get("CREDITS").asText());
+        assertEquals(4, updated.getUsage().get("CREDITS").decimalValue().intValue());
+    }
+
+    @Test
+    void applyFiniteAddonKeepsExistingUnlimitedMetric() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("CREDITS", "unlimited");
+        membership.setMeta(meta);
+
+        Plan addonPlan = new Plan();
+        addonPlan.setCode("credits-50");
+        addonPlan.setName("50 Credits");
+        addonPlan.addCharge(charge("CREDITS", ChargeModel.FIXED, "{\"units\":50}"));
+
+        when(membershipRepository.findActiveForUpdate(projectId, userId))
+                .thenReturn(List.of(membership));
+        when(membershipRepository.save(any(Membership.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Membership updated = membershipService.applyAddon(projectId, userId, addonPlan);
+
+        assertEquals("unlimited", updated.getMeta().get("CREDITS").asText());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void getUserMetricsReportsUnlimitedFixedMetric() {
+        ObjectNode meta = JsonNodeFactory.instance.objectNode();
+        meta.put("UNLIMITED_CREDITS", "unlimited");
+        membership.setMeta(meta);
+        ObjectNode usage = JsonNodeFactory.instance.objectNode();
+        usage.put("UNLIMITED_CREDITS", 150);
+        membership.setUsage(usage);
+
+        Plan plan = new Plan();
+        plan.setCode("unlimited-monthly");
+        plan.setName("Unlimited Monthly");
+        plan.addCharge(charge("UNLIMITED_CREDITS", ChargeModel.FIXED, "{\"units\":\"unlimited\"}"));
+
+        when(membershipRepository.findFirstByProjectIdAndUserIdAndActiveTrueOrderBySortOrderDesc(projectId, userId))
+                .thenReturn(Optional.of(membership));
+        when(planRepository.findDetailedByIdAndProjectId(planId, projectId))
+                .thenReturn(Optional.of(plan));
+
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(user.getExternalId()).thenReturn("user-1");
+        when(userRepository.getByProjectIdAndExternalId(projectId, "user-1")).thenReturn(user);
+
+        UserMetricsResponse response = membershipService.getUserMetrics(projectId, "user-1");
+
+        Map<String, Object> metric = (Map<String, Object>) response.meta().get("UNLIMITED_CREDITS");
+        assertEquals("unlimited", metric.get("allocated"));
+        assertEquals("unlimited", metric.get("available"));
+        assertEquals("unlimited", metric.get("remaining"));
+        assertEquals(0, new BigDecimal("150.00").compareTo((BigDecimal) metric.get("used")));
+    }
+
+    @Test
     void requireActiveMetricContextRejectsMetricMissingFromMembershipMeta() {
         ObjectNode meta = JsonNodeFactory.instance.objectNode();
         meta.put("CREDITS", 10);

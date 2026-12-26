@@ -24,6 +24,7 @@ import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.billablemetric.service.charge.BinaryChargeCalculator;
 import com.subos.billablemetric.service.charge.ChargeCalculator;
 import com.subos.billablemetric.service.charge.ChargeCalculatorRegistry;
+import com.subos.billablemetric.service.charge.FixedChargeCalculator;
 import com.subos.common.exception.ConflictException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
@@ -169,15 +170,25 @@ public class MembershipService {
                             metaValue != null && metaValue.isBoolean() && metaValue.booleanValue()
                     );
                     case FIXED -> {
-                        BigDecimal allocated = metaValue != null && metaValue.isNumber()
-                                ? metaValue.decimalValue()
-                                : charge.getProperties().path("units").decimalValue();
-                        BigDecimal available = MoneyUtils.max(BigDecimal.ZERO, allocated.subtract(used));
+                        JsonNode allocatedNode = metaValue != null
+                                && (metaValue.isNumber() || FixedChargeCalculator.isUnlimited(metaValue))
+                                ? metaValue
+                                : charge.getProperties().get("units");
                         Map<String, Object> fixed = new LinkedHashMap<>();
-                        fixed.put("allocated", MoneyUtils.scale(allocated));
                         fixed.put("used", used);
-                        fixed.put("available", MoneyUtils.scale(available));
-                        fixed.put("remaining", MoneyUtils.scale(available));
+                        if (FixedChargeCalculator.isUnlimited(allocatedNode)) {
+                            fixed.put("allocated", FixedChargeCalculator.UNLIMITED);
+                            fixed.put("available", FixedChargeCalculator.UNLIMITED);
+                            fixed.put("remaining", FixedChargeCalculator.UNLIMITED);
+                        } else {
+                            BigDecimal allocated = allocatedNode != null && allocatedNode.isNumber()
+                                    ? allocatedNode.decimalValue()
+                                    : BigDecimal.ZERO;
+                            BigDecimal available = MoneyUtils.max(BigDecimal.ZERO, allocated.subtract(used));
+                            fixed.put("allocated", MoneyUtils.scale(allocated));
+                            fixed.put("available", MoneyUtils.scale(available));
+                            fixed.put("remaining", MoneyUtils.scale(available));
+                        }
                         metrics.put(metricCode, fixed);
                     }
                     case VOLUME_BASED -> {
@@ -253,19 +264,30 @@ public class MembershipService {
             String metricCode = normalizeMetricCode(charge.getBillableMetric().getCode());
             switch (charge.getChargeModel()) {
                 case FIXED -> {
-                    BigDecimal addedUnits = charge.getProperties().path("units").decimalValue();
-                    if (addedUnits.signum() <= 0) {
-                        throw new ValidationException(
-                                "FIXED add-on metric must grant positive units: " + metricCode
-                        );
+                    JsonNode addedUnitsNode = charge.getProperties().get("units");
+                    if (FixedChargeCalculator.isUnlimited(addedUnitsNode)) {
+                        meta.set(metricCode, FixedChargeCalculator.unlimitedMeta());
+                    } else {
+                        BigDecimal addedUnits = addedUnitsNode == null || !addedUnitsNode.isNumber()
+                                ? BigDecimal.ZERO
+                                : addedUnitsNode.decimalValue();
+                        if (addedUnits.signum() <= 0) {
+                            throw new ValidationException(
+                                    "FIXED add-on metric must grant positive units: " + metricCode
+                            );
+                        }
+                        if (FixedChargeCalculator.isUnlimited(meta.get(metricCode))) {
+                            meta.set(metricCode, FixedChargeCalculator.unlimitedMeta());
+                        } else {
+                            BigDecimal currentUnits = meta.has(metricCode) && meta.get(metricCode).isNumber()
+                                    ? meta.get(metricCode).decimalValue()
+                                    : BigDecimal.ZERO;
+                            meta.set(
+                                    metricCode,
+                                    JsonNodeFactory.instance.numberNode(MoneyUtils.scale(currentUnits.add(addedUnits)))
+                            );
+                        }
                     }
-                    BigDecimal currentUnits = meta.has(metricCode) && meta.get(metricCode).isNumber()
-                            ? meta.get(metricCode).decimalValue()
-                            : BigDecimal.ZERO;
-                    meta.set(
-                            metricCode,
-                            JsonNodeFactory.instance.numberNode(MoneyUtils.scale(currentUnits.add(addedUnits)))
-                    );
                     if (!usage.has(metricCode)) {
                         usage.set(metricCode, JsonNodeFactory.instance.numberNode(MoneyUtils.zero()));
                     }

@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.billablemetric.service.charge.ChargeCalculator;
 import com.subos.billablemetric.service.charge.ChargeCalculatorRegistry;
+import com.subos.billablemetric.service.charge.FixedChargeCalculator;
 import com.subos.common.exception.QuotaExceededException;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
@@ -146,49 +147,55 @@ public class CreateUsageEvent {
 
         ChargeModel chargeModel = context.charge().getChargeModel();
         BigDecimal usedAfter = usedBefore;
-        BigDecimal availableUnits = null;
+        Object availableUnits = null;
         BigDecimal allocatedUnits = null;
 
         switch (chargeModel) {
             case FIXED -> {
                 JsonNode allocatedNode = metaNode.get(metricCode);
-                if (allocatedNode == null || !allocatedNode.isNumber()) {
-                    throw new ValidationException("FIXED metric meta value is not numeric.");
-                }
-                BigDecimal allocated = allocatedNode.decimalValue();
-                BigDecimal gracePercentage = context.charge().getGracePercentage();
-                BigDecimal graceUnits = BigDecimal.ZERO;
-                if (allocated.signum() > 0 && gracePercentage.signum() > 0) {
-                    graceUnits = allocated.multiply(gracePercentage).divide(HUNDRED, 0, RoundingMode.CEILING);
-                }
-                BigDecimal totalAllowed = allocated.add(graceUnits);
-                BigDecimal remainingWithGrace = totalAllowed.subtract(usedBefore);
-                if (eventUnits.signum() > 0) {
-                    if (remainingWithGrace.signum() <= 0) {
-                        throw new QuotaExceededException(
-                                "Usage quota is exhausted for this metric. Available units including grace: 0."
-                        );
-                    }
-                    if (eventUnits.compareTo(remainingWithGrace) > 0) {
-                        throw new QuotaExceededException(
-                                "Cannot use " + MoneyUtils.formatUnits(eventUnits)
-                                        + " units. Available units including grace: "
-                                        + MoneyUtils.formatUnits(remainingWithGrace)
-                        );
-                    }
-                }
-                usedAfter = usedBefore.add(eventUnits);
-                usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
-                BigDecimal rawRemaining = allocated.subtract(usedAfter);
-                BigDecimal graceRemaining = totalAllowed.subtract(usedAfter);
-                if (rawRemaining.signum() > 0) {
-                    availableUnits = MoneyUtils.scale(rawRemaining);
-                } else if (graceRemaining.signum() > 0) {
-                    availableUnits = MoneyUtils.scale(graceRemaining);
+                if (FixedChargeCalculator.isUnlimited(allocatedNode)) {
+                    usedAfter = usedBefore.add(eventUnits);
+                    usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
+                    availableUnits = FixedChargeCalculator.UNLIMITED;
                 } else {
-                    availableUnits = MoneyUtils.zero();
+                    if (allocatedNode == null || !allocatedNode.isNumber()) {
+                        throw new ValidationException("FIXED metric meta value is not numeric or 'unlimited'.");
+                    }
+                    BigDecimal allocated = allocatedNode.decimalValue();
+                    BigDecimal gracePercentage = context.charge().getGracePercentage();
+                    BigDecimal graceUnits = BigDecimal.ZERO;
+                    if (allocated.signum() > 0 && gracePercentage.signum() > 0) {
+                        graceUnits = allocated.multiply(gracePercentage).divide(HUNDRED, 0, RoundingMode.CEILING);
+                    }
+                    BigDecimal totalAllowed = allocated.add(graceUnits);
+                    BigDecimal remainingWithGrace = totalAllowed.subtract(usedBefore);
+                    if (eventUnits.signum() > 0) {
+                        if (remainingWithGrace.signum() <= 0) {
+                            throw new QuotaExceededException(
+                                    "Usage quota is exhausted for this metric. Available units including grace: 0."
+                            );
+                        }
+                        if (eventUnits.compareTo(remainingWithGrace) > 0) {
+                            throw new QuotaExceededException(
+                                    "Cannot use " + MoneyUtils.formatUnits(eventUnits)
+                                            + " units. Available units including grace: "
+                                            + MoneyUtils.formatUnits(remainingWithGrace)
+                            );
+                        }
+                    }
+                    usedAfter = usedBefore.add(eventUnits);
+                    usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
+                    BigDecimal rawRemaining = allocated.subtract(usedAfter);
+                    BigDecimal graceRemaining = totalAllowed.subtract(usedAfter);
+                    if (rawRemaining.signum() > 0) {
+                        availableUnits = MoneyUtils.scale(rawRemaining);
+                    } else if (graceRemaining.signum() > 0) {
+                        availableUnits = MoneyUtils.scale(graceRemaining);
+                    } else {
+                        availableUnits = MoneyUtils.zero();
+                    }
+                    allocatedUnits = allocated;
                 }
-                allocatedUnits = allocated;
             }
             case VOLUME_BASED -> {
                 usedAfter = usedBefore.add(eventUnits);

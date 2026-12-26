@@ -206,6 +206,84 @@ class UsageUseCasesTest {
     }
 
     @Test
+    void consumeUnlimitedFixedUsageHasNoQuotaCeiling() {
+        metaNode.put(METRIC_CODE, "unlimited");
+        usageNode.put(METRIC_CODE, new BigDecimal("1000000"));
+
+        UsageEventResponse response = createUsageEvent.execute(
+                projectId,
+                new CreateUsageEventRequest(
+                        USER_EXTERNAL_ID,
+                        METRIC_CODE,
+                        TIMESTAMP,
+                        new BigDecimal("250000.5"),
+                        null
+                )
+        );
+
+        assertEquals(new BigDecimal("1250000.50"), response.unitsUsed());
+        assertEquals(new BigDecimal("250000.50"), response.consumedUnits());
+        assertEquals("unlimited", response.availableUnits());
+    }
+
+    @Test
+    void checkUnlimitedFixedUsageAlwaysReportsAvailable() {
+        metaNode.put(METRIC_CODE, "unlimited");
+        usageNode.put(METRIC_CODE, new BigDecimal("500"));
+
+        UsageCheckResponse response = checkUserUsageEvent.execute(
+                projectId,
+                USER_EXTERNAL_ID,
+                METRIC_CODE,
+                new BigDecimal("999999")
+        );
+
+        assertEquals(true, response.available());
+        assertEquals("unlimited", response.availableUnits());
+        assertEquals(new BigDecimal("500.00"), response.usedUnits());
+    }
+
+    @Test
+    void addUnlimitedFixedCreditsRestoresConsumedUnits() {
+        metaNode.put(METRIC_CODE, "unlimited");
+        usageNode.put(METRIC_CODE, new BigDecimal("100"));
+
+        UsageEventResponse response = addCreditUnit.execute(
+                projectId,
+                new AddUsageEventRequest(
+                        USER_EXTERNAL_ID,
+                        METRIC_CODE,
+                        TIMESTAMP,
+                        new BigDecimal("40"),
+                        null
+                )
+        );
+
+        assertEquals(new BigDecimal("60.00"), response.unitsUsed());
+        assertEquals("unlimited", response.availableUnits());
+    }
+
+    @Test
+    void resetUnlimitedFixedUsageAllowsAnyTotal() {
+        metaNode.put(METRIC_CODE, "unlimited");
+        usageNode.put(METRIC_CODE, new BigDecimal("100"));
+
+        UsageEventResponse response = resetUsageEvent.execute(
+                projectId,
+                new ResetUsageEventRequest(
+                        USER_EXTERNAL_ID,
+                        METRIC_CODE,
+                        TIMESTAMP,
+                        new BigDecimal("999999"),
+                        null
+                )
+        );
+
+        assertEquals(new BigDecimal("999999.00"), response.unitsUsed());
+        assertEquals("unlimited", response.availableUnits());
+    }
+
+    @Test
     void addFixedCreditsRestoresConsumedUnits() {
         configureFixedUsage("100", "30");
 

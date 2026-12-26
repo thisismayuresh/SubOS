@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.billablemetric.service.charge.ChargeCalculator;
 import com.subos.billablemetric.service.charge.ChargeCalculatorRegistry;
+import com.subos.billablemetric.service.charge.FixedChargeCalculator;
 import com.subos.common.exception.ResourceNotFoundException;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
@@ -123,37 +124,49 @@ public class AddCreditUnit {
 
         ChargeModel chargeModel = context.charge().getChargeModel();
         BigDecimal usedAfter = usedBefore;
-        BigDecimal availableUnits = null;
+        Object availableUnits = null;
 
         switch (chargeModel) {
             case FIXED -> {
                 JsonNode allocatedNode = metaNode.get(metricCode);
-                if (allocatedNode == null || !allocatedNode.isNumber()) {
-                    throw new ValidationException("FIXED metric meta value is not numeric.");
-                }
-                BigDecimal allocated = allocatedNode.decimalValue();
-                BigDecimal gracePercentage = context.charge().getGracePercentage();
-                BigDecimal graceUnits = BigDecimal.ZERO;
-                if (allocated.signum() > 0 && gracePercentage.signum() > 0) {
-                    graceUnits = allocated.multiply(gracePercentage).divide(HUNDRED, 0, RoundingMode.CEILING);
-                }
-                BigDecimal totalAllowed = allocated.add(graceUnits);
-                if (eventUnits.compareTo(usedBefore) > 0) {
-                    throw new ValidationException(
-                            "Cannot add " + MoneyUtils.formatUnits(eventUnits) + " credits. Only "
-                                    + MoneyUtils.formatUnits(usedBefore) + " units are currently used."
-                    );
-                }
-                usedAfter = usedBefore.subtract(eventUnits);
-                usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
-                BigDecimal rawRemaining = allocated.subtract(usedAfter);
-                BigDecimal graceRemaining = totalAllowed.subtract(usedAfter);
-                if (rawRemaining.signum() > 0) {
-                    availableUnits = MoneyUtils.scale(rawRemaining);
-                } else if (graceRemaining.signum() > 0) {
-                    availableUnits = MoneyUtils.scale(graceRemaining);
+                if (FixedChargeCalculator.isUnlimited(allocatedNode)) {
+                    if (eventUnits.compareTo(usedBefore) > 0) {
+                        throw new ValidationException(
+                                "Cannot add " + MoneyUtils.formatUnits(eventUnits) + " credits. Only "
+                                        + MoneyUtils.formatUnits(usedBefore) + " units are currently used."
+                        );
+                    }
+                    usedAfter = usedBefore.subtract(eventUnits);
+                    usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
+                    availableUnits = FixedChargeCalculator.UNLIMITED;
                 } else {
-                    availableUnits = MoneyUtils.zero();
+                    if (allocatedNode == null || !allocatedNode.isNumber()) {
+                        throw new ValidationException("FIXED metric meta value is not numeric or 'unlimited'.");
+                    }
+                    BigDecimal allocated = allocatedNode.decimalValue();
+                    BigDecimal gracePercentage = context.charge().getGracePercentage();
+                    BigDecimal graceUnits = BigDecimal.ZERO;
+                    if (allocated.signum() > 0 && gracePercentage.signum() > 0) {
+                        graceUnits = allocated.multiply(gracePercentage).divide(HUNDRED, 0, RoundingMode.CEILING);
+                    }
+                    BigDecimal totalAllowed = allocated.add(graceUnits);
+                    if (eventUnits.compareTo(usedBefore) > 0) {
+                        throw new ValidationException(
+                                "Cannot add " + MoneyUtils.formatUnits(eventUnits) + " credits. Only "
+                                        + MoneyUtils.formatUnits(usedBefore) + " units are currently used."
+                        );
+                    }
+                    usedAfter = usedBefore.subtract(eventUnits);
+                    usageNode.set(metricCode, JsonNodeFactory.instance.numberNode(usedAfter));
+                    BigDecimal rawRemaining = allocated.subtract(usedAfter);
+                    BigDecimal graceRemaining = totalAllowed.subtract(usedAfter);
+                    if (rawRemaining.signum() > 0) {
+                        availableUnits = MoneyUtils.scale(rawRemaining);
+                    } else if (graceRemaining.signum() > 0) {
+                        availableUnits = MoneyUtils.scale(graceRemaining);
+                    } else {
+                        availableUnits = MoneyUtils.zero();
+                    }
                 }
             }
             case VOLUME_BASED -> {

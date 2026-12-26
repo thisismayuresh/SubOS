@@ -11,6 +11,7 @@ import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.subos.billablemetric.enums.ChargeModel;
+import com.subos.billablemetric.service.charge.FixedChargeCalculator;
 import com.subos.common.exception.ValidationException;
 import com.subos.common.util.MoneyUtils;
 import com.subos.user.repository.UserRepository;
@@ -76,8 +77,18 @@ public class CheckUserUsageEvent {
                 return new UsageCheckResponse(billableMetricCode, available, requested, null, null);
             }
             case FIXED -> {
+                if (FixedChargeCalculator.isUnlimited(metaValue)) {
+                    boolean available = requested == null || requested.signum() >= 0;
+                    return new UsageCheckResponse(
+                            billableMetricCode,
+                            available,
+                            requested,
+                            FixedChargeCalculator.UNLIMITED,
+                            usedUnits
+                    );
+                }
                 if (metaValue == null || !metaValue.isNumber()) {
-                    throw new ValidationException("FIXED metric meta value is not numeric.");
+                    throw new ValidationException("FIXED metric meta value is not numeric or 'unlimited'.");
                 }
                 BigDecimal allocated = metaValue.decimalValue();
                 BigDecimal gracePercentage = context.charge().getGracePercentage();
@@ -98,7 +109,7 @@ public class CheckUserUsageEvent {
                             && requested.compareTo(remainingWithGrace) <= 0;
                 }
                 BigDecimal rawRemaining = allocated.subtract(usedUnits);
-                BigDecimal availableUnits;
+                Object availableUnits;
                 if (rawRemaining.signum() > 0) {
                     availableUnits = MoneyUtils.scale(rawRemaining);
                 } else {

@@ -39,7 +39,7 @@ request:
     - name: planIdOrCode
       value: starter-monthly
     - name: externalId
-      value: NB-2026-01022
+      value: DUMMYJSON-USER-0001
     - name: referralCode
       value: REFERRAL-CODE
     - name: couponCode

@@ -1148,7 +1148,7 @@
                 "plans"
               ]
             },
-            "description": "Creates a recurring plan with a FIXED charge. Requires a valid `metricId` from Create Billable Metric. Captures `planId`, `planCode`, and `planIdOrCode`.",
+            "description": "Creates a recurring plan with a FIXED charge. `properties.units` accepts a non-negative number or `unlimited`. Requires a valid `metricId` from Create Billable Metric. Captures `planId`, `planCode`, and `planIdOrCode`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Basic Monthly\",\n  \"code\": \"{{planCode}}\",\n  \"currency\": \"USD\",\n  \"fixedCost\": 100,\n  \"paymentMode\": \"RECURRING\",\n  \"interval\": \"MONTHLY\",\n  \"intervalCount\": 1,\n  \"trialDays\": 0,\n  \"dueDays\": 0,\n  \"successRedirectUrl\": \"https://example.com/success\",\n  \"isDefault\": false,\n  \"planKind\": \"MEMBERSHIP\",\n  \"meta\": {},\n  \"charges\": [\n    {\n      \"billableMetricId\": \"{{metricId}}\",\n      \"chargeModel\": \"FIXED\",\n      \"properties\": {\n        \"units\": 100\n      },\n      \"gracePercentage\": 10\n    }\n  ]\n}",
@@ -1600,7 +1600,7 @@
                 "metrics"
               ]
             },
-            "description": "Returns current membership metric state and remaining units."
+            "description": "Returns current membership metric state and remaining units; unlimited FIXED metrics report allocated, available, and remaining as `unlimited`."
           },
           "response": []
         },
@@ -2309,7 +2309,7 @@
                 "events"
               ]
             },
-            "description": "Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace; VOLUME_BASED recalculates charge.",
+            "description": "Consumes `units` for a billable metric from the user's active membership. FIXED validates quota + grace unless the metric is unlimited; VOLUME_BASED recalculates charge.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"billableMetricCode\": \"{{metricCode}}\",\n  \"timestamp\": \"2026-01-01T12:00:00Z\",\n  \"units\": 1,\n  \"metadata\": {\n    \"source\": \"sample-request\"\n  }\n}",

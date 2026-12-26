@@ -9,11 +9,31 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import com.subos.billablemetric.enums.ChargeModel;
 import com.subos.common.exception.ValidationException;
 
 @Component
 public final class FixedChargeCalculator implements ChargeCalculator {
+
+    public static final String UNLIMITED = "unlimited";
+
+    public static boolean isUnlimited(JsonNode value) {
+        if (value == null || value.isNull() || value.isMissingNode()) {
+            return false;
+        }
+        if (value.isTextual()) {
+            return UNLIMITED.equalsIgnoreCase(value.asText().trim());
+        }
+        if (value.isObject()) {
+            return isUnlimited(value.get("units"));
+        }
+        return false;
+    }
+
+    public static JsonNode unlimitedMeta() {
+        return TextNode.valueOf(UNLIMITED);
+    }
 
     @Override
     public ChargeModel model() {
@@ -22,11 +42,17 @@ public final class FixedChargeCalculator implements ChargeCalculator {
 
     @Override
     public JsonNode normalizeProperties(JsonNode properties) {
+        ObjectNode normalized = JsonNodeFactory.instance.objectNode();
+        if (isUnlimited(properties)) {
+            normalized.set("units", unlimitedMeta());
+            return normalized;
+        }
         BigDecimal units = readUnits(properties);
         if (units == null || units.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ValidationException("FIXED charge properties must include a non-negative numeric 'units' value.");
+            throw new ValidationException(
+                    "FIXED charge properties must include a non-negative numeric 'units' value or 'unlimited'."
+            );
         }
-        ObjectNode normalized = JsonNodeFactory.instance.objectNode();
         normalized.set("units", JsonNodeFactory.instance.numberNode(units));
         return normalized;
     }
@@ -46,8 +72,11 @@ public final class FixedChargeCalculator implements ChargeCalculator {
 
     @Override
     public Optional<BigDecimal> availableUnits(JsonNode metaValue, BigDecimal usedUnits) {
+        if (isUnlimited(metaValue)) {
+            return Optional.empty();
+        }
         if (metaValue == null || !metaValue.isNumber()) {
-            throw new ValidationException("FIXED metric meta value is not numeric.");
+            throw new ValidationException("FIXED metric meta value is not numeric or 'unlimited'.");
         }
         BigDecimal safeUsed = usedUnits == null ? BigDecimal.ZERO : usedUnits;
         return Optional.of(metaValue.decimalValue().subtract(safeUsed));
