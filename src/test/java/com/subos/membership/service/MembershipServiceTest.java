@@ -28,6 +28,7 @@ import com.subos.entity.BillableMetric;
 import com.subos.entity.Charge;
 import com.subos.entity.Membership;
 import com.subos.entity.Plan;
+import com.subos.entity.User;
 import com.subos.membership.dto.MembershipDtos.UserMetricsResponse;
 import com.subos.membership.repository.MembershipRepository;
 import com.subos.plans.repository.ChargeRepository;
@@ -40,6 +41,7 @@ class MembershipServiceTest {
     private MembershipRepository membershipRepository;
     private PlanRepository planRepository;
     private ChargeRepository chargeRepository;
+    private UserRepository userRepository;
     private MembershipService membershipService;
 
     private UUID projectId;
@@ -52,11 +54,12 @@ class MembershipServiceTest {
         membershipRepository = mock(MembershipRepository.class);
         planRepository = mock(PlanRepository.class);
         chargeRepository = mock(ChargeRepository.class);
+        userRepository = mock(UserRepository.class);
         membershipService = new MembershipService(
                 membershipRepository,
                 planRepository,
                 chargeRepository,
-                mock(UserRepository.class),
+                userRepository,
                 mock(ChargeCalculatorRegistry.class),
                 mock(WebhookService.class),
                 Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)
@@ -146,7 +149,12 @@ class MembershipServiceTest {
         when(chargeRepository.findAllByProjectIdAndMetricCode(projectId, "BET_SLIPS"))
                 .thenReturn(List.of(addonCharge));
 
-        UserMetricsResponse response = membershipService.getUserMetrics(projectId, userId);
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(user.getExternalId()).thenReturn("user-1");
+        when(userRepository.getByProjectIdAndExternalId(projectId, "user-1")).thenReturn(user);
+
+        UserMetricsResponse response = membershipService.getUserMetrics(projectId, "user-1");
 
         Map<String, Object> ticket = (Map<String, Object>) response.meta().get("TICKET_ENTRIES");
         Map<String, Object> betSlips = (Map<String, Object>) response.meta().get("BET_SLIPS");

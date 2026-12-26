@@ -78,9 +78,6 @@ public class Membership extends AuditableEntity {
     @Column(name = "currency", length = 3)
     private String currency;
 
-    @Column(name = "ticket_entries", nullable = false)
-    private int ticketEntries = 0;
-
     @Version
     @Column(name = "version", nullable = false)
     private long version;
@@ -199,14 +196,6 @@ public class Membership extends AuditableEntity {
 
     public void setCurrency(String currency) {
         this.currency = currency;
-    }
-
-    public int getTicketEntries() {
-        return ticketEntries;
-    }
-
-    public void setTicketEntries(int ticketEntries) {
-        this.ticketEntries = ticketEntries;
     }
 
     public long getVersion() {

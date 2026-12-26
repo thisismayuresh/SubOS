@@ -101,7 +101,6 @@ public class MembershipService {
         membership.setCharge(MoneyUtils.zero());
         membership.setInvoiceId(invoiceId);
         membership.setCurrency(plan.getCurrency());
-        membership.setTicketEntries(plan.getEntriesPerPurchase());
         initializeMetaAndUsage(
                 membership,
                 plan,
@@ -372,7 +371,6 @@ public class MembershipService {
                 membership.getUsage(),
                 membership.getInvoiceId(),
                 membership.getCurrency(),
-                membership.getTicketEntries(),
                 graceEnd,
                 remainingGraceDays,
                 membership.getCreatedAt(),

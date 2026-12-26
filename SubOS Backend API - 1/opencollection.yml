@@ -2,6 +2,17 @@ opencollection: 1.0.0
 
 info:
   name: SubOS Backend API - 1
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
 
 request:
   variables:
@@ -20,7 +31,7 @@ request:
     - name: metricId
       value: 00000000-0000-0000-0000-000000000011
     - name: metricCode
-      value: API_CALLS
+      value: " TICKET_ENTRIES"
     - name: planId
       value: 00000000-0000-0000-0000-000000000021
     - name: planCode
@@ -28,7 +39,7 @@ request:
     - name: planIdOrCode
       value: basic-monthly
     - name: externalId
-      value: user-001
+      value: NB-2026-01022
     - name: referralCode
       value: REFERRAL-CODE
     - name: couponCode

@@ -60,7 +60,6 @@ public final class MembershipDtos {
             JsonNode usage,
             String invoiceId,
             String currency,
-            int ticketEntries,
             LocalDate gracePeriodEndDate,
             long remainingGraceDays,
             Instant createdAt,
