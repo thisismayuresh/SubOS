@@ -1,0 +1,46 @@
+info:
+  name: Create Project
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "second-project",
+        "legalEntityCountry": "US",
+        "currency": "USD"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+        const response = res.getBody();
+        if (response.project && response.project.id) {
+            bru.setCollectionVar("newProjectId", response.project.id);
+        }
+        if (response.apiKey) {
+            bru.setCollectionVar("newProjectApiKey", response.apiKey);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Creates a project and returns a newly generated API key. Captured into `newProjectId` and `newProjectApiKey`.

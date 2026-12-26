@@ -1,0 +1,11 @@
+info:
+  name: Betting
+  type: folder
+  seq: 14
+
+request:
+  auth: inherit
+
+docs:
+  content: Betting events, markets, selections, odds, bet placement, settlement, and cancellation. Real-time updates publish over STOMP `/ws`.
+  type: text/markdown

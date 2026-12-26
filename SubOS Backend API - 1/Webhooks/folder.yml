@@ -1,0 +1,11 @@
+info:
+  name: Webhooks
+  type: folder
+  seq: 15
+
+request:
+  auth: inherit
+
+docs:
+  content: Webhook endpoint management, delivery listing, and redelivery.
+  type: text/markdown

@@ -1,0 +1,49 @@
+info:
+  name: Purchase Plan
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/plans/{{planIdOrCode}}/buy/{{externalId}}"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: "{{$guid}}"
+  body:
+    type: json
+    data: |-
+      {
+        "couponCode": "{{couponCode}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+        const purchase = res.getBody();
+        if (purchase.transaction && purchase.transaction.id) {
+            bru.setCollectionVar("transactionId", purchase.transaction.id);
+        }
+        if (purchase.membership && purchase.membership.id) {
+            bru.setCollectionVar("membershipId", purchase.membership.id);
+        }
+        if (purchase.invoice && purchase.invoice.id) {
+            bru.setCollectionVar("invoiceId", purchase.invoice.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Buys a plan for the user using wallet units. Optional `couponCode` query or body field; optional Idempotency-Key header. Captures created transaction/membership/invoice IDs.

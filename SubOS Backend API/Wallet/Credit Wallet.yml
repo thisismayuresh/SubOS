@@ -1,0 +1,40 @@
+info:
+  name: Credit Wallet
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/users/{{externalId}}/wallet/credit"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: "{{$guid}}"
+  body:
+    type: json
+    data: |-
+      {
+        "amount": 500,
+        "description": "Manual wallet credit"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Manually credits units using a unique Idempotency-Key (auto-generated per send via `{{$guid}}`).

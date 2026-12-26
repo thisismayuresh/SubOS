@@ -1,0 +1,48 @@
+info:
+  name: Create Coupon
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/coupons"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "code": "{{couponCode}}",
+        "name": "Welcome 5 Off",
+        "type": "FIXED",
+        "unit": 5,
+        "maxRedemptions": 100,
+        "startDate": "2025-01-01T00:00:00Z",
+        "expiryDate": "2035-01-01T00:00:00Z",
+        "currency": "USD"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+        const coupon = res.getBody();
+        if (coupon.code) {
+            bru.setCollectionVar("couponCode", coupon.code);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Creates a coupon. Sample is FIXED 5 units off in USD; captures `couponCode`.

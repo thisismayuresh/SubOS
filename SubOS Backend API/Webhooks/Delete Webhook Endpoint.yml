@@ -1,0 +1,29 @@
+info:
+  name: Delete Webhook Endpoint
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v1/webhooks/{{webhookEndpointId}}"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Deletes a webhook endpoint and its deliveries.

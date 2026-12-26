@@ -1,0 +1,43 @@
+info:
+  name: Update Webhook Endpoint
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/webhooks/{{webhookEndpointId}}"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "url": "https://example.com/webhooks/subos",
+        "description": "Updated webhook endpoint",
+        "eventTypes": [
+          "BET_PLACED",
+          "BET_SETTLED"
+        ],
+        "active": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Updates webhook URL, description, event types, or active state.

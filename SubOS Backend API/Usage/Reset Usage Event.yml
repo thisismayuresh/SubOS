@@ -1,0 +1,43 @@
+info:
+  name: Reset Usage Event
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/events/reset"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "externalId": "{{externalId}}",
+        "billableMetricCode": "{{metricCode}}",
+        "timestamp": "2026-01-01T12:00:00Z",
+        "resetValue": 0,
+        "metadata": {
+          "reason": "manual-reset"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Resets usage for a metric to `resetValue` (for FIXED metrics must stay within allowed quota).

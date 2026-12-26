@@ -1,0 +1,29 @@
+info:
+  name: Redeliver Webhook Delivery
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/webhooks/deliveries/{{webhookDeliveryId}}/redeliver"
+  headers:
+    - name: X-API-Key
+      value: "{{apiKey}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Status code is 2xx", function () {
+            expect(res.getStatus()).to.be.within(200, 299);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Queues an existing webhook delivery for another delivery attempt.
